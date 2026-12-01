@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
+<meta name="game-version" content="1.1.0" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #2c1b0e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
@@ -102,6 +103,7 @@
     <button class="btn" id="btnPause">⏸️ Pause / Settings</button>
     <button class="btn" id="btnZoom">🔍 Zoom: 1.0x</button>
     <button class="btn" id="btnPets" style="display:none;">🐾 Pet Shop</button>
+    <button class="btn" id="btnUpdateNotice" hidden style="border-color:#8ce99a;">⬆ Update available</button>
   </div>
   <div class="hud-group">
     <div class="stat-pill">💰 <span id="hudGold">0</span></div>
@@ -132,9 +134,17 @@
     <h2>⏸️ Game Menu & Settings <button class="btn" id="btnClosePause">▶️ Resume</button></h2>
 
     <div class="section">
+      <h3>Game Updates <span id="gameVersion" style="font-size:12px;"></span></h3>
+      <div class="row">
+        <button class="btn" id="btnCheckUpdates">Check for Updates</button>
+        <button class="btn" id="btnInstallUpdate" hidden>Install Update</button>
+      </div>
+      <p id="updateStatus" role="status" style="font-size:12px;line-height:1.4;">Automatic update checks are enabled.</p>
+    </div>
+    <div class="section">
       <h3>🎮 Game Mode</h3>
       <div class="row" id="modeButtons">
-        <button class="btn active" data-mode="waves">🌊 Waves (+1%/wave, Boss /20)</button>
+        <button class="btn active" data-mode="waves">🌊 Waves (Scaling, Boss /20)</button>
         <button class="btn" data-mode="royale">👑 Battle Royale</button>
         <button class="btn" data-mode="tdm">⚔️ 2m Team Deathmatch</button>
       </div>
@@ -218,7 +228,7 @@ const state = {
   kills: 0,
   mode: 'waves', // 'waves' | 'royale' | 'tdm'
   wave: 1,
-  waveTimer: 0,
+  waveTimer: 15,
   tdmTimer: 120,
   blueScore: 0,
   redScore: 0,
@@ -252,7 +262,7 @@ const state = {
     { id: 3, name: '4. Builder Kit', cost: 1200, unlocked: false, desc: 'Walls, Fences, Turrets & More' },
     { id: 4, name: '5. Gauntlet', cost: 2500, unlocked: false, desc: 'Tap screen: Snap 50% + Warm Orb' },
     { id: 5, name: '6. Cat Minigun', cost: 5000, unlocked: false, desc: 'Fires face-scratching cats' },
-    { id: 6, name: '7. Chaos Axe', cost: 10000, unlocked: false, desc: 'Spinning instakill + lasers' }
+    { id: 6, name: '7. Chaos Axe', cost: 10000, unlocked: false, desc: 'Heavy spinning strikes + lasers' }
   ],
   activeWeapon: 0,
   buildType: 'wall', // 'wall' | 'fence' | 'stairs' | 'fireplace' | 'turret' | 'spike' | 'demolish'
@@ -402,6 +412,7 @@ function resetModeState() {
   if (state.mode === 'waves') {
     state.wave = 1;
     state.waveTimer = 15;
+    state.spawnAccum = 0;
   } else if (state.mode === 'royale') {
     state.royaleRemaining = 25;
     for (let i = 0; i < 24; i++) spawnEnemy(false);
@@ -423,7 +434,8 @@ function resetModeState() {
 function updateModeBanner() {
   if (state.scene === 'cabin') return;
   if (state.mode === 'waves') {
-    modeBanner.textContent = `Wave ${state.wave} — Enemies +${state.wave - 1}% harder | You +${(state.wave - 1) * 10}% stronger!`;
+    const d = waveDifficulty(state.wave);
+    modeBanner.textContent = `Wave ${state.wave} | Enemy HP ${d.hp.toFixed(1)}x | Drag to move`;
   } else if (state.mode === 'royale') {
     modeBanner.textContent = `Battle Royale — Be the last one standing!`;
   } else if (state.mode === 'tdm') {
@@ -595,13 +607,30 @@ function handleTapAction(wPos) {
   if (state.activeWeapon === 4 && state.scene === 'arena') {
     if (state.gauntletCooldown <= 0 && state.enemies.length > 0) {
       state.gauntletCooldown = 2.0;
-      const half = Math.ceil(state.enemies.length / 2);
-      for (let i = 0; i < half; i++) {
-        const idx = Math.floor(Math.random() * state.enemies.length);
-        const dead = state.enemies.splice(idx, 1)[0];
-        if (dead) onEnemyKilled(dead);
+      if (state.mode === 'waves') {
+        // Snap still clears half the ordinary enemies; bosses resist instant defeat.
+        const ordinary = state.enemies.filter(e => !e.isBoss);
+        const half = Math.ceil(ordinary.length / 2);
+        for (let i = 0; i < half; i++) {
+          const dead = ordinary.splice(Math.floor(Math.random() * ordinary.length), 1)[0];
+          state.enemies.splice(state.enemies.indexOf(dead), 1);
+          onEnemyKilled(dead);
+        }
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (e.isBoss) {
+            e.hp -= e.maxHp * 0.10;
+            if (e.hp <= 0) { state.enemies.splice(i, 1); onEnemyKilled(e); }
+          }
+        }
+      } else {
+        const half = Math.ceil(state.enemies.length / 2);
+        for (let i = 0; i < half; i++) {
+          const dead = state.enemies.splice(Math.floor(Math.random() * state.enemies.length), 1)[0];
+          if (dead) onEnemyKilled(dead);
+        }
       }
-      spawnFloatingText(state.player.x, state.player.y - 40, '🫰 SNAP! Half Wiped Out!', '#da77f2');
+      spawnFloatingText(state.player.x, state.player.y - 40, '🫰 SNAP!', '#da77f2');
       // Fire giant warm orb at remaining nearest enemy
       const target = findNearestEnemy(state.player.x, state.player.y);
       if (target) {
@@ -617,16 +646,26 @@ function handleTapAction(wPos) {
   }
 }
 
+// Wave difficulty: gentle opening, then increasing pressure without runaway movement speed.
+function waveDifficulty(wave) {
+  const n = Math.max(0, wave - 1);
+  return {
+    hp: 1 + 0.055 * n + 0.0025 * n * n,
+    speed: 1 + 0.85 * (1 - Math.exp(-n / 32)),
+    damage: 1 + 0.045 * n + 0.0006 * n * n,
+    spawn: 1 + 2 * (1 - Math.exp(-n / 35))
+  };
+}
+
 function getEffectiveFireRate() {
-  // +20% faster per kill (capped reasonably so browser stays smooth)
-  const killMult = Math.min(12, Math.pow(1.2, Math.min(state.kills, 15)));
-  const waveMult = state.mode === 'waves' ? (1 + (state.wave - 1) * 0.1) : 1;
+  if (state.mode !== 'waves') return state.baseFireRate * Math.min(12, Math.pow(1.2, Math.min(state.kills, 15)));
+  const killMult = 1 + 3 * (1 - Math.exp(-state.kills / 18));
+  const waveMult = 1 + Math.min(0.5, (state.wave - 1) * 0.005);
   return state.baseFireRate * killMult * waveMult;
 }
 
 function getEffectiveDamage() {
-  const waveMult = state.mode === 'waves' ? (1 + (state.wave - 1) * 0.1) : 1;
-  return state.baseDamage * waveMult;
+  return state.baseDamage * (state.mode === 'waves' ? 1 + (state.wave - 1) * 0.025 : 1);
 }
 
 function spawnEnemy(isBoss = false) {
@@ -638,13 +677,14 @@ function spawnEnemy(isBoss = false) {
   if (edge === 2) { x = Math.random() * ARENA_SIZE; y = ARENA_SIZE - 20; }
   if (edge === 3) { x = 20; y = Math.random() * ARENA_SIZE; }
 
-  const waveScale = state.mode === 'waves' ? (1 + (state.wave - 1) * 0.01) : 1;
-  const bossScale = isBoss ? 1.3 : 1.0;
-  const hp = Math.round(60 * waveScale * bossScale * (isBoss ? 12 : 1));
+  const d = waveDifficulty(state.mode === 'waves' ? state.wave : 1);
+  const hp = Math.round(60 * d.hp * (isBoss ? 15.6 : 1));
   state.enemies.push({
     x, y,
     hp, maxHp: hp,
-    speed: state.enemySpeed * waveScale * (isBoss ? 0.85 : 1),
+    speed: state.enemySpeed * d.speed * (isBoss ? 0.85 : 1),
+    damage: (isBoss ? 30 : 12) * d.damage,
+    lastAxeHit: -Infinity,
     radius: isBoss ? 34 : 18,
     isBoss,
     shootTimer: Math.random() * 2
@@ -749,7 +789,7 @@ function update(dt) {
 
   // Spawn enemies
   if (state.mode !== 'royale' && !(state.mode === 'tdm' && state.tdmTimer === 0)) {
-    state.spawnAccum += state.spawnRate * dt;
+    state.spawnAccum += state.spawnRate * (state.mode === 'waves' ? waveDifficulty(state.wave).spawn : 1) * dt;
     while (state.spawnAccum >= 1) {
       state.spawnAccum -= 1;
       if (state.enemies.length < 160) spawnEnemy(false);
@@ -771,8 +811,13 @@ function update(dt) {
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const e = state.enemies[i];
         if (Math.hypot(e.x - axeX, e.y - axeY) < e.radius + 26) {
-          state.enemies.splice(i, 1);
-          onEnemyKilled(e);
+          if (state.mode === 'waves') {
+            // One hit per revolution, not one hit per rendered frame.
+            if (p.axeAngle - e.lastAxeHit < Math.PI * 2) continue;
+            e.lastAxeHit = p.axeAngle;
+            e.hp -= effDmg * 14;
+          } else { e.hp = 0; }
+          if (e.hp <= 0) { state.enemies.splice(i, 1); onEnemyKilled(e); }
         }
       }
       if (state.shootTimer <= 0) {
@@ -830,8 +875,9 @@ function update(dt) {
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const e = state.enemies[i];
         if (Math.hypot(e.x - tx, e.y - ty) <= pulseRadius) {
-          state.enemies.splice(i, 1);
-          onEnemyKilled(e);
+          if (state.mode === 'waves') e.hp -= effDmg * (b.overdrive ? 12 : 8);
+          else e.hp = 0;
+          if (e.hp <= 0) { state.enemies.splice(i, 1); onEnemyKilled(e); }
         }
       }
     }
@@ -977,7 +1023,7 @@ function update(dt) {
     }
 
     if (dist < e.radius + 18) {
-      p.hp = Math.max(0, p.hp - (e.isBoss ? 30 : 12) * dt);
+      p.hp = Math.max(0, p.hp - e.damage * dt);
       if (p.hp <= 0) {
         p.hp = p.maxHp;
         p.x = ARENA_SIZE / 2;
@@ -1237,6 +1283,79 @@ function loop(now) {
   draw();
   requestAnimationFrame(loop);
 }
+// Version checks read the same deployed HTML, avoiding split-version deployments.
+const GAME_VERSION = document.querySelector('meta[name="game-version"]').content;
+const checkUpdateBtn = document.getElementById('btnCheckUpdates');
+const installUpdateBtn = document.getElementById('btnInstallUpdate');
+const updateNotice = document.getElementById('btnUpdateNotice');
+const updateStatus = document.getElementById('updateStatus');
+document.getElementById('gameVersion').textContent = 'v' + GAME_VERSION;
+let latestVersion = null, checkingUpdate = false, hasPlayed = false;
+window.addEventListener('pointerdown', () => { hasPlayed = true; }, {capture:true});
+window.addEventListener('keydown', () => { hasPlayed = true; }, {capture:true});
+function isNewerVersion(candidate, current) {
+  const a = candidate.split('.').map(Number), b = current.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+}
+function installUpdate(automatic = false) {
+  if (!latestVersion) return;
+  if (!automatic && !window.confirm('Install version ' + latestVersion + '? The game will reload and the current run will reset.')) return;
+  const url = new URL(location.href);
+  url.searchParams.delete('_update');
+  url.searchParams.set('v', latestVersion);
+  url.searchParams.set('_reload', String(Date.now()));
+  location.replace(url.href);
+}
+async function checkForUpdate(manual = false, startup = false) {
+  if (checkingUpdate) return;
+  checkingUpdate = true;
+  checkUpdateBtn.disabled = true;
+  if (manual) updateStatus.textContent = 'Checking for updates…';
+  try {
+    const url = new URL('index.html', location.href);
+    url.searchParams.set('_update', String(Date.now()));
+    const response = await fetch(url.href, {cache:'no-store'});
+    if (!response.ok) throw new Error('Update check failed');
+    const html = await response.text();
+    const match = html.match(/<meta name="game-version" content="(\d+\.\d+\.\d+)"\s*\/?\s*>/);
+    if (!match) throw new Error('Missing version');
+    if (isNewerVersion(match[1], GAME_VERSION)) {
+      latestVersion = match[1];
+      updateNotice.hidden = false;
+      installUpdateBtn.hidden = false;
+      updateStatus.textContent = 'Version ' + latestVersion + ' is available. Install when you finish this run.';
+      // A fresh launch may refresh automatically, but never interrupt an active run.
+      if (startup && !hasPlayed && state.kills === 0 && state.gold === 0 &&
+          !state.dragging && state.wave === 1 && new URL(location.href).searchParams.get('v') !== latestVersion) {
+        installUpdate(true);
+      }
+    } else if (!latestVersion) {
+      updateStatus.textContent = 'You are up to date (v' + GAME_VERSION + ').';
+    }
+  } catch (err) {
+    if (manual) updateStatus.textContent = latestVersion ? 'Update available. Try installing when ready.' : 'Could not check. Check your internet connection and try again.';
+  } finally {
+    checkingUpdate = false;
+    checkUpdateBtn.disabled = false;
+  }
+}
+checkUpdateBtn.onclick = () => checkForUpdate(true);
+installUpdateBtn.onclick = () => installUpdate(false);
+updateNotice.onclick = () => {
+  cancelDrag();
+  state.paused = true;
+  pauseModal.classList.add('open');
+  pauseModal.querySelector('.modal').scrollTop = 0;
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkForUpdate(false);
+});
+window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(false); });
+window.addEventListener('online', () => checkForUpdate(false));
+setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(false); }, 60000);
+updateModeBanner();
+checkForUpdate(false, true);
 requestAnimationFrame(loop);
 </script>
 </body>
