@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.1.0" />
+<meta name="game-version" content="1.2.0" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #2c1b0e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
@@ -125,6 +125,7 @@
     <button class="btn" data-btype="spike">🌵 Spike Wall</button>
     <button class="btn" data-btype="demolish" style="border-color:#ff5e5e;">🗑️ Demolish</button>
   </div>
+  <div id="katanaMeter" class="stat-pill" style="display:none;border-color:#8ce99a;"></div>
   <div class="weapon-bar" id="weaponBar"></div>
 </div>
 
@@ -133,6 +134,11 @@
   <div class="modal">
     <h2>⏸️ Game Menu & Settings <button class="btn" id="btnClosePause">▶️ Resume</button></h2>
 
+    <div class="section">
+      <h3>Saved Progress</h3>
+      <p id="saveStatus" role="status" style="font-size:12px;line-height:1.4;margin-bottom:8px;">Auto-save is enabled on this device.</p>
+      <button class="btn" id="btnSaveNow">Save Now</button>
+    </div>
     <div class="section">
       <h3>Game Updates <span id="gameVersion" style="font-size:12px;"></span></h3>
       <div class="row">
@@ -254,7 +260,7 @@ const state = {
   // Drag controls
   dragging: false,
   dragTarget: null,
-  // Weapons (7 slots)
+  // Weapons (8 slots)
   weapons: [
     { id: 0, name: '1. Ray Gun', cost: 0, unlocked: true, desc: 'Terrible starter beam' },
     { id: 1, name: '2. Pistol', cost: 250, unlocked: false, desc: 'Decent reliable sidearm' },
@@ -262,9 +268,15 @@ const state = {
     { id: 3, name: '4. Builder Kit', cost: 1200, unlocked: false, desc: 'Walls, Fences, Turrets & More' },
     { id: 4, name: '5. Gauntlet', cost: 2500, unlocked: false, desc: 'Tap screen: Snap 50% + Warm Orb' },
     { id: 5, name: '6. Cat Minigun', cost: 5000, unlocked: false, desc: 'Fires face-scratching cats' },
-    { id: 6, name: '7. Chaos Axe', cost: 10000, unlocked: false, desc: 'Heavy spinning strikes + lasers' }
+    { id: 6, name: '7. Chaos Axe', cost: 10000, unlocked: false, desc: 'Heavy spinning strikes + lasers' },
+    { id: 7, name: '8. Katana', cost: 15000, unlocked: false, desc: '+40% movement; five katana kills clear the wave' }
   ],
   activeWeapon: 0,
+  katanaKills: 0,
+  katanaCooldown: 0,
+  katanaSwing: 0,
+  katanaAngle: 0,
+  katanaClearedWave: false,
   buildType: 'wall', // 'wall' | 'fence' | 'stairs' | 'fireplace' | 'turret' | 'spike' | 'demolish'
   arenaBuilds: [],
   cabinBuilds: [],
@@ -309,7 +321,8 @@ function renderWeaponBar() {
   state.weapons.forEach((w, idx) => {
     const btn = document.createElement('button');
     btn.className = 'w-btn' + (w.unlocked ? ' unlocked' : '') + (state.activeWeapon === idx ? ' selected' : '');
-    btn.innerHTML = `<span>${w.name}</span><small>${w.unlocked ? 'Equipped/Ready' : '💰 ' + w.cost}</small>`;
+    btn.innerHTML = `<span>${w.name}</span><small>${w.unlocked ? (idx === 7 ? '+40% Speed' : 'Equipped/Ready') : '💰 ' + w.cost}</small>`;
+    btn.title = w.desc;
     btn.onclick = (e) => {
       e.stopPropagation();
       if (!w.unlocked) {
@@ -401,6 +414,10 @@ document.getElementById('btnRestartMode').onclick = () => {
 };
 
 function resetModeState() {
+  state.katanaKills = 0;
+  state.katanaCooldown = 0;
+  state.katanaSwing = 0;
+  state.katanaClearedWave = false;
   state.enemies = [];
   state.allies = [];
   state.bullets = [];
@@ -708,6 +725,34 @@ function onEnemyKilled(enemy) {
   spawnFloatingText(enemy.x, enemy.y - 10, enemy.isBoss ? '+500g BOSS!' : '+50g', '#ffd43b');
 }
 
+function katanaAttack(effDmg) {
+  if (state.katanaCooldown > 0 || (state.mode === 'waves' && state.katanaClearedWave)) return;
+  const p = state.player;
+  const target = findNearestEnemy(p.x, p.y);
+  if (!target || Math.hypot(target.x - p.x, target.y - p.y) > 95 + target.radius) return;
+  state.katanaCooldown = 0.38;
+  state.katanaSwing = 0.22;
+  state.katanaAngle = Math.atan2(target.y - p.y, target.x - p.x);
+  target.hp -= effDmg * 10;
+  if (target.hp > 0) return;
+  state.enemies.splice(state.enemies.indexOf(target), 1);
+  onEnemyKilled(target);
+  if (state.mode !== 'waves') return;
+  state.katanaKills++;
+  if (state.katanaKills >= 5) {
+    // Only direct katana kills charge the special; its own kills cannot chain-charge it.
+    state.katanaKills = 0;
+    state.katanaClearedWave = true;
+    const remaining = state.enemies.splice(0);
+    for (const enemy of remaining) onEnemyKilled(enemy);
+    state.waveTimer = Math.min(state.waveTimer, 2);
+    state.spawnAccum = 0;
+    state.pulses.push({x:p.x, y:p.y, r:10, maxR:1200, life:0.45});
+    spawnFloatingText(p.x, p.y - 55, 'KATANA: WAVE CLEARED!', '#b2f2bb');
+  }
+  saveGame();
+}
+
 function spawnFloatingText(x, y, text, color) {
   state.particles.push({ x, y, vy: -35, text, color, life: 1.1 });
 }
@@ -720,6 +765,8 @@ function update(dt) {
   const p = state.player;
   const mapMax = state.scene === 'arena' ? ARENA_SIZE : CABIN_SIZE;
   const builds = state.scene === 'arena' ? state.arenaBuilds : state.cabinBuilds;
+  state.katanaCooldown = Math.max(0, state.katanaCooldown - dt);
+  state.katanaSwing = Math.max(0, state.katanaSwing - dt);
 
   // Player drag movement
   if (state.dragging && state.dragTarget) {
@@ -727,7 +774,7 @@ function update(dt) {
     const dy = state.dragTarget.y - p.y;
     const dist = Math.hypot(dx, dy);
     if (dist > 4) {
-      const step = Math.min(dist, p.speed * dt);
+      const step = Math.min(dist, p.speed * (state.activeWeapon === 7 ? 1.4 : 1) * dt);
       const nx = p.x + (dx / dist) * step;
       const ny = p.y + (dy / dist) * step;
       if (!collidesSolidBuild(nx, ny, 16, builds, true)) {
@@ -773,6 +820,7 @@ function update(dt) {
     if (state.waveTimer <= 0) {
       state.wave++;
       state.waveTimer = 18;
+      state.katanaClearedWave = false;
       if (state.wave % 20 === 0) {
         spawnEnemy(true);
         spawnFloatingText(p.x, p.y - 50, `⚠️ WAVE ${state.wave} BOSS!`, '#ff4d4d');
@@ -788,7 +836,7 @@ function update(dt) {
   }
 
   // Spawn enemies
-  if (state.mode !== 'royale' && !(state.mode === 'tdm' && state.tdmTimer === 0)) {
+  if (state.mode !== 'royale' && !(state.mode === 'tdm' && state.tdmTimer === 0) && !(state.mode === 'waves' && state.katanaClearedWave)) {
     state.spawnAccum += state.spawnRate * (state.mode === 'waves' ? waveDifficulty(state.wave).spawn : 1) * dt;
     while (state.spawnAccum >= 1) {
       state.spawnAccum -= 1;
@@ -803,7 +851,9 @@ function update(dt) {
   const effDmg = getEffectiveDamage();
 
   if (state.activeWeapon !== 3 && state.enemies.length > 0) {
-    if (state.activeWeapon === 6) {
+    if (state.activeWeapon === 7) {
+      katanaAttack(effDmg);
+    } else if (state.activeWeapon === 6) {
       // 7. Chaos Battle Axe: spins constantly + shoots lasers everywhere
       p.axeAngle += 11 * dt;
       const axeX = p.x + Math.cos(p.axeAngle) * 70;
@@ -1067,6 +1117,9 @@ function hitsWallOnly(x, y, builds) {
 }
 
 function updateHud() {
+  const meter = document.getElementById('katanaMeter');
+  meter.style.display = state.activeWeapon === 7 ? 'flex' : 'none';
+  meter.textContent = state.mode === 'waves' ? (state.katanaClearedWave ? 'Katana: WAVE CLEARED!' : 'Katana: ' + state.katanaKills + '/5 kills | +40% speed') : 'Katana: +40% speed';
   hudGold.textContent = state.gold.toLocaleString();
   hudHp.textContent = Math.ceil(state.player.hp);
   hudKills.textContent = state.kills;
@@ -1265,6 +1318,24 @@ function draw() {
     ctx.restore();
   }
 
+  // Draw katana and slash effect.
+  if (state.activeWeapon === 7 && state.scene === 'arena') {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(state.katanaAngle + (state.katanaSwing > 0 ? (0.11 - state.katanaSwing) * 7 : 0.5));
+    ctx.strokeStyle = '#23242a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(20,0); ctx.lineTo(43,0); ctx.stroke();
+    ctx.strokeStyle = '#d4a359'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(42,-8); ctx.lineTo(42,8); ctx.stroke();
+    ctx.strokeStyle = '#edf6ff'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(45,0); ctx.quadraticCurveTo(67,1,91,-8); ctx.stroke();
+    if (state.katanaSwing > 0) {
+      ctx.strokeStyle = 'rgba(170,255,214,' + (state.katanaSwing / 0.22) + ')';
+      ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0,0,93,-0.85,0.85); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // Draw Floating Texts
   for (const pt of state.particles) {
     ctx.fillStyle = pt.color;
@@ -1283,6 +1354,96 @@ function loop(now) {
   draw();
   requestAnimationFrame(loop);
 }
+// Local save format is independent of game version. Keep this key and migrate schema in future releases.
+const SAVE_KEY = 'donkey-arena-survival.save';
+const SAVE_SCHEMA = 1;
+const saveStatus = document.getElementById('saveStatus');
+let saveBlocked = false;
+function snapshotGame() {
+  const {paused, dragging, dragTarget, weapons, petCatalog, zoomLevels, bullets, cats, particles, ...persistent} = state;
+  // Encode references by enemy index; JSON alone loses Set values and object identity.
+  const enemyIndex = new Map(state.enemies.map((e,i) => [e,i]));
+  return {
+    schema: SAVE_SCHEMA, savedAt: Date.now(),
+    state: {...persistent, unlocked: weapons.filter(w => w.unlocked).map(w => w.id),
+      bullets: bullets.map(({hitSet,...b}) => ({...b, hitIndices: hitSet ? [...hitSet].filter(e => enemyIndex.has(e)).map(e => enemyIndex.get(e)) : []})),
+      cats: cats.filter(c => !c.attachedTo || enemyIndex.has(c.attachedTo)).map(({attachedTo,...c}) => ({...c, attachedIndex: enemyIndex.has(attachedTo) ? enemyIndex.get(attachedTo) : -1}))
+    }
+  };
+}
+function saveGame() {
+  if (saveBlocked) return false;
+  try {
+    const data = snapshotGame();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    saveStatus.textContent = 'Auto-save enabled. Last saved: ' + new Date(data.savedAt).toLocaleTimeString();
+    return true;
+  } catch (err) {
+    saveStatus.textContent = 'Save unavailable. Browser storage may be disabled or full.';
+    return false;
+  }
+}
+function restoreGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data.schema !== SAVE_SCHEMA || !data.state) throw Error('Unsupported save version');
+    const v = data.state;
+    const lists = ['enemies','allies','arenaBuilds','cabinBuilds','pets','bullets','cats','pulses','lasers','unlocked'];
+    if (!lists.every(k => Array.isArray(v[k])) || !v.player ||
+        !['waves','royale','tdm'].includes(v.mode) || !['arena','cabin'].includes(v.scene) ||
+        !Number.isFinite(v.wave) || v.wave < 1 || !Number.isFinite(v.gold) ||
+        !Number.isFinite(v.player.x) || !Number.isFinite(v.player.y)) throw Error('Invalid save');
+    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave']) {
+      if (Object.prototype.hasOwnProperty.call(v,k)) state[k] = v[k];
+    }
+    state.player = {...state.player,...v.player};
+    for (const w of state.weapons) w.unlocked = w.id === 0 || v.unlocked.includes(w.id);
+    if (!state.weapons[state.activeWeapon]?.unlocked) state.activeWeapon = 0;
+    state.enemies.forEach(e => { if (!Number.isFinite(e.lastAxeHit)) e.lastAxeHit = -Infinity; });
+    state.bullets = v.bullets.map(({hitIndices,...b}) => ({...b,...(b.pierce ? {hitSet:new Set((hitIndices || []).map(i=>state.enemies[i]).filter(Boolean))} : {})}));
+    state.cats = v.cats.map(({attachedIndex,...c}) => ({...c,attachedTo: state.enemies[attachedIndex] || null}));
+    state.dragging = false; state.dragTarget = null; state.paused = true;
+    renderWeaponBar();
+    buildSubBar.style.display = state.activeWeapon === 3 ? 'flex' : 'none';
+    buildSubBar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.btype===state.buildType));
+    document.querySelectorAll('#modeButtons button').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
+    document.querySelectorAll('#charButtons button').forEach(b=>b.classList.toggle('active',b.dataset.char===state.player.char));
+    document.getElementById('charColor').value=state.player.tint;
+    document.getElementById('charHat').value=state.player.hat;
+    for (const [id,label,key] of [['rngSpawnRate','lblSpawnRate','spawnRate'],['rngEnemySpeed','lblEnemySpeed','enemySpeed'],['rngFireRate','lblFireRate','baseFireRate'],['rngDamage','lblDamage','baseDamage']]) {
+      document.getElementById(id).value=state[key];
+      document.getElementById(label).textContent=state[key];
+    }
+    document.getElementById('btnZoom').textContent='🔍 Zoom: '+state.zoomLevels[state.zoomIdx].toFixed(2)+'x';
+    btnToggleScene.textContent=state.scene==='cabin'?'🌲 Back to Arena':'🏠 Cozy Cabin';
+    btnPets.style.display=state.scene==='cabin'?'inline-block':'none';
+    if(state.scene==='cabin') modeBanner.textContent='Cozy Cabin Safe Zone';
+    updateHud(); updateModeBanner();
+    saveStatus.textContent='Saved game restored. Tap Resume to continue.';
+    pauseModal.classList.add('open');
+    return true;
+  } catch(err) {
+    saveBlocked = true;
+    saveStatus.textContent='Existing save could not be read. Automatic saving is paused to protect it.';
+    return false;
+  }
+}
+const restoredGame = restoreGame();
+document.getElementById('btnSaveNow').onclick = () => {
+  if (saveBlocked && window.confirm('Replace the unreadable save with this game?')) saveBlocked=false;
+  saveGame();
+};
+setInterval(() => { if (document.visibilityState === 'visible') saveGame(); }, 3000);
+window.addEventListener('pagehide', saveGame);
+window.addEventListener('beforeunload', saveGame);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { cancelDrag(); saveGame(); }
+});
+// Capture before stopped click propagation, then save after the actual game action.
+for (const eventName of ['click','change','pointerup']) document.addEventListener(eventName, () => queueMicrotask(saveGame), true);
+
 // Version checks read the same deployed HTML, avoiding split-version deployments.
 const GAME_VERSION = document.querySelector('meta[name="game-version"]').content;
 const checkUpdateBtn = document.getElementById('btnCheckUpdates');
@@ -1300,7 +1461,8 @@ function isNewerVersion(candidate, current) {
 }
 function installUpdate(automatic = false) {
   if (!latestVersion) return;
-  if (!automatic && !window.confirm('Install version ' + latestVersion + '? The game will reload and the current run will reset.')) return;
+  if (!saveGame()) { updateStatus.textContent = 'Cannot safely update because progress could not be saved.'; return; }
+  if (!automatic && !window.confirm('Install version ' + latestVersion + '? Your saved progress will resume after the update.')) return;
   const url = new URL(location.href);
   url.searchParams.delete('_update');
   url.searchParams.set('v', latestVersion);
@@ -1324,10 +1486,9 @@ async function checkForUpdate(manual = false, startup = false) {
       latestVersion = match[1];
       updateNotice.hidden = false;
       installUpdateBtn.hidden = false;
-      updateStatus.textContent = 'Version ' + latestVersion + ' is available. Install when you finish this run.';
+      updateStatus.textContent = 'Version ' + latestVersion + ' is available. Install anytime; your progress is saved.';
       // A fresh launch may refresh automatically, but never interrupt an active run.
-      if (startup && !hasPlayed && state.kills === 0 && state.gold === 0 &&
-          !state.dragging && state.wave === 1 && new URL(location.href).searchParams.get('v') !== latestVersion) {
+      if (startup && !hasPlayed && !state.dragging && new URL(location.href).searchParams.get('v') !== latestVersion) {
         installUpdate(true);
       }
     } else if (!latestVersion) {
@@ -1355,6 +1516,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(false
 window.addEventListener('online', () => checkForUpdate(false));
 setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(false); }, 60000);
 updateModeBanner();
+if (!restoredGame) updateHud();
 checkForUpdate(false, true);
 requestAnimationFrame(loop);
 </script>
