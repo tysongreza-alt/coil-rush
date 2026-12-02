@@ -1,0 +1,57 @@
+{
+  "generated": "2026-12-02",
+  "tool": "OpenAI image generation",
+  "checkpointGuardians": {
+    "source": "Mythborn_Development_Checkpoint_001.zip, art/cards/*.webp (provided by project owner; checkpoint identifies generated artwork).",
+    "crop": "Original width and height multiplied by left 0.216, top 0.045, right 0.963, bottom 0.791; each bound rounded to the nearest pixel. WebP quality 91. Title bars, badge and frame removed. Originals remain in the checkpoint."
+  },
+  "generatedCards": {
+    "input": "Original text briefs, no third-party image assets",
+    "export": "Three 1536 by 1024 plates cut in 3 columns by 2 rows; 2px inset; 508 by 508 WebP, quality 86, method 6.",
+    "plates": [
+      {
+        "source": "exec-d58aee7a-b2a2-4954-a716-22ec2d9a64f0.png",
+        "start": 7,
+        "end": 12,
+        "prompt": "Use case: stylized-concept. Deliver a single production illustration atlas for an original premium fantasy TCG. 3:2 landscape canvas, precise 3 columns by 2 rows, six equal SQUARE paintings, all full bleed to the edge, meeting at straight boundaries. No frame, no lettering, no numbers, no icon, no watermark, no gutters. Each square is independent, with all subjects contained within its square, strong centralized silhouette visible as a small thumbnail, exquisite naturalistic painterly rendering with convincing materials and gorgeous directed light. Think illuminated worldbuilding and mythic atmosphere. Coherent artist and quality, strong palette variety, interesting foregrounds, rich natural backgrounds, clearly distinct poses. Place these six paintings in precise reading order: 1. Tiny foxlike coal spirit with obsidian feet curled in a terracotta kiln among hot red cinders, looking over shoulder; 2. Frost-covered great horned owl bearing a brass tube of scrolls, perched against blue-hour winter sky; 3. Mossy snail the size of a boulder carrying a small ruined stone shrine on its shell under a sunbeam in lush emerald ferns; 4. elderly weathered Black woman in a coral scarf holding an intricate brass marine sextant on the prow of a teal harbor skiff; 5. a white hail lynx with spiky ice whiskers and translucent ears crossing a snowy blue chasm; 6. small purple moth with two luminous moonlike circles on its wings, against the night sky over a lavender apothecary garden.",
+        "set": "origins"
+      },
+      {
+        "source": "exec-f3e87510-cda4-424a-9442-3c6fd23c53c8.png",
+        "start": 13,
+        "end": 18,
+        "prompt": "Use case: stylized-concept. Deliver a single production illustration atlas for an original premium fantasy TCG. 3:2 landscape canvas, precise 3 columns by 2 rows, six equal SQUARE paintings, all full bleed to the edge, meeting at straight boundaries. No frame, no lettering, no numbers, no icon, no watermark, no gutters. Each square is independent, with all subjects contained within its square, strong centralized silhouette visible as a small thumbnail, exquisite naturalistic painterly rendering with convincing materials and gorgeous directed light. Think illuminated worldbuilding and mythic atmosphere. Coherent artist and quality, strong palette variety, interesting foregrounds, rich natural backgrounds, clearly distinct poses. Place these six paintings in precise reading order: 1. An ancient bronze diving helmet transformed into a crab-shell home for a brilliant teal hermit crab, undersea silver sunbeams; 2. A cinnamon-red horned ibex leaping between smoked black terraces with lava far below; 3. A young olive-skinned woman beekeeper in practical moss-green beekeeper's clothes tipping back a woven hood to watch firefly-bright bees, ochre forest light; 4. a midnight blue humpback whale swimming through a deep field of stars, seen from below, graceful pale celestial arc behind it; 5. a jade-and-gold cicada spirit on the bell of a ruined temple, shimmering patterned wings; 6. a tawny sand heron folding bronze metallic wings in a desert spring with bright turquoise reflection and muted amber reeds.",
+        "set": "origins"
+      },
+      {
+        "source": "exec-0673665c-0049-477b-bc04-2833a85e1485.png",
+        "start": 19,
+        "end": 24,
+        "prompt": "Use case: stylized-concept. Deliver a single production illustration atlas for an original premium fantasy TCG. 3:2 landscape canvas, precise 3 columns by 2 rows, six equal SQUARE paintings, all full bleed to the edge, meeting at straight boundaries. No frame, no lettering, no numbers, no icon, no watermark, no gutters. Each square is independent, with all subjects contained within its square, strong centralized silhouette visible as a small thumbnail, exquisite naturalistic painterly rendering with convincing materials and gorgeous directed light. Think illuminated worldbuilding and mythic atmosphere. Coherent artist and quality, strong palette variety, interesting foregrounds, rich natural backgrounds, clearly distinct poses. Place these six paintings in precise reading order: 1. A knight's planted battle standard, a shredded rust-orange banner with a single hammered copper sun hanging from a curved lance, rises above the mist of a sunrise battlefield, no living figures in foreground; 2. an elaborate ancient pearl-and-gold hourglass filled with suspended ocean drops inside a wrecked turquoise sanctuary, recognizable hourglass shape; 3. a translucent malachite toad with amber eyes on moss in a deep verdant rain grotto; 4. a ruined silver observatory ring held aloft by a levitating violet geode over a nighttime plateau, cosmic depth; 5. a dignified middle-aged brown-skinned archivist wearing a white cloak with blue stitchwork, examining a faceted ice crystal in the lamp-lit snowy doorway of a mountain library; 6. an unearthly copper salamander curled around the glowing orange spoked wheel of an ancient broken solar engine, golden fire and deep maroon stone.",
+        "set": "origins"
+      },
+      {
+        "source": "exec-de8f2ca9-d0c0-4445-9058-a8f6f5d2c611.png",
+        "set": "frost",
+        "start": 1,
+        "end": 6,
+        "prompt": "Generate a premium fantasy card ART ATLAS. 1536×1024 landscape, exact 3 columns and 2 rows of equally sized 512px SQUARE edge-to-edge illustrations with clean straight divisions, no gutters, text, labels, frames, watermark or titles. Every panel has its OWN independently composed illustration with a distinct strong silhouette and center of interest. Full-bleed cinematic naturalistic painterly art, convincing textured surfaces and expressive lighting. Copper and jewel-tone accents, vivid atmosphere, high artistic quality, legible at phone size. Six subjects, STRICT row-major order: A FROSTBOUND WILDS set with aurora borealis, frosted slate, wind-polished ice, Arctic wildlife, lapis and glacier green. (1) A cinnamon-breasted white snow bunting carries one crimson winter berry perched on a bent alder at dawn amid icy seed heads; (2) A massive four-tusked silver walrus wearing an engraved copper neck bell rests on a jagged ice floe; (3) A lone sturdy middle-aged Inuit-inspired woman trailmaker in ochre practical furs stretches a bright red line across a crevasse in blue twilight; (4) A delicate living lantern, a faceted spindle-shaped aqua crystal suspended in an ancient ornate bronze circular cage under a snowbound rock arch, luminous softly; (5) A powerful broad musk ox bristling with ice needles, long silver mane blowing in blizzard, dramatic head and shoulders; (6) an immense aurora manta-shaped ice spirit gliding through the glowing northern sky high above dwarf pines, lit ethereal ribbons streaming behind it."
+      },
+      {
+        "source": "exec-b1a2d876-6654-4482-ba89-19fbd1eb54b9.png",
+        "set": "ember",
+        "start": 1,
+        "end": 6,
+        "prompt": "Generate a premium fantasy card ART ATLAS. 1536×1024 landscape, exact 3 columns and 2 rows of equally sized 512px SQUARE edge-to-edge illustrations with clean straight divisions, no gutters, text, labels, frames, watermark or titles. Every panel has its OWN independently composed illustration with a distinct strong silhouette and center of interest. Full-bleed cinematic naturalistic painterly art, convincing textured surfaces and expressive lighting. Copper and jewel-tone accents, vivid atmosphere, high artistic quality, legible at phone size. Six subjects, STRICT row-major order: An EMBERFALL set in old volcanic terraced cities, basalt and flowing copper, smoldering russet light offset by turquoise patina. (1) a bright green little gecko with dotted copper scales sunning its splayed feet on an old rough kiln brick; (2) a single intricately forged dark metal gauntlet cooling on anvil, orange thumbprint-shaped ember core inset into back of hand, smithy scene, no other arms; (3) An elderly broad-shouldered male Black potter in blue apron turning a huge russet vessel from which a soft orange glow shines, face and clay-spattered hands visible; (4) a red-crowned crane with coal-black feathers, wings raised among smoking red reeds; (5) A great patterned basalt ram with four twisting pumice horns silhouetted amongst volcanic steam beside molten terraces; (6) a female spirit of the buried forge made of luminous molten brass and dark hammered metal, sculptural bust, eyes like twin sparks, monumental solar furnace arch and distant tiny workers for scale."
+      },
+      {
+        "source": "exec-528e253e-c6a2-44f3-aac4-412c75733727.png",
+        "set": "void",
+        "start": 1,
+        "end": 6,
+        "prompt": "Generate a premium fantasy card ART ATLAS. 1536×1024 landscape, exact 3 columns and 2 rows of equally sized 512px SQUARE edge-to-edge illustrations with clean straight divisions, no gutters, text, labels, frames, watermark or titles. Every panel has its OWN independently composed illustration with a distinct strong silhouette and center of interest. Full-bleed cinematic naturalistic painterly art, convincing textured surfaces and expressive lighting. Copper and jewel-tone accents, vivid atmosphere, high artistic quality, legible at phone size. Six subjects, STRICT row-major order: A BEYOND THE VEIL set in violet evening dreamscapes, old starlit stone, moon silver and bruised purple, use reflective highlights with strong color separation. (1) a small black ferret with pearl-white masklike facial fur creeping out of an old apothecary cabinet, violet lamplight; (2) one fanciful blue kingfisher hovering over a pool reflecting stars instead of the reeds around it; (3) An elderly elegant bald brown woman with a silver eyepiece, draped in navy, recording a star's passage on a circular brass instrument in a high tower; (4) a round antique silver mirror in a twisted frame standing in a still purple marsh, its reflective surface shows a totally different sunlit rocky mountain pass; (5) A deep charcoal stag with magnificent branching antlers that reflect luminous star maps walking out of a pale violet birchwood; (6) a celestial eight-armed pearl nautilus drifting through a star-filled rift, iridescent violet shell glowing, brilliant indigo rim light, ancient columns in foreground for scale."
+      }
+    ]
+  },
+  "review": "All released card illustrations decoded and reviewed in contact sheets. Art titles and rarity are rendered by the application."
+}

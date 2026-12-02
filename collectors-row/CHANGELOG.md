@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.2.0 · December 2, 2026
+
+Added the illustrated Lantern House shop, 42 distinct card subjects, four themed booster wrappers and three finishes. Reworked pack opening, the album, singles sales, dealer lots, shelf arrangement, staff, equipment, league tables and away settlement. Added independent save slots, versioned validation, two recovery copies, legacy migration and offline asset precaching. Included game design, engineering, original asset provenance and regression tests.
+
+## 0.1.1
+
+The starting prototype supported shop sales, stocking, employees, packs, collection tracking, save transfer and a scoped service worker. Its 72 collectible IDs represented six subjects across several sets and finishes.
