@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.8.0" />
+<meta name="game-version" content="1.9.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -134,6 +134,7 @@
     <button class="btn" data-btype="demolish" style="border-color:#ff5e5e;">🗑️ Demolish</button>
   </div>
   <div id="katanaMeter" class="stat-pill" style="display:none;border-color:#8ce99a;"></div>
+  <div id="titanMeter" class="stat-pill" hidden style="border-color:#74c0fc;">Laser Titan • +50 enemies/sec</div>
   <div class="weapon-bar" id="weaponBar"></div>
 </div>
 
@@ -281,7 +282,7 @@ const state = {
   // Drag controls
   dragging: false,
   dragTarget: null,
-  // Weapons (8 slots)
+  // Weapons (9 slots)
   weapons: [
     { id: 0, name: '1. Ray Gun', cost: 0, unlocked: true, desc: 'Terrible starter beam' },
     { id: 1, name: '2. Pistol', cost: 250, unlocked: false, desc: 'Decent reliable sidearm' },
@@ -290,9 +291,11 @@ const state = {
     { id: 4, name: '5. Gauntlet', cost: 2500, unlocked: false, desc: 'Tap screen: Snap 50% + Warm Orb' },
     { id: 5, name: '6. Cat Minigun', cost: 5000, unlocked: false, desc: 'Fires face-scratching cats' },
     { id: 6, name: '7. Chaos Axe', cost: 10000, unlocked: false, desc: 'Heavy spinning strikes + lasers' },
-    { id: 7, name: '8. Katana', cost: 15000, unlocked: false, desc: '+40% movement, +20% range; five katana kills clear the wave' }
+    { id: 7, name: '8. Katana', cost: 15000, unlocked: false, desc: '+40% movement, +20% range; five katana kills clear the wave' },
+    { id: 8, name: '9. Laser Titan', cost: 1000000, unlocked: false, desc: 'Summon an allied laser boss; attacks every enemy within 1100 range and attracts 50 enemies/sec' }
   ],
   activeWeapon: 0,
+  laserBoss: null,
   katanaKills: 0,
   katanaCooldown: 0,
   katanaSwing: 0,
@@ -446,11 +449,11 @@ function winnersDescription(a){
  let parts=[];for(let j=2;j<a.length;j+=2){const k=a[j],v=a[j+1];parts.push('+'+(['extra','chain','revive','knock'].includes(k)?v:Math.round(v*1000)/10+'%')+' '+WINNERS_LABELS[k]);}return parts.join(' · ');
 }
 function freshWinners(){
- resetHitFeedback();
+ resetHitFeedback();titanBeams=[];
  const cosmetics={char:state.player.char,tint:state.player.tint,hat:state.player.hat};
  Object.assign(state,JSON.parse(DEFAULT_STATE));Object.assign(state.player,cosmetics);
  state.mode='winners';state.scene='arena';state.wave=1;state.waveTimer=20;state.player.x=ARENA_SIZE*.58;state.player.y=ARENA_SIZE*.5;
- state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,weaponEconomy:1,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
+ state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,weaponEconomy:1,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,reinforcementArmed:false,reinforcements:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
  state.weapons.forEach(w=>w.unlocked=w.id===0);
  winnersBeginWave(true);state.paused=true;
 }
@@ -461,16 +464,71 @@ function winnersBeginWave(first=false){
  winnersSyncHp();
  const u=winnersStats(),w=state.winners,p=state.player;
  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*Math.min(1,u.waveHeal));w.shield=p.maxHp*Math.min(1.5,u.shield+u.waveShield);
- w.queued=0;w.spawnTimer=0;w.spawnBatches=0;
+ w.queued=0;w.spawnTimer=0;w.spawnBatches=0;w.reinforcementArmed=false;w.reinforcements=0;
  if(u.waveBlast>0&&!first){w.waveBlastPending=true;}else w.waveBlastPending=false;
  spawnFloatingText(p.x,p.y-45,first?'WAVE 1 • NO UPGRADES':'WAVE '+state.wave+' • ALL 3 GROUPS +5%','#ffe066');
  if(!first)saveGame();
 }
 function winnersWavePopulation(wave){return Math.min(1000000,Math.round(10*Math.pow(1.5,Math.max(0,wave-1))));}
 function winnersSpawn(){
+ state.winners.reinforcementArmed=true;
  const m=winnersMultipliers(state.wave).enemy,p=state.player;
  const y=Math.max(20,Math.min(ARENA_SIZE-20,p.y+(Math.random()-.5)*1100)),hp=60*m;
  state.enemies.push({x:20,y,hp,maxHp:hp,speed:Math.min(205,90*m),damage:12*m,radius:18,isBoss:false,slow:0,burn:0,burnTime:0,marked:0,lastAxeHit:-Infinity});
+}
+function winnersReinforce(){
+ const w=state.winners;
+ if(!w||w.dead||state.waveTimer<=0||state.enemies.length||!w.reinforcementArmed)return false;
+ // Each real clear adds exactly one new group. No trigger on initial empty field or timer wipe.
+ w.reinforcementArmed=false;w.reinforcements=(w.reinforcements||0)+1;
+ state.katanaClearedWave=false;state.katanaKills=0;
+ // Reinforcements arrive immediately, all on the left. Scheduled overflow remains queued separately.
+ for(let i=0;i<100;i++)winnersSpawn();
+ spawnFloatingText(state.player.x,state.player.y-65,'REINFORCEMENTS +100!','#ff922b');
+ saveGame();return true;
+}
+const TITAN_RANGE=1100,TITAN_RATE=50,TITAN_CAP=180,TITAN_INTERVAL=.20;
+let titanBeams=[];
+function titanActive(){return state.activeWeapon===8&&!!state.weapons[8]?.unlocked&&state.scene==='arena'&&!(state.mode==='tdm'&&state.tdmTimer<=0);}
+function ensureTitan(){
+ if(!state.laserBoss)state.laserBoss={x:Math.max(38,state.player.x-90),y:state.player.y,spawnAccum:0,fireTimer:0};
+ return state.laserBoss;
+}
+function updateTitanSpawns(dt){
+ if(!titanActive())return 0;
+ const b=ensureTitan();b.spawnAccum+=TITAN_RATE*dt;
+ const count=Math.floor(b.spawnAccum+1e-9);b.spawnAccum=Math.max(0,b.spawnAccum-count);
+ const allowed=Math.min(count,Math.max(0,TITAN_CAP-state.enemies.length));
+ for(let i=0;i<allowed;i++){if(state.mode==='winners')winnersSpawn();else spawnEnemy(false);}
+ return allowed;
+}
+function updateTitan(dt,u=null){
+ if(!titanActive())return;
+ const p=state.player,b=ensureTitan(),tx=Math.max(38,Math.min(ARENA_SIZE-38,p.x-90)),ty=Math.max(38,Math.min(ARENA_SIZE-38,p.y+45));
+ const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);
+ if(d>1){const step=Math.min(d,Math.max(380,p.speed*1.8)*(1+(u?.speed||0))*dt);b.x+=dx/d*step;b.y+=dy/d*step;}
+ b.fireTimer-=dt;if(b.fireTimer>0)return;
+ const targets=state.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-b.x,e.y-b.y)<=TITAN_RANGE);
+ if(!targets.length){b.fireTimer=0;return;}
+ b.fireTimer=TITAN_INTERVAL;
+ for(const e of targets){
+   // An unlimited number of targets per volley, but capped display effects for mobile.
+   if(titanBeams.length>=180)titanBeams.shift();
+   titanBeams.push({x1:b.x,y1:b.y,x2:e.x,y2:e.y,life:.15});
+   damageEnemy(e,e.isBoss?Math.max(e.maxHp*.25,1):e.hp,true);
+ }
+ if(state.mode==='winners')winnersSweep();
+ else for(let i=state.enemies.length-1;i>=0;i--)if(state.enemies[i].hp<=0){const e=state.enemies.splice(i,1)[0];onEnemyKilled(e);}
+}
+function drawTitan(){
+ if(!titanActive()||!state.laserBoss)return;
+ const b=state.laserBoss;ctx.save();ctx.lineCap='round';
+ for(const l of titanBeams){ctx.globalAlpha=Math.max(0,l.life/.15);ctx.strokeStyle='#34e5ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke();ctx.strokeStyle='#e6fcff';ctx.lineWidth=1.5;ctx.stroke();}
+ ctx.globalAlpha=1;ctx.strokeStyle='rgba(65,220,255,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,45,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle='#173549';ctx.strokeStyle='#74eaff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(b.x,b.y,34,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#4dcfff';ctx.beginPath();ctx.arc(b.x-12,b.y-8,6,0,Math.PI*2);ctx.arc(b.x+12,b.y-8,6,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#b8f7ff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(b.x-14,b.y+12);ctx.lineTo(b.x+14,b.y+12);ctx.stroke();
+ ctx.fillStyle='#b8f7ff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('ALLY • LASER TITAN',b.x,b.y-48);ctx.restore();
 }
 function winnersCreditKill(e,u=winnersStats()){
  const w=state.winners,p=state.player;
@@ -502,7 +560,7 @@ function winnersAttack(dt,u,m,moving){
  const p=state.player,w=state.winners,low=p.hp/p.maxHp<.35;
  const dmg=25*m.damage*(1+u.damage+(moving?u.movingDamage:0)+(low?u.lowHp:0)+(state.waveTimer>15?u.opening:0));
  const rate=2*m.rate*(1+u.rate+(moving?0:u.stillRate)+(w.frenzy>0?u.frenzy:0));
- if(state.activeWeapon===3||state.activeWeapon===4)return;
+ if(state.activeWeapon===3||state.activeWeapon===4||state.activeWeapon===8)return;
  if(state.activeWeapon===7){winnersKatana(dmg,u);return;}
  const weapon=state.activeWeapon, damageFactor=weapon===1?1.1:weapon===2?1.4:weapon===5?1.1:weapon===6?14:1,rateFactor=weapon===2?2.4:weapon===5?2.8:weapon===6?0.75:1;
  state.shootTimer-=dt;if(state.shootTimer>0)return;
@@ -543,10 +601,12 @@ function updateWinners(dt){
  const u=winnersStats();w.elapsed+=dt;w.frenzy=Math.max(0,w.frenzy-dt);state.katanaCooldown=Math.max(0,state.katanaCooldown-dt);state.katanaSwing=Math.max(0,state.katanaSwing-dt);state.gauntletCooldown=Math.max(0,state.gauntletCooldown-dt);if(state.activeWeapon===6)p.axeAngle+=11*dt;
  const moving=state.dragging&&state.dragTarget&&Math.hypot(state.dragTarget.x-p.x,state.dragTarget.y-p.y)>4;
  if(moving){const dx=state.dragTarget.x-p.x,dy=state.dragTarget.y-p.y,d=Math.hypot(dx,dy),step=Math.min(d,250*(1+u.speed)*(state.activeWeapon===7?1.4:1)*dt);const nx=Math.max(20,Math.min(ARENA_SIZE-20,p.x+dx/d*step)),ny=Math.max(20,Math.min(ARENA_SIZE-20,p.y+dy/d*step));if(!collidesSolidBuild(nx,ny,16,state.arenaBuilds,true)){p.x=nx;p.y=ny;}}
+ winnersReinforce();
  if(!state.katanaClearedWave){w.spawnTimer-=dt;if(w.spawnTimer<=0&&w.spawnBatches<10){w.spawnTimer+=2;const total=winnersWavePopulation(state.wave),i=w.spawnBatches++;w.queued+=Math.round(total*(i+1)/10)-Math.round(total*i/10);}
  while(w.queued>0&&state.enemies.length<WINNERS_CAP){winnersSpawn();w.queued--;}
  if(w.waveBlastPending&&state.enemies.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<550)){w.waveBlastPending=false;const damage=25*winnersMultipliers(state.wave).damage*(1+u.damage)*u.waveBlast;for(const e of state.enemies)if(Math.hypot(e.x-p.x,e.y-p.y)<550)damageEnemy(e,damage);state.pulses.push({x:p.x,y:p.y,r:15,maxR:550,life:.45});}}
 
+ updateTitanSpawns(dt);updateTitan(dt,u);
  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*u.regen*dt);
  const currentM=winnersMultipliers(state.wave);winnersAttack(dt,u,currentM,moving);winnersDefenses(dt,u,currentM);
  for(const e of state.enemies){if(e.hp<=0)continue;if(e.burnTime>0){damageEnemy(e,e.burn*dt,false,true);e.burnTime-=dt;}
@@ -554,6 +614,7 @@ function updateWinners(dt){
  if(d>1){const speed=e.speed*(1-(e.slow||0)),nx=e.x+dx/d*Math.min(d,speed*dt),ny=e.y+dy/d*Math.min(d,speed*dt);const b=getCollidingBuild(nx,ny,e.radius,state.arenaBuilds);if(b){if(b.type==="spike")damageEnemy(e,120*dt,false,true);}else{e.x=nx;e.y=ny;}}
  if(d<e.radius+20){const armor=Math.min(.85,u.armor+(moving?u.movingArmor:0)+(p.hp/p.maxHp<.35?u.lowArmor:0));const damage=e.damage*dt*(1-armor)*(1-Math.min(.65,u.dodge));const absorbed=Math.min(w.shield,damage);w.shield-=absorbed;p.hp=Math.max(0,p.hp-(damage-absorbed));if(u.reflect)damageEnemy(e,damage*u.reflect,false,true);}}
  winnersSweep();
+ if(p.hp>0)winnersReinforce();
  if(p.hp<=0){if(w.revivesUsed<u.revive){w.revivesUsed++;p.hp=p.maxHp*.45;w.shield=p.maxHp*.15;spawnFloatingText(p.x,p.y-35,'SECOND WIND!','#b2f2bb');}else{w.dead=true;state.paused=true;cancelDrag();openWinnersShop();saveGame();}}
  for(const arr of [state.lasers,state.particles,state.pulses])for(let i=arr.length-1;i>=0;i--){const q=arr[i];q.life-=dt;if(q.vy)q.y+=q.vy*dt;if(q.maxR)q.r+=q.maxR/.45*dt;if(q.life<=0)arr.splice(i,1);}
  updateHud();
@@ -564,6 +625,8 @@ function migrateWinnersUpgrades(){
  if(!Number.isSafeInteger(w.skillEarned)){w.skillEarned=Math.floor(state.kills/5);w.skillPoints=w.skillEarned;}
  if(!Number.isSafeInteger(w.skillPoints)||w.skillPoints<0)w.skillPoints=0;
  if(!Number.isSafeInteger(w.spawnBatches)){w.spawnBatches=Math.max(0,Math.min(10,Math.ceil((20-state.waveTimer)/2)));w.queued=0;}
+ if(typeof w.reinforcementArmed!=='boolean')w.reinforcementArmed=state.enemies.length>0||state.katanaClearedWave;
+ if(!Number.isSafeInteger(w.reinforcements))w.reinforcements=0;
  if(w.upgradeSystem!==3){
    const before=winnersStats();
    const expected=2*Math.max(0,state.wave-1);
@@ -622,7 +685,8 @@ positionBanner();
 function equipWeapon(idx){
   const w=state.weapons[idx];if(!w||(state.mode==='winners'&&state.winners.dead))return false;
   if(!w.unlocked){if(state.gold<w.cost){spawnFloatingText(state.player.x,state.player.y-30,'Need '+w.cost.toLocaleString()+' Gold!','#ff6b6b');return false;}state.gold-=w.cost;w.unlocked=true;spawnFloatingText(state.player.x,state.player.y-30,'Unlocked '+w.name+'!','#ffe066');}
-  if(state.activeWeapon!==idx){state.activeWeapon=idx;state.shootTimer=0;}
+  if(state.activeWeapon!==idx){state.activeWeapon=idx;state.shootTimer=0;state.laserBoss=null;titanBeams=[];}
+  if(idx===8&&state.scene==='arena')ensureTitan();
   buildSubBar.style.display=idx===3?'flex':'none';renderWeaponBar();updateHud();saveGame();return true;
 }
 function renderWeaponBar() {
@@ -630,7 +694,7 @@ function renderWeaponBar() {
   state.weapons.forEach((w, idx) => {
     const btn = document.createElement('button');
     btn.className = 'w-btn' + (w.unlocked ? ' unlocked' : '') + (state.activeWeapon === idx ? ' selected' : '');
-    btn.innerHTML = `<span>${w.name}</span><small>${w.unlocked ? (idx === 0 ? 'Free' : idx === 7 ? '+40% Speed' : 'Equipped/Ready') : '💰 ' + w.cost.toLocaleString()}</small>`;
+    btn.innerHTML = `<span>${w.name}</span><small>${w.unlocked ? (idx === 0 ? 'Free' : idx === 7 ? '+40% Speed' : idx === 8 ? '+50 foes/sec' : 'Equipped/Ready') : '💰 ' + w.cost.toLocaleString()}</small>`;
     btn.title = w.desc;
     btn.onclick = (e) => {
       e.stopPropagation();
@@ -711,7 +775,7 @@ document.getElementById('btnRestartMode').onclick = () => {
 };
 
 function resetModeState() {
-  resetHitFeedback();
+  resetHitFeedback();state.laserBoss=null;titanBeams=[];
   state.katanaKills = 0;
   state.katanaCooldown = 0;
   state.katanaSwing = 0;
@@ -747,7 +811,7 @@ function resetModeState() {
 }
 
 function updateModeBanner() {
-  if(state.mode==='winners'){modeBanner.textContent='WINNERS • +5%/wave • +50g/kill • +1 point/5 kills';return;}
+  if(state.mode==='winners'){modeBanner.textContent='WINNERS • Clear enemies: +100 reinforcements • +5%/wave';return;}
   if (state.scene === 'cabin') return;
   if (state.mode === 'waves') {
     const d = waveDifficulty(state.wave);
@@ -1146,13 +1210,14 @@ function update(dt) {
     }
   }
 
+  updateTitanSpawns(dt);updateTitan(dt);
   // Player auto-weapons (disabled when holding Builder Kit slot 3)
   state.gauntletCooldown = Math.max(0, state.gauntletCooldown - dt);
   state.shootTimer -= dt;
   const effRate = getEffectiveFireRate();
   const effDmg = getEffectiveDamage();
 
-  if (state.activeWeapon !== 3 && state.enemies.length > 0) {
+  if (state.activeWeapon !== 3 && state.activeWeapon !== 8 && state.enemies.length > 0) {
     if (state.activeWeapon === 7) {
       katanaAttack(effDmg);
     } else if (state.activeWeapon === 6) {
@@ -1420,6 +1485,7 @@ function hitsWallOnly(x, y, builds) {
 
 function updateHud() {
   const meter = document.getElementById('katanaMeter');
+  document.getElementById('titanMeter').hidden=!titanActive();
   meter.style.display = state.activeWeapon === 7 ? 'flex' : 'none';
   meter.textContent = (state.mode === 'waves'||state.mode==='winners') ? (state.katanaClearedWave ? 'Katana: WAVE CLEARED!' : 'Katana: ' + state.katanaKills + '/5 kills | +40% speed') : 'Katana: +40% speed';
   hudGold.textContent = state.gold.toLocaleString();
@@ -1571,6 +1637,7 @@ function draw() {
     ctx.fillText('🛡️', a.x, a.y + 7);
   }
 
+  drawTitan();
   // Draw Enemies
   for (const e of state.enemies) {
     ctx.fillStyle = e.isBoss ? '#c92a2a' : '#e03131';
@@ -1662,6 +1729,7 @@ function loop(now) {
   const dt = Math.max(0,Math.min(0.05, (now - lastTime) / 1000));
   lastTime = now;
   updateHitFeedback(dt);
+  for(let i=titanBeams.length-1;i>=0;i--){titanBeams[i].life-=dt;if(titanBeams[i].life<=0)titanBeams.splice(i,1);}
   update(dt);
   draw();
   requestAnimationFrame(loop);
@@ -1714,8 +1782,8 @@ function restoreGame(key=storedActiveKey()) {
     if(v.mode==='winners'&&(!v.winners||!Array.isArray(v.winners.ranks)||v.winners.ranks.length!==60||v.winners.ranks.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners save');
     if(v.mode==='winners'&&v.winners.upgradeSystem===3&&(!Array.isArray(v.winners.groupLevels)||v.winners.groupLevels.length!==3||v.winners.groupLevels.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners group levels');
     if((key===WINNERS_SAVE_KEY)!==(v.mode==='winners'))throw Error('Wrong slot');
-    resetHitFeedback();Object.assign(state,JSON.parse(DEFAULT_STATE));
-    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','winners']) {
+    resetHitFeedback();titanBeams=[];Object.assign(state,JSON.parse(DEFAULT_STATE));
+    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','laserBoss','winners']) {
       if (Object.prototype.hasOwnProperty.call(v,k)) state[k] = v[k];
     }
     state.player = {...state.player,...v.player};
@@ -1728,6 +1796,8 @@ function restoreGame(key=storedActiveKey()) {
       state.winners.weaponEconomy=1;
     }
     if (!state.weapons[state.activeWeapon]?.unlocked) state.activeWeapon = 0;
+    if(state.activeWeapon!==8||!state.laserBoss||!['x','y','spawnAccum','fireTimer'].every(k=>Number.isFinite(state.laserBoss[k])))state.laserBoss=null;
+    if(state.activeWeapon===8&&state.scene==='arena')ensureTitan();
     state.enemies.forEach(e => { if (!Number.isFinite(e.lastAxeHit)) e.lastAxeHit = -Infinity; });
     state.bullets = v.bullets.map(({hitIndices,...b}) => ({...b,...(b.pierce ? {hitSet:new Set((hitIndices || []).map(i=>state.enemies[i]).filter(Boolean))} : {})}));
     state.cats = v.cats.map(({attachedIndex,...c}) => ({...c,attachedTo: state.enemies[attachedIndex] || null}));
