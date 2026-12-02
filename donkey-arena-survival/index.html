@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.11.0" />
+<meta name="game-version" content="1.12.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -135,6 +135,7 @@
   </div>
   <div id="katanaMeter" class="stat-pill" style="display:none;border-color:#8ce99a;"></div>
   <div id="titanMeter" class="stat-pill" hidden style="border-color:#74c0fc;">Laser Titan • +50 enemies/sec</div>
+  <div id="respawnMeter" class="stat-pill" hidden style="border-color:#8ce99a;">Respawn protection</div>
   <div class="weapon-bar" id="weaponBar"></div>
 </div>
 
@@ -234,7 +235,7 @@
 
 <div class="modal-backdrop" id="winnersModal"><div class="modal">
 <h2>🏆 Winners <button class="btn" id="btnWinnersResume">▶ Resume</button></h2>
-<p id="winnersShopStatus" style="font-size:14px;line-height:1.45;"></p><p style="font-size:12px;color:#e5cfa8;margin-top:8px;">Three upgrade groups cover all 60 abilities. Each completed wave upgrades all three by 5%. Every 5 combat kills earns 1 bonus point for a group. Skill upgrades use points; weapons use earned gold. Game pauses here.</p>
+<p id="winnersShopStatus" style="font-size:14px;line-height:1.45;"></p><p id="winnersDeathNotice" role="status" hidden style="margin:10px 0;padding:10px;border:1px solid #ff8787;border-radius:8px;color:#ffd8d8;">You were defeated. Choose Respawn &amp; Continue to keep your wave, gold, weapons and upgrades. You can lower Bot Difficulty or Enemy Population in Settings before continuing.</p><p style="font-size:12px;color:#e5cfa8;margin-top:8px;">Three upgrade groups cover all 60 abilities. Each completed wave upgrades all three by 5%. Every 5 combat kills earns 1 bonus point for a group. Skill upgrades use points; weapons use earned gold. Game pauses here.</p>
 <div class="winner-tabs" id="winnersTabs"></div><div id="winnersAbilities"></div>
 <button class="btn" id="btnWinnersRestart" style="background:#8b2e2e;width:100%;margin-top:8px;">Start a New Winners Run</button>
 <button class="btn" id="btnWinnersSettings" style="width:100%;margin-top:8px;">Settings / Change Mode</button>
@@ -511,7 +512,7 @@ function winnersDescription(a){
  let parts=[];for(let j=2;j<a.length;j+=2){const k=a[j],v=a[j+1];parts.push('+'+(['extra','chain','revive','knock'].includes(k)?v:Math.round(v*1000)/10+'%')+' '+WINNERS_LABELS[k]);}return parts.join(' · ');
 }
 function freshWinners(){
- resetHitFeedback();titanBeams=[];
+ resetHitFeedback();titanBeams=[];resumeProtection=0;
  const cosmetics={char:state.player.char,tint:state.player.tint,hat:state.player.hat};
  Object.assign(state,JSON.parse(DEFAULT_STATE));Object.assign(state.player,cosmetics);
  state.mode='winners';state.scene='arena';state.wave=1;state.waveTimer=20;state.player.x=ARENA_SIZE*.58;state.player.y=ARENA_SIZE*.5;
@@ -555,6 +556,7 @@ function winnersReinforce(){
 }
 const TITAN_RANGE=1100,TITAN_RATE=50,TITAN_CAP=180,TITAN_INTERVAL=.20;
 let titanBeams=[];
+let resumeProtection=0;
 function titanActive(){return state.activeWeapon===8&&!!state.weapons[8]?.unlocked&&state.scene==='arena'&&!(state.mode==='tdm'&&state.tdmTimer<=0);}
 function ensureTitan(){
  if(!state.laserBoss)state.laserBoss={x:Math.max(38,state.player.x-90),y:state.player.y,spawnAccum:0,fireTimer:0};
@@ -663,6 +665,7 @@ function winnersGauntlet(){
 }
 function updateWinners(dt){
  const p=state.player,w=state.winners;if(!w||w.dead)return;
+ resumeProtection=Math.max(0,resumeProtection-dt);
  state.waveTimer-=dt;if(state.waveTimer<=0)winnersBeginWave();
  const u=winnersStats();w.elapsed+=dt;w.frenzy=Math.max(0,w.frenzy-dt);state.katanaCooldown=Math.max(0,state.katanaCooldown-dt);state.katanaSwing=Math.max(0,state.katanaSwing-dt);state.gauntletCooldown=Math.max(0,state.gauntletCooldown-dt);if(state.activeWeapon===6)p.axeAngle+=11*dt;
  const moving=state.dragging&&state.dragTarget&&Math.hypot(state.dragTarget.x-p.x,state.dragTarget.y-p.y)>4;
@@ -678,10 +681,10 @@ function updateWinners(dt){
  for(const e of state.enemies){if(e.hp<=0)continue;if(e.burnTime>0){damageEnemy(e,e.burn*dt,false,true);e.burnTime-=dt;}
  const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(u.aura&&d<130)damageEnemy(e,25*currentM.damage*(1+u.damage)*u.aura*dt,false,true);if(e.hp<=0)continue;
  if(d>1){const speed=e.speed*(1-(e.slow||0)),nx=e.x+dx/d*Math.min(d,speed*dt),ny=e.y+dy/d*Math.min(d,speed*dt);const b=getCollidingBuild(nx,ny,e.radius,state.arenaBuilds);if(b){if(b.type==="spike")damageEnemy(e,120*dt,false,true);}else{e.x=nx;e.y=ny;}}
- if(d<e.radius+20){const armor=Math.min(.85,u.armor+(moving?u.movingArmor:0)+(p.hp/p.maxHp<.35?u.lowArmor:0));const damage=e.damage*dt*(1-armor)*(1-Math.min(.65,u.dodge));const absorbed=Math.min(w.shield,damage);w.shield-=absorbed;p.hp=Math.max(0,p.hp-(damage-absorbed));if(u.reflect)damageEnemy(e,damage*u.reflect,false,true);}}
+ if(d<e.radius+20&&resumeProtection<=0){const armor=Math.min(.85,u.armor+(moving?u.movingArmor:0)+(p.hp/p.maxHp<.35?u.lowArmor:0));const damage=e.damage*dt*(1-armor)*(1-Math.min(.65,u.dodge));const absorbed=Math.min(w.shield,damage);w.shield-=absorbed;p.hp=Math.max(0,p.hp-(damage-absorbed));if(u.reflect)damageEnemy(e,damage*u.reflect,false,true);}}
  winnersSweep();
  if(p.hp>0)winnersReinforce();
- if(p.hp<=0){if(w.revivesUsed<u.revive){w.revivesUsed++;p.hp=p.maxHp*.45;w.shield=p.maxHp*.15;spawnFloatingText(p.x,p.y-35,'SECOND WIND!','#b2f2bb');}else{w.dead=true;state.paused=true;cancelDrag();openWinnersShop();saveGame();}}
+ if(p.hp<=0){if(w.revivesUsed<u.revive){w.revivesUsed++;p.hp=p.maxHp*.45;w.shield=p.maxHp*.15;resumeProtection=3;spawnFloatingText(p.x,p.y-35,'SECOND WIND!','#b2f2bb');}else{w.dead=true;state.paused=true;cancelDrag();openWinnersShop();saveGame();}}
  for(const arr of [state.lasers,state.particles,state.pulses])for(let i=arr.length-1;i>=0;i--){const q=arr[i];q.life-=dt;if(q.vy)q.y+=q.vy*dt;if(q.maxR)q.r+=q.maxR/.45*dt;if(q.life<=0)arr.splice(i,1);}
  updateHud();
 }
@@ -706,8 +709,10 @@ function migrateWinnersUpgrades(){
 }
 function renderWinnersShop(){
  const w=state.winners,p=state.player,m=winnersMultipliers(state.wave);
- document.getElementById('winnersShopStatus').textContent=(w.dead?'RUN OVER • Reached wave ':'Wave ')+state.wave+' | '+state.gold.toLocaleString()+' gold | '+w.skillPoints+' available points | '+(state.kills%5)+'/5 kills to next point | HP '+Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp)+' | Base damage ×'+m.damage.toFixed(2)+' | Fire rate ×'+m.rate.toFixed(2);
- document.getElementById('btnWinnersResume').disabled=w.dead;
+ document.getElementById('winnersShopStatus').textContent=(w.dead?'DEFEATED • Wave ':'Wave ')+state.wave+' | '+state.gold.toLocaleString()+' gold | '+w.skillPoints+' available points | '+(state.kills%5)+'/5 kills to next point | HP '+Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp)+' | Base damage ×'+m.damage.toFixed(2)+' | Fire rate ×'+m.rate.toFixed(2);
+ document.getElementById('btnWinnersResume').disabled=false;
+ document.getElementById('btnWinnersResume').textContent=w.dead||p.hp<=0?'Respawn & Continue':'▶ Resume';
+ document.getElementById('winnersDeathNotice').hidden=!(w.dead||p.hp<=0);
  const tabs=document.getElementById('winnersTabs');tabs.innerHTML='';tabs.hidden=true;
  const list=document.getElementById('winnersAbilities');list.innerHTML='';
  WINNERS_GROUPS.forEach((g,i)=>{
@@ -721,7 +726,36 @@ function renderWinnersShop(){
    b.onclick=()=>{if(spendWinnersPoint(i)){updateHud();renderWinnersShop();}};row.append(info,b);list.appendChild(row);
  });
 }
-function openWinnersShop(){if(state.mode!=='winners')return;cancelDrag();state.paused=true;pauseModal.classList.remove('open');renderWinnersShop();winnersModal.classList.add('open');}
+function closeGameMenus(){
+ pauseModal.classList.remove('open');winnersModal.classList.remove('open');document.getElementById('petModal').classList.remove('open');
+}
+function openSettings(){
+ cancelDrag();closeGameMenus();state.paused=true;
+ const b=document.getElementById('btnClosePause');
+ b.textContent=state.mode==='winners'&&(state.winners.dead||state.player.hp<=0)?'Respawn & Continue':'▶ Resume';
+ pauseModal.classList.add('open');
+}
+function resumeGame(event){
+ if(event){event.preventDefault?.();event.stopPropagation?.();}
+ cancelDrag();closeGameMenus();
+ if(state.mode==='winners'){
+   const w=state.winners,p=state.player;
+   if(w.dead||!Number.isFinite(p.hp)||p.hp<=0){
+     // Preserve the entire run. Respawn at a safe location with full health.
+     w.dead=false;
+     if(!Number.isFinite(p.maxHp)||p.maxHp<=0)p.maxHp=200;
+     p.hp=p.maxHp;w.shield=Math.max(0,Number.isFinite(w.shield)?w.shield:0);
+     const candidates=[{x:ARENA_SIZE*.86,y:ARENA_SIZE*.5},{x:ARENA_SIZE*.86,y:ARENA_SIZE*.22},{x:ARENA_SIZE*.86,y:ARENA_SIZE*.78},{x:ARENA_SIZE*.58,y:ARENA_SIZE*.5}];
+     let best=null,bestDistance=-1;
+     for(const c of candidates){if(collidesSolidBuild(c.x,c.y,20,state.arenaBuilds,true))continue;let distance=Infinity;for(const e of state.enemies)if(e.hp>0)distance=Math.min(distance,Math.hypot(c.x-e.x,c.y-e.y));if(distance>bestDistance){best=c;bestDistance=distance;}}
+     if(best){p.x=best.x;p.y=best.y;}
+     resumeProtection=5;state.shootTimer=0;
+     spawnFloatingText(p.x,p.y-45,'RESPAWN • 5s PROTECTION','#8ce99a');
+   }else resumeProtection=Math.max(resumeProtection,2);
+ }
+ state.paused=false;updateHud();saveGame();return true;
+}
+function openWinnersShop(){if(state.mode!=='winners')return;cancelDrag();closeGameMenus();state.paused=true;renderWinnersShop();winnersModal.classList.add('open');}
 function syncModeVisibility(){
  const isW=state.mode==='winners';document.getElementById('btnWinnersShop').hidden=!isW;btnToggleScene.hidden=isW;btnPets.hidden=isW;weaponBar.hidden=false;document.getElementById('goldPill').hidden=false;document.getElementById('winnersRankPill').hidden=!isW;document.getElementById('btnPauseSkills').hidden=!isW;document.getElementById('winnersTuningNote').hidden=!isW;
  for(const id of ['rngSpawnRate','rngEnemySpeed','rngFireRate','rngDamage'])document.getElementById(id).disabled=isW;
@@ -729,9 +763,9 @@ function syncModeVisibility(){
 }
 document.getElementById('btnWinnersShop').onclick=openWinnersShop;
 document.getElementById('btnPauseSkills').onclick=openWinnersShop;
-document.getElementById('btnWinnersResume').onclick=()=>{if(!state.winners.dead){winnersModal.classList.remove('open');state.paused=false;saveGame();}};
+document.getElementById('btnWinnersResume').onclick=resumeGame;
 document.getElementById('btnWinnersRestart').onclick=()=>{if(!window.confirm('Start a new Winners run? Current Winners progress will reset.'))return;freshWinners();syncGameUi();openWinnersShop();saveGame();};
-document.getElementById('btnWinnersSettings').onclick=()=>{winnersModal.classList.remove('open');state.paused=true;pauseModal.classList.add('open');};
+document.getElementById('btnWinnersSettings').onclick=openSettings;
 
 // UI References
 const hudGold = document.getElementById('hudGold');
@@ -819,14 +853,9 @@ const pauseModal = document.getElementById('pauseModal');
 document.getElementById('btnPause').onclick = (e) => {
   e.stopPropagation();
   if(state.mode==='winners'){openWinnersShop();return;}
-  cancelDrag();state.paused = true;
-  pauseModal.classList.add('open');
+  openSettings();
 };
-document.getElementById('btnClosePause').onclick = () => {
-  if(state.mode==='winners'&&state.winners.dead){openWinnersShop();return;}
-  state.paused = false;
-  pauseModal.classList.remove('open');
-};
+document.getElementById('btnClosePause').onclick=resumeGame;
 
 // Mode buttons
 document.getElementById('modeButtons').querySelectorAll('button').forEach(btn => {
@@ -837,12 +866,11 @@ document.getElementById('modeButtons').querySelectorAll('button').forEach(btn =>
 document.getElementById('btnRestartMode').onclick = () => {
   if(state.mode==='winners'){if(!window.confirm('Restart Winners from wave 1 with no upgrades?'))return;freshWinners();syncGameUi();openWinnersShop();saveGame();return;}
   resetModeState();
-  state.paused = false;
-  pauseModal.classList.remove('open');
+  resumeGame();
 };
 
 function resetModeState() {
-  resetHitFeedback();state.laserBoss=null;titanBeams=[];
+  resetHitFeedback();state.laserBoss=null;titanBeams=[];resumeProtection=0;
   state.katanaKills = 0;
   state.katanaCooldown = 0;
   state.katanaSwing = 0;
@@ -1553,6 +1581,7 @@ function hitsWallOnly(x, y, builds) {
 
 function updateHud() {
   const meter = document.getElementById('katanaMeter');
+  const protectionMeter=document.getElementById('respawnMeter');protectionMeter.hidden=state.mode!=='winners'||resumeProtection<=0;protectionMeter.textContent='Protection: '+Math.ceil(resumeProtection)+'s';
   const titanMeter=document.getElementById('titanMeter');titanMeter.hidden=!titanActive();titanMeter.textContent='Laser Titan • +'+(TITAN_RATE*botPopulationFactor()).toLocaleString()+' enemies/sec';
   meter.style.display = state.activeWeapon === 7 ? 'flex' : 'none';
   meter.textContent = (state.mode === 'waves'||state.mode==='winners') ? (state.katanaClearedWave ? 'Katana: WAVE CLEARED!' : 'Katana: ' + state.katanaKills + '/5 kills | +40% speed') : 'Katana: +40% speed';
@@ -1850,7 +1879,7 @@ function restoreGame(key=storedActiveKey()) {
     if(v.mode==='winners'&&(!v.winners||!Array.isArray(v.winners.ranks)||v.winners.ranks.length!==60||v.winners.ranks.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners save');
     if(v.mode==='winners'&&v.winners.upgradeSystem===3&&(!Array.isArray(v.winners.groupLevels)||v.winners.groupLevels.length!==3||v.winners.groupLevels.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners group levels');
     if((key===WINNERS_SAVE_KEY)!==(v.mode==='winners'))throw Error('Wrong slot');
-    resetHitFeedback();titanBeams=[];Object.assign(state,JSON.parse(DEFAULT_STATE));
+    resetHitFeedback();titanBeams=[];resumeProtection=0;Object.assign(state,JSON.parse(DEFAULT_STATE));
     for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','laserBoss','winners']) {
       if (Object.prototype.hasOwnProperty.call(v,k)) state[k] = v[k];
     }
@@ -1871,7 +1900,7 @@ function restoreGame(key=storedActiveKey()) {
     state.cats = v.cats.map(({attachedIndex,...c}) => ({...c,attachedTo: state.enemies[attachedIndex] || null}));
     state.dragging = false; state.dragTarget = null; state.paused = true;
     syncGameUi();saveStatus.textContent='Saved game restored. Tap Resume to continue.';
-    if(state.mode==='winners'&&state.winners.dead)openWinnersShop();else pauseModal.classList.add('open');
+    if(state.mode==='winners'&&(state.winners.dead||state.player.hp<=0))openWinnersShop();else openSettings();
     return true;
   } catch(err) {
     saveBlocked=true;saveStatus.textContent='Existing save could not be read. Automatic saving is paused to protect it.';return false;
@@ -1907,7 +1936,7 @@ function selectGameMode(mode){
     if(!saveGame()&&!window.confirm('Could not save Winners. Continue anyway?'))return;
     if(!restoreGame(SAVE_KEY)){if(saveBlocked)return;Object.assign(state,JSON.parse(DEFAULT_STATE));state.mode=mode;state.scene='arena';resetModeState();}
     else if(state.mode!==mode){state.mode=mode;state.scene='arena';resetModeState();}
-    state.paused=true;syncGameUi();saveGame();return;
+    syncGameUi();openSettings();saveGame();return;
   }
   state.mode=mode;state.scene='arena';resetModeState();syncGameUi();saveGame();
 }
@@ -1986,9 +2015,7 @@ async function checkForUpdate(manual = false, startup = false) {
 checkUpdateBtn.onclick = () => checkForUpdate(true);
 installUpdateBtn.onclick = () => installUpdate(false);
 updateNotice.onclick = () => {
-  cancelDrag();
-  state.paused = true;
-  pauseModal.classList.add('open');
+  openSettings();
   pauseModal.querySelector('.modal').scrollTop = 0;
 };
 document.addEventListener('visibilitychange', () => {
