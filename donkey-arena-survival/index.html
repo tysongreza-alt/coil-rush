@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.5.0" />
+<meta name="game-version" content="1.6.0" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #2c1b0e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
@@ -204,7 +204,7 @@
 
 <div class="modal-backdrop" id="winnersModal"><div class="modal">
 <h2>🏆 Winners <button class="btn" id="btnWinnersResume">▶ Resume</button></h2>
-<p id="winnersShopStatus" style="font-size:14px;line-height:1.45;"></p><p style="font-size:12px;color:#e5cfa8;margin-top:8px;">All 60 abilities gain 2 ranks per completed wave. Every 5 combat kills earn 1 bonus skill point. Spend points on any ability. Game pauses here.</p>
+<p id="winnersShopStatus" style="font-size:14px;line-height:1.45;"></p><p style="font-size:12px;color:#e5cfa8;margin-top:8px;">Three upgrade groups cover all 60 abilities. Each completed wave upgrades all three by 5%. Every 5 combat kills earns 1 bonus point for a group. No gold required. Game pauses here.</p>
 <div class="winner-tabs" id="winnersTabs"></div><div id="winnersAbilities"></div>
 <button class="btn" id="btnWinnersRestart" style="background:#8b2e2e;width:100%;margin-top:8px;">Start a New Winners Run</button>
 <button class="btn" id="btnWinnersSettings" style="width:100%;margin-top:8px;">Settings / Change Mode</button>
@@ -314,10 +314,17 @@ const DEFAULT_STATE=JSON.stringify(state);
 
 
 const WINNERS_ABILITIES=[["Power","Heavy Hand","damage",0.2],["Power","Quick Draw","rate",0.2],["Power","Precision","crit",0.08],["Power","Critical Force","critPower",0.4],["Power","Longshot","range",0.2],["Power","Point Blank","close",0.35],["Power","Sniper Focus","far",0.35],["Power","Executioner","execute",0.08],["Power","Berserker","lowHp",0.5],["Power","Deadeye","vuln",0.1],["Firepower","Twin Strike","extra",1],["Firepower","Wide Burst","splash",0.22],["Firepower","Chain Lightning","chain",1],["Firepower","Incendiary","burn",0.3],["Firepower","Frost Shot","slow",0.12],["Firepower","Repulsor","knock",22],["Firepower","Volley","extra",1,"damage",0.06],["Firepower","Thunderhead","chain",1,"splash",0.1],["Firepower","Firestorm","burn",0.15,"splash",0.15],["Firepower","Glacier","slow",0.08,"vuln",0.06],["Survival","Vitality","hp",0.18],["Survival","Armor","armor",0.08],["Survival","Regeneration","regen",0.018],["Survival","Life Steal","healKill",0.018],["Survival","Barrier","shield",0.16],["Survival","Evasion","dodge",0.06],["Survival","Recovery","waveHeal",0.12],["Survival","Iron Skin","reflect",0.35],["Survival","Last Stand","lowArmor",0.15],["Survival","Second Wind","revive",1],["Mobility","Fleet Foot","speed",0.12],["Mobility","Run and Gun","movingDamage",0.2],["Mobility","Strafing Expert","movingArmor",0.1],["Mobility","Steady Aim","stillRate",0.22],["Mobility","Sprinter","speed",0.08,"movingDamage",0.1],["Mobility","Phantom Step","speed",0.06,"dodge",0.04],["Mobility","Kiting Master","range",0.12,"slow",0.05],["Mobility","Shield Runner","speed",0.06,"movingArmor",0.07],["Mobility","Agile Marksman","speed",0.07,"crit",0.04],["Mobility","Momentum","speed",0.06,"frenzy",0.08],["Wavecraft","First Strike","opening",0.4],["Wavecraft","Battle Rhythm","frenzy",0.14],["Wavecraft","Shockwave","waveBlast",0.5],["Wavecraft","Fresh Start","waveHeal",0.1,"shield",0.06],["Wavecraft","Fortified","waveShield",0.12],["Wavecraft","Guardian Aura","aura",0.3],["Wavecraft","Restorative Pulse","regen",0.01,"waveHeal",0.08],["Wavecraft","Rampage","frenzy",0.08,"healKill",0.008],["Wavecraft","Sentinel","aura",0.16,"armor",0.04],["Wavecraft","Vanguard","opening",0.18,"waveShield",0.07],["Hybrid","Glass Cannon","damage",0.12,"rate",0.1],["Hybrid","Juggernaut","hp",0.1,"armor",0.05],["Hybrid","Vampire","damage",0.08,"healKill",0.012],["Hybrid","Storm Rider","chain",1,"speed",0.04],["Hybrid","Pyromancer","burn",0.2,"critPower",0.15],["Hybrid","Ice Guardian","slow",0.07,"shield",0.09],["Hybrid","Sharpshooter","far",0.16,"crit",0.04],["Hybrid","Brawler","close",0.18,"reflect",0.18],["Hybrid","Phoenix","revive",1,"regen",0.008],["Hybrid","Champion","damage",0.08,"rate",0.08,"hp",0.08]];
-const WINNERS_CATEGORIES=[...new Set(WINNERS_ABILITIES.map(a=>a[0]))];
+const WINNERS_GROUPS=[
+ {name:'Combat',categories:['Power','Firepower'],description:'20 abilities: damage, fire rate, critical hits, splash attacks, lightning, burn and frost.'},
+ {name:'Survival',categories:['Survival','Wavecraft'],description:'20 abilities: health, armor, shields, healing, revival, aura and wave bonuses.'},
+ {name:'Agility & Hybrid',categories:['Mobility','Hybrid'],description:'20 abilities: movement, precision, evasion, and combined offensive and defensive effects.'}
+];
+const WINNERS_GROUP_INDEX=WINNERS_ABILITIES.map(a=>WINNERS_GROUPS.findIndex(g=>g.categories.includes(a[0])));
+const WINNERS_GROUP_RATE=.05;
+function winnersGroupBonus(level){return Math.expm1(Math.min(Math.log(1000001),Math.max(0,level)*Math.log1p(WINNERS_GROUP_RATE)));}
+function winnersEffectiveRank(legacyRank,level){return legacyRank+(1+legacyRank)*winnersGroupBonus(level);}
 const WINNERS_LABELS={damage:'damage',rate:'fire rate',crit:'critical chance',critPower:'critical damage',range:'attack range',close:'damage up close',far:'long-range damage',execute:'execute threshold',lowHp:'damage below 35% HP',vuln:'damage taken by marked enemies',extra:'extra targets',splash:'splash damage',chain:'chain targets',burn:'burn damage per second',slow:'enemy slow',knock:'knockback distance',hp:'maximum health',armor:'damage reduction',regen:'max HP regenerated per second',healKill:'max HP restored per kill',shield:'max HP shield each wave',dodge:'contact damage avoidance',waveHeal:'max HP restored each wave',reflect:'contact damage reflected',lowArmor:'damage reduction below 35% HP',revive:'revives per run',speed:'movement speed',movingDamage:'damage while moving',movingArmor:'damage reduction while moving',stillRate:'fire rate standing still',frenzy:'fire rate for 3s after kill',opening:'damage first five seconds',waveBlast:'wave-start blast (% base damage)',waveShield:'extra max HP shield each wave',aura:'nearby damage per second (% base damage)'};
-const WINNERS_RANKS_PER_WAVE=2,WINNERS_CAP=180;
-let winnersCategory='Power';
+const WINNERS_CAP=180;
 const winnersModal=document.getElementById('winnersModal');
 function winnersMultipliers(wave){
  const n=Math.max(0,wave-1);
@@ -325,7 +332,9 @@ function winnersMultipliers(wave){
 }
 function winnersStats(){
  const u=Object.fromEntries(Object.keys(WINNERS_LABELS).map(k=>[k,0]));
- WINNERS_ABILITIES.forEach((a,i)=>{const rank=state.winners.ranks[i]||0;for(let j=2;j<a.length;j+=2)u[a[j]]+=rank*a[j+1];});
+ WINNERS_ABILITIES.forEach((a,i)=>{const rank=winnersEffectiveRank(state.winners.ranks[i]||0,state.winners.groupLevels?.[WINNERS_GROUP_INDEX[i]]||0);for(let j=2;j<a.length;j+=2)u[a[j]]+=rank*a[j+1];});
+ // Counts are discrete; fractional strength accumulates until it grants a whole target or revival.
+ for(const key of ['extra','chain','revive'])u[key]=Math.floor(u[key]+1e-9);
  return u;
 }
 function winnersSyncHp(){
@@ -340,20 +349,20 @@ function freshWinners(){
  const cosmetics={char:state.player.char,tint:state.player.tint,hat:state.player.hat};
  Object.assign(state,JSON.parse(DEFAULT_STATE));Object.assign(state.player,cosmetics);
  state.mode='winners';state.scene='arena';state.wave=1;state.waveTimer=20;state.player.x=ARENA_SIZE*.58;state.player.y=ARENA_SIZE*.5;
- state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),upgradeSystem:2,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
+ state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
  state.weapons.forEach(w=>w.unlocked=true);
  winnersBeginWave(true);state.paused=true;
 }
 function winnersBeginWave(first=false){
  if(!first){const survivors=state.enemies.length;state.enemies=[];state.bullets=[];state.cats=[];state.lasers=[];state.wave++;state.waveTimer+=20;spawnFloatingText(state.player.x,state.player.y-70,"WAVE CLEARED • "+survivors+" enemies vanished","#b2f2bb");}
  state.katanaClearedWave=false;state.katanaKills=0;
- if(!first)state.winners.ranks=state.winners.ranks.map(rank=>rank+WINNERS_RANKS_PER_WAVE);
+ if(!first)state.winners.groupLevels=state.winners.groupLevels.map(level=>level+1);
  state.gold=0;winnersSyncHp();
  const u=winnersStats(),w=state.winners,p=state.player;
  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*Math.min(1,u.waveHeal));w.shield=p.maxHp*Math.min(1.5,u.shield+u.waveShield);
  w.queued=0;w.spawnTimer=0;w.spawnBatches=0;
  if(u.waveBlast>0&&!first){w.waveBlastPending=true;}else w.waveBlastPending=false;
- spawnFloatingText(p.x,p.y-45,first?'WAVE 1 • NO UPGRADES':'WAVE '+state.wave+' • ALL 60 ABILITIES +2','#ffe066');
+ spawnFloatingText(p.x,p.y-45,first?'WAVE 1 • NO UPGRADES':'WAVE '+state.wave+' • ALL 3 GROUPS +5%','#ffe066');
  if(!first)saveGame();
 }
 function winnersWavePopulation(wave){return Math.min(1000000,Math.round(10*Math.pow(1.5,Math.max(0,wave-1))));}
@@ -372,8 +381,8 @@ function winnersSweep(){
  for(let i=state.enemies.length-1;i>=0;i--)if(state.enemies[i].hp<=0){const e=state.enemies.splice(i,1)[0];winnersCreditKill(e);}
 }
 function spendWinnersPoint(i){
- const w=state.winners;if(state.mode!=='winners'||!w||w.dead||!Number.isInteger(i)||i<0||i>=60||w.skillPoints<1)return false;
- const before=winnersStats();w.skillPoints--;w.ranks[i]++;winnersSyncHp();const after=winnersStats();
+ const w=state.winners;if(state.mode!=='winners'||!w||w.dead||!Number.isInteger(i)||i<0||i>=3||w.skillPoints<1)return false;
+ const before=winnersStats();w.skillPoints--;w.groupLevels[i]++;winnersSyncHp();const after=winnersStats();
  state.winners.shield=Math.min(state.player.maxHp*1.5,state.winners.shield+state.player.maxHp*Math.max(0,after.shield+after.waveShield-before.shield-before.waveShield));
  saveGame();return true;
 }
@@ -453,11 +462,11 @@ function migrateWinnersUpgrades(){
  if(!Number.isSafeInteger(w.skillEarned)){w.skillEarned=Math.floor(state.kills/5);w.skillPoints=w.skillEarned;}
  if(!Number.isSafeInteger(w.skillPoints)||w.skillPoints<0)w.skillPoints=0;
  if(!Number.isSafeInteger(w.spawnBatches)){w.spawnBatches=Math.max(0,Math.min(10,Math.ceil((20-state.waveTimer)/2)));w.queued=0;}
- if(w.upgradeSystem!==2){
+ if(w.upgradeSystem!==3){
    const before=winnersStats();
-   const expected=WINNERS_RANKS_PER_WAVE*Math.max(0,state.wave-1);
-   w.ranks=w.ranks.map(rank=>Math.max(rank,expected));
-   w.upgradeSystem=2;state.gold=0;winnersSyncHp();
+   const expected=2*Math.max(0,state.wave-1);
+   if(w.upgradeSystem!==2)w.ranks=w.ranks.map(rank=>Math.max(rank,expected));
+   w.groupLevels=[0,0,0];w.upgradeSystem=3;state.gold=0;winnersSyncHp();
    const after=winnersStats();
    if(w.dead){state.player.hp=0;w.shield=0;}
    else w.shield=Math.min(state.player.maxHp*1.5,w.shield+state.player.maxHp*Math.max(0,after.shield+after.waveShield-before.shield-before.waveShield));
@@ -467,10 +476,18 @@ function renderWinnersShop(){
  const w=state.winners,p=state.player,m=winnersMultipliers(state.wave);
  document.getElementById('winnersShopStatus').textContent=(w.dead?'RUN OVER • Reached wave ':'Wave ')+state.wave+' | '+w.skillPoints+' available points | '+(state.kills%5)+'/5 kills to next point | HP '+Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp)+' | Base damage ×'+m.damage.toFixed(2)+' | Fire rate ×'+m.rate.toFixed(2);
  document.getElementById('btnWinnersResume').disabled=w.dead;
- const tabs=document.getElementById('winnersTabs');tabs.innerHTML='';
- for(const category of WINNERS_CATEGORIES){const b=document.createElement('button');b.className='btn'+(category===winnersCategory?' active':'');b.textContent=category;b.onclick=()=>{winnersCategory=category;renderWinnersShop();};tabs.appendChild(b);}
+ const tabs=document.getElementById('winnersTabs');tabs.innerHTML='';tabs.hidden=true;
  const list=document.getElementById('winnersAbilities');list.innerHTML='';
- WINNERS_ABILITIES.forEach((a,i)=>{if(a[0]!==winnersCategory)return;const row=document.createElement('div');row.className='winner-card';const info=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('small');name.textContent=a[1]+' • Rank '+w.ranks[i];desc.textContent=winnersDescription(a)+' per rank';info.append(name,desc);const b=document.createElement('button');b.className='btn';b.textContent='+1 Rank';b.disabled=w.dead||w.skillPoints<1;b.onclick=()=>{if(spendWinnersPoint(i)){updateHud();renderWinnersShop();}};row.append(info,b);list.appendChild(row);});
+ WINNERS_GROUPS.forEach((g,i)=>{
+   const row=document.createElement('div');row.className='winner-card';
+   const info=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('small'),detail=document.createElement('small');
+   const level=w.groupLevels[i],pct=winnersGroupBonus(level)*100;
+   name.textContent=g.name+' • Level '+level;desc.textContent=g.description;
+   detail.textContent='Group boost: +'+pct.toLocaleString(undefined,{maximumFractionDigits:1})+'% • Next upgrade: +5% compounded';
+   info.append(name,desc,detail);
+   const b=document.createElement('button');b.className='btn';b.textContent='+5% (1 pt)';b.disabled=w.dead||w.skillPoints<1;
+   b.onclick=()=>{if(spendWinnersPoint(i)){updateHud();renderWinnersShop();}};row.append(info,b);list.appendChild(row);
+ });
 }
 function openWinnersShop(){if(state.mode!=='winners')return;cancelDrag();state.paused=true;pauseModal.classList.remove('open');renderWinnersShop();winnersModal.classList.add('open');}
 function syncModeVisibility(){
@@ -634,7 +651,7 @@ function resetModeState() {
 }
 
 function updateModeBanner() {
-  if(state.mode==='winners'){modeBanner.textContent='WINNERS • +2 ranks/wave • +1 point/5 kills';return;}
+  if(state.mode==='winners'){modeBanner.textContent='WINNERS • All 3 groups +5%/wave • +1 point/5 kills';return;}
   if (state.scene === 'cabin') return;
   if (state.mode === 'waves') {
     const d = waveDifficulty(state.wave);
@@ -1593,6 +1610,7 @@ function restoreGame(key=storedActiveKey()) {
         !Number.isFinite(v.wave) || v.wave < 1 || !Number.isFinite(v.gold) ||
         !Number.isFinite(v.player.x) || !Number.isFinite(v.player.y)) throw Error('Invalid save');
     if(v.mode==='winners'&&(!v.winners||!Array.isArray(v.winners.ranks)||v.winners.ranks.length!==60||v.winners.ranks.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners save');
+    if(v.mode==='winners'&&v.winners.upgradeSystem===3&&(!Array.isArray(v.winners.groupLevels)||v.winners.groupLevels.length!==3||v.winners.groupLevels.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners group levels');
     if((key===WINNERS_SAVE_KEY)!==(v.mode==='winners'))throw Error('Wrong slot');
     Object.assign(state,JSON.parse(DEFAULT_STATE));
     for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','winners']) {
