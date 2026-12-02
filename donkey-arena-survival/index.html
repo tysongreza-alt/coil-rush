@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.9.0" />
+<meta name="game-version" content="1.10.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -193,6 +193,16 @@
     </div>
 
     <div class="section">
+      <h3>Bot Difficulty</h3>
+      <div class="slider-row">
+        <label for="rngBotDifficulty">Relative to normal progression: <strong id="lblBotDifficulty">0% (Balanced)</strong></label>
+        <input type="range" id="rngBotDifficulty" min="-25" max="20" step="1" value="0" />
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#e5cfa8;"><span>25% easier</span><span>20% harder</span></div>
+      </div>
+      <div class="row"><button class="btn" id="btnBotEasier">-25%</button><button class="btn" id="btnBotNormal">Balanced</button><button class="btn" id="btnBotHarder">+20%</button></div>
+      <p style="font-size:12px;color:#e5cfa8;line-height:1.4;">Adjusts enemy health, damage and movement speed relative to the current mode's progression. Takes effect immediately, including existing enemies. Enemy counts and rewards are unchanged.</p>
+    </div>
+    <div class="section">
       <h3>⚙️ Live Gameplay Tuning</h3><p id="winnersTuningNote" hidden>Winners uses fixed starting stats and its own upgrades.</p>
       <div class="slider-row">
         <label>Enemy Spawn Rate: <strong id="lblSpawnRate">1.5</strong> / sec</label>
@@ -325,6 +335,36 @@ const state = {
   winners: null
 };
 const DEFAULT_STATE=JSON.stringify(state);
+
+const BOT_DIFFICULTY_KEY='donkey-arena-survival.botDifficulty';
+function clampBotDifficulty(value){
+ const n=Number(value);return Number.isFinite(n)?Math.max(-25,Math.min(20,Math.round(n))):0;
+}
+let botDifficulty=0;
+try{botDifficulty=clampBotDifficulty(localStorage.getItem(BOT_DIFFICULTY_KEY));}catch{}
+function botDifficultyFactor(){return 1+botDifficulty/100;}
+function applyBotDifficulty(e){
+ const previous=Number.isFinite(e.botDifficultyFactor)&&e.botDifficultyFactor>=.75&&e.botDifficultyFactor<=1.2?e.botDifficultyFactor:1;
+ const next=botDifficultyFactor(),ratio=next/previous;
+ if(ratio!==1){for(const key of ['hp','maxHp','speed','damage'])if(Number.isFinite(e[key]))e[key]*=ratio;}
+ e.botDifficultyFactor=next;return e;
+}
+function syncBotDifficultyUi(){
+ document.getElementById('rngBotDifficulty').value=String(botDifficulty);
+ document.getElementById('lblBotDifficulty').textContent=(botDifficulty>0?'+':'')+botDifficulty+'% ('+(botDifficulty===0?'Balanced':botDifficulty<0?'Easier':'Harder')+')';
+}
+function setBotDifficulty(value){
+ botDifficulty=clampBotDifficulty(value);
+ state.enemies.forEach(applyBotDifficulty);
+ try{localStorage.setItem(BOT_DIFFICULTY_KEY,String(botDifficulty));}catch{}
+ syncBotDifficultyUi();
+ return botDifficulty;
+}
+const botSlider=document.getElementById('rngBotDifficulty');
+botSlider.oninput=()=>setBotDifficulty(botSlider.value);
+botSlider.onchange=()=>saveGame();
+for(const [id,value] of [['btnBotEasier',-25],['btnBotNormal',0],['btnBotHarder',20]])document.getElementById(id).onclick=()=>{setBotDifficulty(value);saveGame();};
+syncBotDifficultyUi();
 
 // Lightweight, transient combat feedback. No audio files or network requests.
 const HIT_SOUND_KEY='donkey-arena-survival.hitSound';
@@ -474,7 +514,7 @@ function winnersSpawn(){
  state.winners.reinforcementArmed=true;
  const m=winnersMultipliers(state.wave).enemy,p=state.player;
  const y=Math.max(20,Math.min(ARENA_SIZE-20,p.y+(Math.random()-.5)*1100)),hp=60*m;
- state.enemies.push({x:20,y,hp,maxHp:hp,speed:Math.min(205,90*m),damage:12*m,radius:18,isBoss:false,slow:0,burn:0,burnTime:0,marked:0,lastAxeHit:-Infinity});
+ state.enemies.push(applyBotDifficulty({x:20,y,hp,maxHp:hp,speed:Math.min(205,90*m),damage:12*m,radius:18,isBoss:false,slow:0,burn:0,burnTime:0,marked:0,lastAxeHit:-Infinity}));
 }
 function winnersReinforce(){
  const w=state.winners;
@@ -1060,7 +1100,7 @@ function spawnEnemy(isBoss = false) {
 
   const d = waveDifficulty(state.mode === 'waves' ? state.wave : 1);
   const hp = Math.round(60 * d.hp * (isBoss ? 15.6 : 1));
-  state.enemies.push({
+  state.enemies.push(applyBotDifficulty({
     x, y,
     hp, maxHp: hp,
     speed: state.enemySpeed * d.speed * (isBoss ? 0.85 : 1),
@@ -1069,7 +1109,7 @@ function spawnEnemy(isBoss = false) {
     radius: isBoss ? 34 : 18,
     isBoss,
     shootTimer: Math.random() * 2
-  });
+  }));
 }
 
 function findNearestEnemy(x, y) {
@@ -1798,7 +1838,7 @@ function restoreGame(key=storedActiveKey()) {
     if (!state.weapons[state.activeWeapon]?.unlocked) state.activeWeapon = 0;
     if(state.activeWeapon!==8||!state.laserBoss||!['x','y','spawnAccum','fireTimer'].every(k=>Number.isFinite(state.laserBoss[k])))state.laserBoss=null;
     if(state.activeWeapon===8&&state.scene==='arena')ensureTitan();
-    state.enemies.forEach(e => { if (!Number.isFinite(e.lastAxeHit)) e.lastAxeHit = -Infinity; });
+    state.enemies.forEach(e => { if (!Number.isFinite(e.lastAxeHit)) e.lastAxeHit = -Infinity; applyBotDifficulty(e); });
     state.bullets = v.bullets.map(({hitIndices,...b}) => ({...b,...(b.pierce ? {hitSet:new Set((hitIndices || []).map(i=>state.enemies[i]).filter(Boolean))} : {})}));
     state.cats = v.cats.map(({attachedIndex,...c}) => ({...c,attachedTo: state.enemies[attachedIndex] || null}));
     state.dragging = false; state.dragTarget = null; state.paused = true;
@@ -1825,7 +1865,7 @@ function syncGameUi(){
     btnToggleScene.textContent=state.scene==='cabin'?'🌲 Back to Arena':'🏠 Cozy Cabin';
     btnPets.style.display=state.scene==='cabin'?'inline-block':'none';
     if(state.scene==='cabin') modeBanner.textContent='Cozy Cabin Safe Zone';
-    syncModeVisibility();updateHud();updateModeBanner();
+    syncBotDifficultyUi();syncModeVisibility();updateHud();updateModeBanner();
 }
 function selectGameMode(mode){
   if(mode===state.mode){if(mode==='winners')openWinnersShop();return;}
