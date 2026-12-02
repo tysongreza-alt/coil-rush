@@ -13,3 +13,7 @@ The standalone Python Playwright suite is included for environments with a local
 ## Pending validation
 
 A full disconnected cold launch, a staged worker upgrade with multiple tabs, iOS Files backup transfer, VoiceOver, physical touch handling, Safari Home Screen storage behavior, sustained battery use and frame pacing require further validation. The 300–500 hour target requires content expansion and actual player evidence. The walkthrough verifies a family development build.
+
+## Production
+
+The existing family URL rendered Lantern House from commit c7c7356. All 68 runtime resources plus sw.js and release.js matched the tested build byte for byte (4,313,575 bytes total). The JavaScript modules had valid JavaScript response types. Deployment was confined to collectors-row/.

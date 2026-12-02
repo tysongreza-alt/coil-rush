@@ -1,6 +1,6 @@
 # Collector’s Row: Mythborn
 
-Development build 0.2.0, December 2, 2026. Milestone: illustrated family playtest. The existing public GitHub Pages address is the distribution target. Each browser owns a separate local shop. [Play](https://tysongreza-alt.github.io/coil-rush/collectors-row/) · [Source](https://github.com/tysongreza-alt/coil-rush/tree/main/collectors-row)
+Development build 0.2.0, December 2, 2026. Milestone: illustrated family playtest. The illustrated release is live on the existing GitHub Pages address. Commit c7c7356 and release hash fa6c07cf0d92 were verified in production. Each browser owns a separate local shop. [Play](https://tysongreza-alt.github.io/coil-rush/collectors-row/) · [Source](https://github.com/tysongreza-alt/coil-rush/tree/main/collectors-row)
 
 ## Playable systems
 
