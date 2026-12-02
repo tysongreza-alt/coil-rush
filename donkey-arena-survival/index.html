@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.10.0" />
+<meta name="game-version" content="1.11.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -196,11 +196,19 @@
       <h3>Bot Difficulty</h3>
       <div class="slider-row">
         <label for="rngBotDifficulty">Relative to normal progression: <strong id="lblBotDifficulty">0% (Balanced)</strong></label>
-        <input type="range" id="rngBotDifficulty" min="-25" max="20" step="1" value="0" />
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:#e5cfa8;"><span>25% easier</span><span>20% harder</span></div>
+        <input type="range" id="rngBotDifficulty" min="-25" max="1000" step="1" value="0" />
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#e5cfa8;"><span>25% easier</span><span>1,000% harder</span></div>
       </div>
-      <div class="row"><button class="btn" id="btnBotEasier">-25%</button><button class="btn" id="btnBotNormal">Balanced</button><button class="btn" id="btnBotHarder">+20%</button></div>
-      <p style="font-size:12px;color:#e5cfa8;line-height:1.4;">Adjusts enemy health, damage and movement speed relative to the current mode's progression. Takes effect immediately, including existing enemies. Enemy counts and rewards are unchanged.</p>
+      <div class="row"><button class="btn" id="btnBotEasier">-25%</button><button class="btn" id="btnBotNormal">Balanced</button><button class="btn" id="btnBotHarder">+100%</button><button class="btn" id="btnBotMax">+1,000%</button></div>
+      <p style="font-size:12px;color:#e5cfa8;line-height:1.4;">Adjusts enemy health, damage and movement speed immediately. Each +1% above Balanced adds +10% gold per combat kill. Easier settings have normal gold rewards.</p>
+      <p style="font-size:13px;color:#ffe066;margin-top:6px;">Gold reward: <strong id="lblGoldBonus">+0% (1×)</strong></p>
+      <div class="slider-row" style="margin-top:12px;">
+        <label for="rngBotPopulation">Enemy Population: <strong id="lblBotPopulation">100% (1×)</strong></label>
+        <input type="range" id="rngBotPopulation" min="10" max="1000" step="10" value="100" />
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#e5cfa8;"><span>10% of normal</span><span>1,000% of normal</span></div>
+      </div>
+      <div class="row"><button class="btn" id="btnPopNormal">100%</button><button class="btn" id="btnPopFive">500%</button><button class="btn" id="btnPopMax">1,000%</button></div>
+      <p style="font-size:12px;color:#e5cfa8;line-height:1.4;">Population scales new enemy spawns, reinforcements and Laser Titan spawns. The simultaneous enemy cap remains in place for phone performance.</p>
     </div>
     <div class="section">
       <h3>⚙️ Live Gameplay Tuning</h3><p id="winnersTuningNote" hidden>Winners uses fixed starting stats and its own upgrades.</p>
@@ -338,20 +346,31 @@ const DEFAULT_STATE=JSON.stringify(state);
 
 const BOT_DIFFICULTY_KEY='donkey-arena-survival.botDifficulty';
 function clampBotDifficulty(value){
- const n=Number(value);return Number.isFinite(n)?Math.max(-25,Math.min(20,Math.round(n))):0;
+ const n=Number(value);return Number.isFinite(n)?Math.max(-25,Math.min(1000,Math.round(n))):0;
 }
 let botDifficulty=0;
 try{botDifficulty=clampBotDifficulty(localStorage.getItem(BOT_DIFFICULTY_KEY));}catch{}
 function botDifficultyFactor(){return 1+botDifficulty/100;}
+function goldRewardMultiplier(){return 1+Math.max(0,botDifficulty)/10;}
+function enemyGoldReward(e){return Math.round((e.isBoss?500:50)*goldRewardMultiplier());}
+const BOT_POPULATION_KEY='donkey-arena-survival.botPopulation';
+function clampBotPopulation(value){const n=Number(value);return value===null||!Number.isFinite(n)?100:Math.max(10,Math.min(1000,Math.round(n/10)*10));}
+let botPopulation=100;
+try{botPopulation=clampBotPopulation(localStorage.getItem(BOT_POPULATION_KEY));}catch{}
+function botPopulationFactor(){return botPopulation/100;}
+function setBotPopulation(value){botPopulation=clampBotPopulation(value);try{localStorage.setItem(BOT_POPULATION_KEY,String(botPopulation));}catch{}syncBotDifficultyUi();return botPopulation;}
 function applyBotDifficulty(e){
- const previous=Number.isFinite(e.botDifficultyFactor)&&e.botDifficultyFactor>=.75&&e.botDifficultyFactor<=1.2?e.botDifficultyFactor:1;
+ const previous=Number.isFinite(e.botDifficultyFactor)&&e.botDifficultyFactor>=.75&&e.botDifficultyFactor<=11?e.botDifficultyFactor:1;
  const next=botDifficultyFactor(),ratio=next/previous;
  if(ratio!==1){for(const key of ['hp','maxHp','speed','damage'])if(Number.isFinite(e[key]))e[key]*=ratio;}
  e.botDifficultyFactor=next;return e;
 }
 function syncBotDifficultyUi(){
  document.getElementById('rngBotDifficulty').value=String(botDifficulty);
- document.getElementById('lblBotDifficulty').textContent=(botDifficulty>0?'+':'')+botDifficulty+'% ('+(botDifficulty===0?'Balanced':botDifficulty<0?'Easier':'Harder')+')';
+ document.getElementById('lblBotDifficulty').textContent=(botDifficulty>0?'+':'')+botDifficulty.toLocaleString()+'% ('+(botDifficulty===0?'Balanced':botDifficulty<0?'Easier':'Harder')+')';
+ document.getElementById('lblGoldBonus').textContent='+'+(Math.max(0,botDifficulty)*10).toLocaleString()+'% ('+goldRewardMultiplier().toLocaleString()+'×)';
+ document.getElementById('rngBotPopulation').value=String(botPopulation);
+ document.getElementById('lblBotPopulation').textContent=botPopulation.toLocaleString()+'% ('+botPopulationFactor()+'×)';
 }
 function setBotDifficulty(value){
  botDifficulty=clampBotDifficulty(value);
@@ -363,7 +382,10 @@ function setBotDifficulty(value){
 const botSlider=document.getElementById('rngBotDifficulty');
 botSlider.oninput=()=>setBotDifficulty(botSlider.value);
 botSlider.onchange=()=>saveGame();
-for(const [id,value] of [['btnBotEasier',-25],['btnBotNormal',0],['btnBotHarder',20]])document.getElementById(id).onclick=()=>{setBotDifficulty(value);saveGame();};
+for(const [id,value] of [['btnBotEasier',-25],['btnBotNormal',0],['btnBotHarder',100],['btnBotMax',1000]])document.getElementById(id).onclick=()=>{setBotDifficulty(value);saveGame();};
+const popSlider=document.getElementById('rngBotPopulation');
+popSlider.oninput=()=>setBotPopulation(popSlider.value);popSlider.onchange=()=>saveGame();
+for(const [id,value] of [['btnPopNormal',100],['btnPopFive',500],['btnPopMax',1000]])document.getElementById(id).onclick=()=>{setBotPopulation(value);saveGame();};
 syncBotDifficultyUi();
 
 // Lightweight, transient combat feedback. No audio files or network requests.
@@ -493,7 +515,7 @@ function freshWinners(){
  const cosmetics={char:state.player.char,tint:state.player.tint,hat:state.player.hat};
  Object.assign(state,JSON.parse(DEFAULT_STATE));Object.assign(state.player,cosmetics);
  state.mode='winners';state.scene='arena';state.wave=1;state.waveTimer=20;state.player.x=ARENA_SIZE*.58;state.player.y=ARENA_SIZE*.5;
- state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,weaponEconomy:1,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,reinforcementArmed:false,reinforcements:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
+ state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,weaponEconomy:1,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,reinforcementArmed:false,reinforcements:0,reinforcementQueued:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
  state.weapons.forEach(w=>w.unlocked=w.id===0);
  winnersBeginWave(true);state.paused=true;
 }
@@ -504,12 +526,12 @@ function winnersBeginWave(first=false){
  winnersSyncHp();
  const u=winnersStats(),w=state.winners,p=state.player;
  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*Math.min(1,u.waveHeal));w.shield=p.maxHp*Math.min(1.5,u.shield+u.waveShield);
- w.queued=0;w.spawnTimer=0;w.spawnBatches=0;w.reinforcementArmed=false;w.reinforcements=0;
+ w.queued=0;w.spawnTimer=0;w.spawnBatches=0;w.reinforcementArmed=false;w.reinforcements=0;w.reinforcementQueued=0;
  if(u.waveBlast>0&&!first){w.waveBlastPending=true;}else w.waveBlastPending=false;
  spawnFloatingText(p.x,p.y-45,first?'WAVE 1 • NO UPGRADES':'WAVE '+state.wave+' • ALL 3 GROUPS +5%','#ffe066');
  if(!first)saveGame();
 }
-function winnersWavePopulation(wave){return Math.min(1000000,Math.round(10*Math.pow(1.5,Math.max(0,wave-1))));}
+function winnersWavePopulation(wave){return Math.min(10000000,Math.round(10*Math.pow(1.5,Math.max(0,wave-1))*botPopulationFactor()));}
 function winnersSpawn(){
  state.winners.reinforcementArmed=true;
  const m=winnersMultipliers(state.wave).enemy,p=state.player;
@@ -519,12 +541,16 @@ function winnersSpawn(){
 function winnersReinforce(){
  const w=state.winners;
  if(!w||w.dead||state.waveTimer<=0||state.enemies.length||!w.reinforcementArmed)return false;
- // Each real clear adds exactly one new group. No trigger on initial empty field or timer wipe.
- w.reinforcementArmed=false;w.reinforcements=(w.reinforcements||0)+1;
+ // Finish queued reinforcements before awarding another full group.
+ if(!(w.reinforcementQueued>0)){
+   w.reinforcements=(w.reinforcements||0)+1;
+   w.reinforcementQueued=Math.round(100*botPopulationFactor());
+   spawnFloatingText(state.player.x,state.player.y-65,'REINFORCEMENTS +'+w.reinforcementQueued.toLocaleString()+'!','#ff922b');
+ }
  state.katanaClearedWave=false;state.katanaKills=0;
- // Reinforcements arrive immediately, all on the left. Scheduled overflow remains queued separately.
- for(let i=0;i<100;i++)winnersSpawn();
- spawnFloatingText(state.player.x,state.player.y-65,'REINFORCEMENTS +100!','#ff922b');
+ const count=Math.min(w.reinforcementQueued,WINNERS_CAP-state.enemies.length);
+ for(let i=0;i<count;i++)winnersSpawn();
+ w.reinforcementQueued-=count;
  saveGame();return true;
 }
 const TITAN_RANGE=1100,TITAN_RATE=50,TITAN_CAP=180,TITAN_INTERVAL=.20;
@@ -536,7 +562,7 @@ function ensureTitan(){
 }
 function updateTitanSpawns(dt){
  if(!titanActive())return 0;
- const b=ensureTitan();b.spawnAccum+=TITAN_RATE*dt;
+ const b=ensureTitan();b.spawnAccum+=TITAN_RATE*botPopulationFactor()*dt;
  const count=Math.floor(b.spawnAccum+1e-9);b.spawnAccum=Math.max(0,b.spawnAccum-count);
  const allowed=Math.min(count,Math.max(0,TITAN_CAP-state.enemies.length));
  for(let i=0;i<allowed;i++){if(state.mode==='winners')winnersSpawn();else spawnEnemy(false);}
@@ -572,9 +598,9 @@ function drawTitan(){
 }
 function winnersCreditKill(e,u=winnersStats()){
  const w=state.winners,p=state.player;
- reportHit(e,'kill');state.kills++;state.gold+=e.isBoss?500:50;w.frenzy=3;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*u.healKill);
+ const reward=enemyGoldReward(e);reportHit(e,'kill');state.kills++;state.gold+=reward;w.frenzy=3;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*u.healKill);
  const earned=Math.floor(state.kills/5);if(earned>w.skillEarned){w.skillPoints+=earned-w.skillEarned;w.skillEarned=earned;spawnFloatingText(p.x,p.y-35,'+1 SKILL POINT','#ffe066');}
- spawnFloatingText(e.x,e.y-12,e.isBoss?'+500g BOSS':'+50g','#ffd43b');
+ spawnFloatingText(e.x,e.y-12,'+'+reward.toLocaleString()+'g'+(e.isBoss?' BOSS':''),'#ffd43b');
 }
 function winnersSweep(){
  let u=null;for(let i=state.enemies.length-1;i>=0;i--)if(state.enemies[i].hp<=0){const e=state.enemies.splice(i,1)[0];if(!u)u=winnersStats();winnersCreditKill(e,u);}
@@ -667,6 +693,7 @@ function migrateWinnersUpgrades(){
  if(!Number.isSafeInteger(w.spawnBatches)){w.spawnBatches=Math.max(0,Math.min(10,Math.ceil((20-state.waveTimer)/2)));w.queued=0;}
  if(typeof w.reinforcementArmed!=='boolean')w.reinforcementArmed=state.enemies.length>0||state.katanaClearedWave;
  if(!Number.isSafeInteger(w.reinforcements))w.reinforcements=0;
+ if(!Number.isSafeInteger(w.reinforcementQueued)||w.reinforcementQueued<0)w.reinforcementQueued=0;
  if(w.upgradeSystem!==3){
    const before=winnersStats();
    const expected=2*Math.max(0,state.wave-1);
@@ -833,8 +860,8 @@ function resetModeState() {
     state.waveTimer = 15;
     state.spawnAccum = 0;
   } else if (state.mode === 'royale') {
-    state.royaleRemaining = 25;
-    for (let i = 0; i < 24; i++) spawnEnemy(false);
+    const count=Math.min(180,Math.round(24*botPopulationFactor()));state.royaleRemaining=count+1;
+    for(let i=0;i<count;i++)spawnEnemy(false);
   } else if (state.mode === 'tdm') {
     state.tdmTimer = 120;
     state.blueScore = 0;
@@ -851,7 +878,7 @@ function resetModeState() {
 }
 
 function updateModeBanner() {
-  if(state.mode==='winners'){modeBanner.textContent='WINNERS • Clear enemies: +100 reinforcements • +5%/wave';return;}
+  if(state.mode==='winners'){modeBanner.textContent='WINNERS • Reinforcements on clear • +5%/wave';return;}
   if (state.scene === 'cabin') return;
   if (state.mode === 'waves') {
     const d = waveDifficulty(state.wave);
@@ -1124,10 +1151,10 @@ function findNearestEnemy(x, y) {
 
 function onEnemyKilled(enemy) {
   reportHit(enemy,'kill');state.kills++;
-  state.gold += enemy.isBoss ? 500 : 50;
+  const reward=enemyGoldReward(enemy);state.gold+=reward;
   if (state.mode === 'tdm') state.blueScore++;
   if (state.mode === 'royale') state.royaleRemaining = Math.max(1, state.enemies.length + 1);
-  spawnFloatingText(enemy.x, enemy.y - 10, enemy.isBoss ? '+500g BOSS!' : '+50g', '#ffd43b');
+  spawnFloatingText(enemy.x, enemy.y - 10, '+'+reward.toLocaleString()+'g'+(enemy.isBoss?' BOSS!':''), '#ffd43b');
 }
 
 function katanaAttack(effDmg) {
@@ -1243,7 +1270,7 @@ function update(dt) {
 
   // Spawn enemies
   if (state.mode !== 'royale' && !(state.mode === 'tdm' && state.tdmTimer === 0) && !(state.mode === 'waves' && state.katanaClearedWave)) {
-    state.spawnAccum += state.spawnRate * (state.mode === 'waves' ? waveDifficulty(state.wave).spawn : 1) * dt;
+    state.spawnAccum += state.spawnRate * (state.mode === 'waves' ? waveDifficulty(state.wave).spawn : 1) * botPopulationFactor() * dt;
     while (state.spawnAccum >= 1) {
       state.spawnAccum -= 1;
       if (state.enemies.length < 160) spawnEnemy(false);
@@ -1459,8 +1486,9 @@ function update(dt) {
     const dy = p.y - e.y;
     const dist = Math.hypot(dx, dy);
     if (dist > 1) {
-      const nx = e.x + (dx / dist) * e.speed * dt;
-      const ny = e.y + (dy / dist) * e.speed * dt;
+      const step=Math.min(dist,e.speed*dt);
+      const nx=e.x+dx/dist*step;
+      const ny=e.y+dy/dist*step;
 
       // Check spike wall damage
       const hitBuild = getCollidingBuild(nx, ny, e.radius, builds);
@@ -1525,7 +1553,7 @@ function hitsWallOnly(x, y, builds) {
 
 function updateHud() {
   const meter = document.getElementById('katanaMeter');
-  document.getElementById('titanMeter').hidden=!titanActive();
+  const titanMeter=document.getElementById('titanMeter');titanMeter.hidden=!titanActive();titanMeter.textContent='Laser Titan • +'+(TITAN_RATE*botPopulationFactor()).toLocaleString()+' enemies/sec';
   meter.style.display = state.activeWeapon === 7 ? 'flex' : 'none';
   meter.textContent = (state.mode === 'waves'||state.mode==='winners') ? (state.katanaClearedWave ? 'Katana: WAVE CLEARED!' : 'Katana: ' + state.katanaKills + '/5 kills | +40% speed') : 'Katana: +40% speed';
   hudGold.textContent = state.gold.toLocaleString();
