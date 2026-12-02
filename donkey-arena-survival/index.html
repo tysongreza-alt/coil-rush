@@ -4,7 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.6.0" />
+<meta name="game-version" content="1.7.0" />
+<meta name="theme-color" content="#2c1b0e" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Donkey Arena" />
+<link rel="icon" type="image/jpeg" sizes="180x180" href="cat-icon.jpg?v=1" />
+<link rel="apple-touch-icon" sizes="180x180" href="cat-icon.jpg?v=1" />
+<link rel="manifest" href="manifest.webmanifest?v=1" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #2c1b0e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
@@ -204,7 +210,7 @@
 
 <div class="modal-backdrop" id="winnersModal"><div class="modal">
 <h2>🏆 Winners <button class="btn" id="btnWinnersResume">▶ Resume</button></h2>
-<p id="winnersShopStatus" style="font-size:14px;line-height:1.45;"></p><p style="font-size:12px;color:#e5cfa8;margin-top:8px;">Three upgrade groups cover all 60 abilities. Each completed wave upgrades all three by 5%. Every 5 combat kills earns 1 bonus point for a group. No gold required. Game pauses here.</p>
+<p id="winnersShopStatus" style="font-size:14px;line-height:1.45;"></p><p style="font-size:12px;color:#e5cfa8;margin-top:8px;">Three upgrade groups cover all 60 abilities. Each completed wave upgrades all three by 5%. Every 5 combat kills earns 1 bonus point for a group. Skill upgrades use points; weapons use earned gold. Game pauses here.</p>
 <div class="winner-tabs" id="winnersTabs"></div><div id="winnersAbilities"></div>
 <button class="btn" id="btnWinnersRestart" style="background:#8b2e2e;width:100%;margin-top:8px;">Start a New Winners Run</button>
 <button class="btn" id="btnWinnersSettings" style="width:100%;margin-top:8px;">Settings / Change Mode</button>
@@ -349,15 +355,15 @@ function freshWinners(){
  const cosmetics={char:state.player.char,tint:state.player.tint,hat:state.player.hat};
  Object.assign(state,JSON.parse(DEFAULT_STATE));Object.assign(state.player,cosmetics);
  state.mode='winners';state.scene='arena';state.wave=1;state.waveTimer=20;state.player.x=ARENA_SIZE*.58;state.player.y=ARENA_SIZE*.5;
- state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
- state.weapons.forEach(w=>w.unlocked=true);
+ state.gold=0;state.kills=0;state.activeWeapon=0;state.winners={ranks:Array(60).fill(0),groupLevels:[0,0,0],upgradeSystem:3,weaponEconomy:1,skillPoints:0,skillEarned:0,spawnBatches:0,spawnTimer:0,shield:0,revivesUsed:0,dead:false,frenzy:0,elapsed:0,queued:0};
+ state.weapons.forEach(w=>w.unlocked=w.id===0);
  winnersBeginWave(true);state.paused=true;
 }
 function winnersBeginWave(first=false){
  if(!first){const survivors=state.enemies.length;state.enemies=[];state.bullets=[];state.cats=[];state.lasers=[];state.wave++;state.waveTimer+=20;spawnFloatingText(state.player.x,state.player.y-70,"WAVE CLEARED • "+survivors+" enemies vanished","#b2f2bb");}
  state.katanaClearedWave=false;state.katanaKills=0;
  if(!first)state.winners.groupLevels=state.winners.groupLevels.map(level=>level+1);
- state.gold=0;winnersSyncHp();
+ winnersSyncHp();
  const u=winnersStats(),w=state.winners,p=state.player;
  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*Math.min(1,u.waveHeal));w.shield=p.maxHp*Math.min(1.5,u.shield+u.waveShield);
  w.queued=0;w.spawnTimer=0;w.spawnBatches=0;
@@ -371,14 +377,14 @@ function winnersSpawn(){
  const y=Math.max(20,Math.min(ARENA_SIZE-20,p.y+(Math.random()-.5)*1100)),hp=60*m;
  state.enemies.push({x:20,y,hp,maxHp:hp,speed:Math.min(205,90*m),damage:12*m,radius:18,isBoss:false,slow:0,burn:0,burnTime:0,marked:0,lastAxeHit:-Infinity});
 }
-function winnersCreditKill(e){
- const w=state.winners,p=state.player,u=winnersStats();
- state.kills++;w.frenzy=3;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*u.healKill);
+function winnersCreditKill(e,u=winnersStats()){
+ const w=state.winners,p=state.player;
+ state.kills++;state.gold+=e.isBoss?500:50;w.frenzy=3;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*u.healKill);
  const earned=Math.floor(state.kills/5);if(earned>w.skillEarned){w.skillPoints+=earned-w.skillEarned;w.skillEarned=earned;spawnFloatingText(p.x,p.y-35,'+1 SKILL POINT','#ffe066');}
- spawnFloatingText(e.x,e.y-12,'KO','#a9e34b');
+ spawnFloatingText(e.x,e.y-12,e.isBoss?'+500g BOSS':'+50g','#ffd43b');
 }
 function winnersSweep(){
- for(let i=state.enemies.length-1;i>=0;i--)if(state.enemies[i].hp<=0){const e=state.enemies.splice(i,1)[0];winnersCreditKill(e);}
+ let u=null;for(let i=state.enemies.length-1;i>=0;i--)if(state.enemies[i].hp<=0){const e=state.enemies.splice(i,1)[0];if(!u)u=winnersStats();winnersCreditKill(e,u);}
 }
 function spendWinnersPoint(i){
  const w=state.winners;if(state.mode!=='winners'||!w||w.dead||!Number.isInteger(i)||i<0||i>=3||w.skillPoints<1)return false;
@@ -418,13 +424,13 @@ function winnersKatana(dmg,u){
  state.katanaCooldown=.38;state.katanaSwing=.22;state.katanaAngle=Math.atan2(e.y-p.y,e.x-p.x);
  winnersHit(e,dmg*10,u,p.x,p.y);
  if(e.hp>0)return;
- state.enemies.splice(state.enemies.indexOf(e),1);winnersCreditKill(e);state.katanaKills++;
- if(state.katanaKills>=5){state.katanaKills=0;state.katanaClearedWave=true;const rest=state.enemies.splice(0);for(const enemy of rest)winnersCreditKill(enemy);state.winners.queued=0;state.pulses.push({x:p.x,y:p.y,r:10,maxR:1200,life:.45});spawnFloatingText(p.x,p.y-55,'KATANA: WAVE CLEARED!','#b2f2bb');saveGame();}
+ state.enemies.splice(state.enemies.indexOf(e),1);winnersCreditKill(e,u);state.katanaKills++;
+ if(state.katanaKills>=5){state.katanaKills=0;state.katanaClearedWave=true;const rest=state.enemies.splice(0);for(const enemy of rest)winnersCreditKill(enemy,u);state.winners.queued=0;state.pulses.push({x:p.x,y:p.y,r:10,maxR:1200,life:.45});spawnFloatingText(p.x,p.y-55,'KATANA: WAVE CLEARED!','#b2f2bb');saveGame();}
 }
 function winnersDefenses(dt,u,m){
  const dmg=25*m.damage*(1+u.damage);
  for(const b of state.arenaBuilds){if(b.type!=='turret')continue;const x=b.gx+GRID_SIZE/2,y=b.gy+GRID_SIZE/2;b.shootTimer-=dt;b.pulseTimer-=dt;
- if(b.shootTimer<=0){const e=findNearestEnemy(x,y);if(e){b.shootTimer=b.overdrive?.08:.45;winnersHit(e,dmg*(b.overdrive?6:1.8),u,x,y);}}
+ if(b.shootTimer<=0){const e=findNearestEnemy(x,y);if(e&&Math.hypot(e.x-x,e.y-y)<(b.overdrive?800:500)){b.shootTimer=b.overdrive?.08:.45;winnersHit(e,dmg*(b.overdrive?6:1.8),u,x,y);}}
  if(b.pulseTimer<=0){b.pulseTimer=b.overdrive?2.5:5;for(const e of state.enemies)if(Math.hypot(e.x-x,e.y-y)<=175)e.hp-=dmg*(b.overdrive?12:8);state.pulses.push({x,y,r:10,maxR:175,life:.45});}}
 }
 function winnersGauntlet(){
@@ -443,7 +449,7 @@ function updateWinners(dt){
  if(moving){const dx=state.dragTarget.x-p.x,dy=state.dragTarget.y-p.y,d=Math.hypot(dx,dy),step=Math.min(d,250*(1+u.speed)*(state.activeWeapon===7?1.4:1)*dt);const nx=Math.max(20,Math.min(ARENA_SIZE-20,p.x+dx/d*step)),ny=Math.max(20,Math.min(ARENA_SIZE-20,p.y+dy/d*step));if(!collidesSolidBuild(nx,ny,16,state.arenaBuilds,true)){p.x=nx;p.y=ny;}}
  if(!state.katanaClearedWave){w.spawnTimer-=dt;if(w.spawnTimer<=0&&w.spawnBatches<10){w.spawnTimer+=2;const total=winnersWavePopulation(state.wave),i=w.spawnBatches++;w.queued+=Math.round(total*(i+1)/10)-Math.round(total*i/10);}
  while(w.queued>0&&state.enemies.length<WINNERS_CAP){winnersSpawn();w.queued--;}
- if(w.waveBlastPending&&state.enemies.length){w.waveBlastPending=false;const damage=25*winnersMultipliers(state.wave).damage*(1+u.damage)*u.waveBlast;for(const e of state.enemies)if(Math.hypot(e.x-p.x,e.y-p.y)<550)e.hp-=damage;state.pulses.push({x:p.x,y:p.y,r:15,maxR:550,life:.45});}}
+ if(w.waveBlastPending&&state.enemies.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<550)){w.waveBlastPending=false;const damage=25*winnersMultipliers(state.wave).damage*(1+u.damage)*u.waveBlast;for(const e of state.enemies)if(Math.hypot(e.x-p.x,e.y-p.y)<550)e.hp-=damage;state.pulses.push({x:p.x,y:p.y,r:15,maxR:550,life:.45});}}
 
  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*u.regen*dt);
  const currentM=winnersMultipliers(state.wave);winnersAttack(dt,u,currentM,moving);winnersDefenses(dt,u,currentM);
@@ -474,7 +480,7 @@ function migrateWinnersUpgrades(){
 }
 function renderWinnersShop(){
  const w=state.winners,p=state.player,m=winnersMultipliers(state.wave);
- document.getElementById('winnersShopStatus').textContent=(w.dead?'RUN OVER • Reached wave ':'Wave ')+state.wave+' | '+w.skillPoints+' available points | '+(state.kills%5)+'/5 kills to next point | HP '+Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp)+' | Base damage ×'+m.damage.toFixed(2)+' | Fire rate ×'+m.rate.toFixed(2);
+ document.getElementById('winnersShopStatus').textContent=(w.dead?'RUN OVER • Reached wave ':'Wave ')+state.wave+' | '+state.gold.toLocaleString()+' gold | '+w.skillPoints+' available points | '+(state.kills%5)+'/5 kills to next point | HP '+Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp)+' | Base damage ×'+m.damage.toFixed(2)+' | Fire rate ×'+m.rate.toFixed(2);
  document.getElementById('btnWinnersResume').disabled=w.dead;
  const tabs=document.getElementById('winnersTabs');tabs.innerHTML='';tabs.hidden=true;
  const list=document.getElementById('winnersAbilities');list.innerHTML='';
@@ -491,7 +497,7 @@ function renderWinnersShop(){
 }
 function openWinnersShop(){if(state.mode!=='winners')return;cancelDrag();state.paused=true;pauseModal.classList.remove('open');renderWinnersShop();winnersModal.classList.add('open');}
 function syncModeVisibility(){
- const isW=state.mode==='winners';document.getElementById('btnWinnersShop').hidden=!isW;btnToggleScene.hidden=isW;btnPets.hidden=isW;weaponBar.hidden=false;document.getElementById('goldPill').hidden=isW;document.getElementById('winnersRankPill').hidden=!isW;document.getElementById('btnPauseSkills').hidden=!isW;document.getElementById('winnersTuningNote').hidden=!isW;
+ const isW=state.mode==='winners';document.getElementById('btnWinnersShop').hidden=!isW;btnToggleScene.hidden=isW;btnPets.hidden=isW;weaponBar.hidden=false;document.getElementById('goldPill').hidden=false;document.getElementById('winnersRankPill').hidden=!isW;document.getElementById('btnPauseSkills').hidden=!isW;document.getElementById('winnersTuningNote').hidden=!isW;
  for(const id of ['rngSpawnRate','rngEnemySpeed','rngFireRate','rngDamage'])document.getElementById(id).disabled=isW;
  document.getElementById('btnClosePause').disabled=false;
 }
@@ -517,29 +523,22 @@ new ResizeObserver(positionBanner).observe(topHud);
 window.addEventListener('resize', positionBanner);
 positionBanner();
 
+function equipWeapon(idx){
+  const w=state.weapons[idx];if(!w||(state.mode==='winners'&&state.winners.dead))return false;
+  if(!w.unlocked){if(state.gold<w.cost){spawnFloatingText(state.player.x,state.player.y-30,'Need '+w.cost.toLocaleString()+' Gold!','#ff6b6b');return false;}state.gold-=w.cost;w.unlocked=true;spawnFloatingText(state.player.x,state.player.y-30,'Unlocked '+w.name+'!','#ffe066');}
+  if(state.activeWeapon!==idx){state.activeWeapon=idx;state.shootTimer=0;}
+  buildSubBar.style.display=idx===3?'flex':'none';renderWeaponBar();updateHud();saveGame();return true;
+}
 function renderWeaponBar() {
   weaponBar.innerHTML = '';
   state.weapons.forEach((w, idx) => {
     const btn = document.createElement('button');
     btn.className = 'w-btn' + (w.unlocked ? ' unlocked' : '') + (state.activeWeapon === idx ? ' selected' : '');
-    btn.innerHTML = `<span>${w.name}</span><small>${w.unlocked ? (idx === 7 ? '+40% Speed' : 'Equipped/Ready') : '💰 ' + w.cost}</small>`;
+    btn.innerHTML = `<span>${w.name}</span><small>${w.unlocked ? (idx === 0 ? 'Free' : idx === 7 ? '+40% Speed' : 'Equipped/Ready') : '💰 ' + w.cost.toLocaleString()}</small>`;
     btn.title = w.desc;
     btn.onclick = (e) => {
       e.stopPropagation();
-      if (!w.unlocked) {
-        if (state.gold >= w.cost) {
-          state.gold -= w.cost;
-          w.unlocked = true;
-          state.activeWeapon = idx;
-          spawnFloatingText(state.player.x, state.player.y - 30, 'Unlocked ' + w.name + '!', '#ffe066');
-        } else {
-          spawnFloatingText(state.player.x, state.player.y - 30, 'Need ' + w.cost + ' Gold!', '#ff6b6b');
-        }
-      } else {
-        state.activeWeapon = idx;
-      }
-      buildSubBar.style.display = (state.activeWeapon === 3) ? 'flex' : 'none';
-      renderWeaponBar();
+      equipWeapon(idx);
     };
     weaponBar.appendChild(btn);
   });
@@ -593,7 +592,7 @@ const pauseModal = document.getElementById('pauseModal');
 document.getElementById('btnPause').onclick = (e) => {
   e.stopPropagation();
   if(state.mode==='winners'){openWinnersShop();return;}
-  state.paused = true;
+  cancelDrag();state.paused = true;
   pauseModal.classList.add('open');
 };
 document.getElementById('btnClosePause').onclick = () => {
@@ -651,7 +650,7 @@ function resetModeState() {
 }
 
 function updateModeBanner() {
-  if(state.mode==='winners'){modeBanner.textContent='WINNERS • All 3 groups +5%/wave • +1 point/5 kills';return;}
+  if(state.mode==='winners'){modeBanner.textContent='WINNERS • +5%/wave • +50g/kill • +1 point/5 kills';return;}
   if (state.scene === 'cabin') return;
   if (state.mode === 'waves') {
     const d = waveDifficulty(state.wave);
@@ -915,6 +914,7 @@ function spawnEnemy(isBoss = false) {
 function findNearestEnemy(x, y) {
   let best = null, bestD = Infinity;
   for (const e of state.enemies) {
+    if(e.hp<=0)continue;
     const d = Math.hypot(e.x - x, e.y - y);
     if (d < bestD) { bestD = d; best = e; }
   }
@@ -1558,7 +1558,8 @@ function draw() {
 }
 
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  if(document.visibilityState==='hidden'){lastTime=now;requestAnimationFrame(loop);return;}
+  const dt = Math.max(0,Math.min(0.05, (now - lastTime) / 1000));
   lastTime = now;
   update(dt);
   draw();
@@ -1618,7 +1619,13 @@ function restoreGame(key=storedActiveKey()) {
     }
     state.player = {...state.player,...v.player};
     migrateWinnersUpgrades();
-    for (const w of state.weapons) w.unlocked = state.mode==='winners'||w.id === 0 || v.unlocked.includes(w.id);
+    const oldFreeWeapons=state.mode==='winners'&&state.winners.weaponEconomy!==1;
+    for (const w of state.weapons) w.unlocked = w.id === 0 || (!oldFreeWeapons&&v.unlocked.includes(w.id));
+    if(oldFreeWeapons){
+      // Earlier Winners runs gave away the whole arsenal. Convert combat kills to the new gold economy once.
+      state.gold=Math.max(0,state.gold)+Math.max(0,Math.floor(state.kills))*50;
+      state.winners.weaponEconomy=1;
+    }
     if (!state.weapons[state.activeWeapon]?.unlocked) state.activeWeapon = 0;
     state.enemies.forEach(e => { if (!Number.isFinite(e.lastAxeHit)) e.lastAxeHit = -Infinity; });
     state.bullets = v.bullets.map(({hitIndices,...b}) => ({...b,...(b.pierce ? {hitSet:new Set((hitIndices || []).map(i=>state.enemies[i]).filter(Boolean))} : {})}));
