@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.12.0" />
+<meta name="game-version" content="1.13.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -98,6 +98,7 @@
     .banner { font-size: 11px; padding: 4px 9px; }
   }
 [hidden]{display:none!important} #winnersModal .modal{max-width:720px} .winner-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0} .winner-card{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px;margin-bottom:6px;border:1px solid #8c6239;border-radius:9px;background:#362415} .winner-card small{display:block;margin-top:3px;color:#e6d0aa;line-height:1.35}.winner-card .btn{flex-shrink:0;min-width:70px}.winner-card .btn:disabled{opacity:.45}
+#tdmControls{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap} #tdmStatus{max-width:95vw;text-align:center;font-size:12px} #tdmInteract,#tdmRestart{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -136,7 +137,7 @@
   <div id="katanaMeter" class="stat-pill" style="display:none;border-color:#8ce99a;"></div>
   <div id="titanMeter" class="stat-pill" hidden style="border-color:#74c0fc;">Laser Titan • +50 enemies/sec</div>
   <div id="respawnMeter" class="stat-pill" hidden style="border-color:#8ce99a;">Respawn protection</div>
-  <div class="weapon-bar" id="weaponBar"></div>
+  <div class="weapon-bar" id="weaponBar"></div><div id="tdmControls" hidden><div class="stat-pill" id="tdmStatus">Pistol</div><button class="btn" id="tdmInteract">Mount turret</button><button class="btn" id="tdmRestart" hidden>New match</button></div>
 </div>
 
 <!-- Pause / Settings Modal -->
@@ -194,7 +195,7 @@
     </div>
 
     <div class="section">
-      <h3>Bot Difficulty</h3>
+      <h3>Bot Difficulty</h3><p id="tdmFairNote" hidden style="color:#b2f2bb;font-size:12px;">Team Deathmatch uses equal health and fixed competitive stats. Survival sliders do not affect this match.</p>
       <div class="slider-row">
         <label for="rngBotDifficulty">Relative to normal progression: <strong id="lblBotDifficulty">0% (Balanced)</strong></label>
         <input type="range" id="rngBotDifficulty" min="-25" max="1000" step="1" value="0" />
@@ -277,6 +278,7 @@ const state = {
   wave: 1,
   waveTimer: 15,
   tdmTimer: 120,
+  tdm: null,
   blueScore: 0,
   redScore: 0,
   royaleRemaining: 25,
@@ -757,8 +759,9 @@ function resumeGame(event){
 }
 function openWinnersShop(){if(state.mode!=='winners')return;cancelDrag();closeGameMenus();state.paused=true;renderWinnersShop();winnersModal.classList.add('open');}
 function syncModeVisibility(){
- const isW=state.mode==='winners';document.getElementById('btnWinnersShop').hidden=!isW;btnToggleScene.hidden=isW;btnPets.hidden=isW;weaponBar.hidden=false;document.getElementById('goldPill').hidden=false;document.getElementById('winnersRankPill').hidden=!isW;document.getElementById('btnPauseSkills').hidden=!isW;document.getElementById('winnersTuningNote').hidden=!isW;
- for(const id of ['rngSpawnRate','rngEnemySpeed','rngFireRate','rngDamage'])document.getElementById(id).disabled=isW;
+ const isW=state.mode==='winners',isT=state.mode==='tdm';document.getElementById('btnWinnersShop').hidden=!isW;btnToggleScene.hidden=isW||isT;btnPets.hidden=isW||isT;weaponBar.hidden=isT;document.getElementById('goldPill').hidden=isT;document.getElementById('tdmControls').hidden=!isT;document.getElementById('tdmFairNote').hidden=!isT;buildSubBar.hidden=isT;document.getElementById('winnersRankPill').hidden=!isW;document.getElementById('btnPauseSkills').hidden=!isW;document.getElementById('winnersTuningNote').hidden=!isW;
+ for(const id of ['rngSpawnRate','rngEnemySpeed','rngFireRate','rngDamage'])document.getElementById(id).disabled=isW||isT;
+ for(const id of ['rngBotDifficulty','rngBotPopulation','btnBotEasier','btnBotNormal','btnBotHarder','btnBotMax','btnPopNormal','btnPopFive','btnPopMax'])document.getElementById(id).disabled=isT;
  document.getElementById('btnClosePause').disabled=false;
 }
 document.getElementById('btnWinnersShop').onclick=openWinnersShop;
@@ -766,6 +769,191 @@ document.getElementById('btnPauseSkills').onclick=openWinnersShop;
 document.getElementById('btnWinnersResume').onclick=resumeGame;
 document.getElementById('btnWinnersRestart').onclick=()=>{if(!window.confirm('Start a new Winners run? Current Winners progress will reset.'))return;freshWinners();syncGameUi();openWinnersShop();saveGame();};
 document.getElementById('btnWinnersSettings').onclick=openSettings;
+
+
+const TDM_W=6000,TDM_H=3600,TDM_HP=100,TDM_SPEED=320,TDM_RADIUS=18,TDM_TIME=120;
+const TDM_GUNS={
+ pistol:{name:'Pistol',damage:24,rate:3,range:780,spread:.035,tier:0},
+ smg:{name:'SMG',damage:17,rate:8,range:650,spread:.065,tier:1},
+ rifle:{name:'Assault Rifle',damage:30,rate:5,range:1100,spread:.035,tier:2},
+ shotgun:{name:'Shotgun',damage:75,rate:1.5,range:380,spread:.08,tier:2},
+ marksman:{name:'Marksman Rifle',damage:58,rate:2,range:1550,spread:.015,tier:3},
+ plasma:{name:'Epic Plasma Rifle',damage:42,rate:7,range:1250,spread:.025,tier:4},
+ machine:{name:'Streak Machine Gun',damage:52,rate:12,range:1400,spread:.01,tier:5,autoAim:true},
+ turret:{name:'Mounted Turret',damage:34,rate:9,range:1350,spread:.025,tier:4}
+};
+let tdmMove=null,tdmAim=null,tdmFire=false,tdmKeys=new Set(),tdmTracers=[];
+function tdmResetInput(){tdmMove=null;tdmAim=null;tdmFire=false;tdmKeys.clear();}
+function tdmActor(id,team,index,player=false){
+ return {id,team,index,player,x:team==='blue'?240:TDM_W-240,y:TDM_H/2+(index-2.5)*160,hp:TDM_HP,gun:'pistol',streak:0,kills:0,deaths:0,respawn:0,protect:2,fire:0,angle:team==='blue'?0:Math.PI,mount:-1,decision:0,goalX:TDM_W/2,goalY:TDM_H/2};
+}
+function freshTdm(){
+ tdmResetInput();tdmTracers=[];resetHitFeedback();state.particles=[];state.scene='arena';state.mode='tdm';state.tdmTimer=TDM_TIME;state.blueScore=0;state.redScore=0;
+ const walls=[],add=(x,y,w,h)=>{walls.push({x,y,w,h},{x:TDM_W-x-w,y,w,h});};
+ for(const y of [450,1400,2350]){add(1050,y,180,620);add(2050,y+220,540,125);}
+ add(600,1050,420,130);add(600,2450,420,130);
+ for(const y of [250,1100,2500,3250])walls.push({x:2930,y,w:140,h:260});
+ const loot=[],pair=(x,y,gun,crate=false)=>loot.push({x,y,gun,crate,wait:0},{x:TDM_W-x,y,gun,crate,wait:0});
+ pair(720,720,'smg');pair(740,2850,'smg');pair(1700,1150,'rifle');pair(1700,2500,'shotgun');pair(2530,550,'marksman');pair(2520,3050,'plasma',true);
+ loot.push({x:3000,y:1800,gun:'plasma',crate:true,wait:0});
+ const turrets=[{x:2450,y:1800,user:null},{x:3550,y:1800,user:null},{x:3000,y:750,user:null},{x:3000,y:2850,user:null}];
+ const actors=[];for(let i=0;i<6;i++)actors.push(tdmActor('b'+i,'blue',i,i===0),tdmActor('r'+i,'red',i));
+ state.tdm={schema:1,actors,walls,loot,turrets,over:false};
+}
+function tdmPlayer(){return state.tdm?.actors?.find(a=>a.player);}
+function tdmDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function tdmBlocked(x,y,r=TDM_RADIUS){
+ return x<r||x>TDM_W-r||y<r||y>TDM_H-r||state.tdm.walls.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h);
+}
+function tdmLineBlocked(x1,y1,x2,y2){
+ const dx=x2-x1,dy=y2-y1;
+ for(const w of state.tdm.walls){
+  let near=0,far=1,miss=false;
+  for(const [p,d,lo,hi] of [[x1,dx,w.x,w.x+w.w],[y1,dy,w.y,w.y+w.h]]){
+   if(Math.abs(d)<1e-9){if(p<lo||p>hi){miss=true;break;}}
+   else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];near=Math.max(near,a);far=Math.min(far,b);if(near>far){miss=true;break;}}
+  }
+  if(!miss)return true;
+ }return false;
+}
+function tdmMoveActor(a,dx,dy,dt){
+ if(a.mount>=0||a.hp<=0)return;const d=Math.hypot(dx,dy);if(d<.001)return;
+ const step=TDM_SPEED*dt/Math.max(1,d),nx=a.x+dx*step,ny=a.y+dy*step;
+ if(!tdmBlocked(nx,a.y))a.x=nx;if(!tdmBlocked(a.x,ny))a.y=ny;
+}
+function tdmUnmount(a){if(a.mount>=0){const t=state.tdm.turrets[a.mount];if(t?.user===a.id)t.user=null;a.mount=-1;}}
+function tdmMount(a){
+ if(!a||a.hp<=0||state.tdm.over)return false;
+ if(a.mount>=0){tdmUnmount(a);return true;}
+ const i=state.tdm.turrets.findIndex(t=>!t.user&&tdmDist(a,t)<95);if(i<0)return false;
+ const t=state.tdm.turrets[i];t.user=a.id;a.mount=i;a.x=t.x;a.y=t.y;return true;
+}
+function tdmGiveLoot(a,gun){if(!TDM_GUNS[gun]||TDM_GUNS[gun].tier<=TDM_GUNS[a.gun].tier)return false;a.gun=gun;return true;}
+function tdmPickup(a){
+ if(a.hp<=0)return;
+ for(const l of state.tdm.loot){
+  if(l.wait>0||tdmDist(a,l)>45||!tdmGiveLoot(a,l.gun))continue;
+  l.wait=l.crate?18:12;if(a.player)spawnFloatingText(a.x,a.y-38,TDM_GUNS[a.gun].name+' acquired','#ffe066');
+ }
+}
+function tdmKill(attacker,victim){
+ if(victim.hp<=0||attacker.team===victim.team)return false;
+ victim.hp=0;victim.deaths++;victim.respawn=2;victim.streak=0;tdmUnmount(victim);
+ attacker.kills++;attacker.streak++;attacker.hp=TDM_HP;
+ if(attacker.team==='blue')state.blueScore++;else state.redScore++;
+ if(attacker.player)reportHit(victim,'kill');
+ if(attacker.streak%5===0){tdmGiveLoot(attacker,'plasma');if(attacker.player)spawnFloatingText(attacker.x,attacker.y-46,'5-KILL CRATE • EPIC RIFLE','#ffe066');}
+ if(attacker.streak===9){attacker.gun='machine';if(attacker.player)spawnFloatingText(attacker.x,attacker.y-65,'9-KILL STREAK • MACHINE GUN','#8ce99a');}
+ return true;
+}
+function tdmRespawn(a){const kills=a.kills,deaths=a.deaths;Object.assign(a,tdmActor(a.id,a.team,a.index,a.player),{kills,deaths});}
+function tdmTarget(a,range=Infinity){
+ let best=null,d=range;
+ for(const b of state.tdm.actors){if(b.team===a.team||b.hp<=0||b.protect>0)continue;const dist=tdmDist(a,b);if(dist<d&&!tdmLineBlocked(a.x,a.y,b.x,b.y)){best=b;d=dist;}}
+ return best;
+}
+function tdmShoot(a,angle){
+ if(a.hp<=0||a.fire>0||state.tdm.over)return false;
+ const gun=TDM_GUNS[a.mount>=0?'turret':a.gun];
+ if(gun.autoAim){const b=tdmTarget(a,gun.range);if(b)angle=Math.atan2(b.y-a.y,b.x-a.x);}
+ if(!Number.isFinite(angle))return false;a.angle=angle;a.fire=1/gun.rate;
+ const shot=angle+(Math.random()-.5)*gun.spread,dx=Math.cos(shot),dy=Math.sin(shot);let length=gun.range,hit=null;
+ for(const b of state.tdm.actors){
+  if(b.team===a.team||b.hp<=0||b.protect>0)continue;
+  const vx=b.x-a.x,vy=b.y-a.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx);
+  if(along>0&&along<length&&perp<TDM_RADIUS&&!tdmLineBlocked(a.x,a.y,b.x,b.y)){length=along;hit=b;}
+ }
+ if(tdmLineBlocked(a.x,a.y,a.x+dx*length,a.y+dy*length)){let lo=0,hi=length;for(let i=0;i<12;i++){const mid=(lo+hi)/2;if(tdmLineBlocked(a.x,a.y,a.x+dx*mid,a.y+dy*mid))hi=mid;else lo=mid;}length=lo;if(hit&&tdmDist(a,hit)>length+TDM_RADIUS)hit=null;}
+ if(tdmTracers.length>=100)tdmTracers.shift();tdmTracers.push({x:a.x,y:a.y,x2:a.x+dx*length,y2:a.y+dy*length,team:a.team,life:.10});
+ if(hit){if(hit.hp<=gun.damage)tdmKill(a,hit);else{hit.hp-=gun.damage;if(a.player)reportHit(hit,'hit');}}return true;
+}
+function tdmBot(a,dt){
+ const gun=TDM_GUNS[a.mount>=0?'turret':a.gun],target=tdmTarget(a,gun.range);
+ if(a.mount>=0){if(target){a.angle=Math.atan2(target.y-a.y,target.x-a.x);tdmShoot(a,a.angle+(Math.random()-.5)*.09);}else{a.decision-=dt;if(a.decision<=0){tdmUnmount(a);a.decision=0;}}return;}
+ a.decision-=dt;
+ if(a.decision<=0){
+  a.decision=.55+Math.random()*.35;
+  const better=state.tdm.loot.filter(l=>l.wait<=0&&TDM_GUNS[l.gun].tier>TDM_GUNS[a.gun].tier&&tdmDist(a,l)<1100).sort((l,r)=>tdmDist(a,l)-tdmDist(a,r))[0];
+  const turret=state.tdm.turrets.find(t=>!t.user&&tdmDist(a,t)<85);
+  if(turret&&target&&TDM_GUNS[a.gun].tier<4&&Math.random()<.4){tdmMount(a);a.decision=3;return;}
+  if(better){a.goalX=better.x;a.goalY=better.y;}
+  else if(target){a.goalX=target.x;a.goalY=target.y;}
+  else{let enemy=null,dist=Infinity;for(const b of state.tdm.actors)if(b.team!==a.team&&b.hp>0&&tdmDist(a,b)<dist){dist=tdmDist(a,b);enemy=b;}a.goalX=enemy?enemy.x:TDM_W/2;a.goalY=enemy?enemy.y:TDM_H/2;}
+ }
+ if(target){const angle=Math.atan2(target.y-a.y,target.x-a.x);a.angle=angle;tdmShoot(a,angle+(Math.random()-.5)*.12);if(tdmDist(a,target)<gun.range*.55){tdmMoveActor(a,Math.cos(angle+Math.PI/2)*(a.index%2?1:-1),Math.sin(angle+Math.PI/2)*(a.index%2?1:-1),dt*.7);return;}}
+ const dx=a.goalX-a.x,dy=a.goalY-a.y,d=Math.hypot(dx,dy);if(d<10)return;
+ const angle=Math.atan2(dy,dx);let best=null,bestScore=-Infinity;
+ for(const offset of [0,.45,-.45,.9,-.9,1.45,-1.45,2.1,-2.1,Math.PI]){
+  const vx=Math.cos(angle+offset),vy=Math.sin(angle+offset);if(tdmBlocked(a.x+vx*75,a.y+vy*75))continue;
+  const score=Math.cos(offset)+(!tdmLineBlocked(a.x+vx*75,a.y+vy*75,a.goalX,a.goalY)?.6:0)+(Math.sign(offset)===(a.index%2?1:-1)?.03:0);if(score>bestScore){best={vx,vy};bestScore=score;}
+ }
+ if(best)tdmMoveActor(a,best.vx,best.vy,dt);
+}
+function updateTdm(dt){
+ if(!state.tdm)freshTdm();const t=state.tdm;if(t.over)return;
+ state.tdmTimer=Math.max(0,state.tdmTimer-dt);
+ if(state.tdmTimer<=0){t.over=true;tdmResetInput();saveGame();updateHud();return;}
+ for(const l of t.loot)if(l.wait>0)l.wait=Math.max(0,l.wait-dt);
+ for(const a of t.actors){if(a.hp<=0){a.respawn-=dt;if(a.respawn<=0)tdmRespawn(a);continue;}a.protect=Math.max(0,a.protect-dt);a.fire=Math.max(0,a.fire-dt);}
+ const actors=Math.floor(state.tdmTimer*60)%2?t.actors:[...t.actors].reverse();
+ for(const a of actors){
+  if(a.hp<=0)continue;
+  if(a.player){
+   let dx=(tdmKeys.has('d')||tdmKeys.has('arrowright')?1:0)-(tdmKeys.has('a')||tdmKeys.has('arrowleft')?1:0),dy=(tdmKeys.has('s')||tdmKeys.has('arrowdown')?1:0)-(tdmKeys.has('w')||tdmKeys.has('arrowup')?1:0);
+   if(tdmMove){dx+=(tdmMove.x-tdmMove.startX)/55;dy+=(tdmMove.y-tdmMove.startY)/55;}
+   tdmMoveActor(a,dx,dy,dt);
+   if(tdmAim)a.angle=Math.atan2(tdmAim.y-canvas.height/2,tdmAim.x-canvas.width/2);
+   if(tdmFire||tdmKeys.has(' '))tdmShoot(a,a.angle);
+  }else tdmBot(a,dt);
+  tdmPickup(a);
+ }
+ for(let i=tdmTracers.length-1;i>=0;i--){tdmTracers[i].life-=dt;if(tdmTracers[i].life<=0)tdmTracers.splice(i,1);}
+ for(let i=state.particles.length-1;i>=0;i--){const q=state.particles[i];q.life-=dt;q.y+=(q.vy||0)*dt;if(q.life<=0)state.particles.splice(i,1);}
+ updateHud();
+}
+function tdmHud(){
+ const p=tdmPlayer(),t=state.tdm;if(!p||!t)return;
+ hudHp.textContent=Math.ceil(p.hp)+'/'+TDM_HP;hudKills.textContent=p.kills;
+ const seconds=Math.ceil(state.tdmTimer),clock=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ hudModeInfo.textContent='BLUE '+state.blueScore+' : '+state.redScore+' RED • '+clock;
+ document.getElementById('tdmStatus').textContent=(p.hp<=0?'Respawning '+Math.ceil(p.respawn)+'s':TDM_GUNS[p.mount>=0?'turret':p.gun].name)+' • Streak '+p.streak;
+ const b=document.getElementById('tdmInteract');b.textContent=p.mount>=0?'Dismount':'Mount turret';b.disabled=p.hp<=0||t.over||(p.mount<0&&!t.turrets.some(q=>!q.user&&tdmDist(p,q)<95));
+ document.getElementById('tdmRestart').hidden=!t.over;
+ modeBanner.textContent=t.over?(state.blueScore===state.redScore?'DRAW':state.blueScore>state.redScore?'BLUE TEAM WINS':'RED TEAM WINS')+' • '+state.blueScore+' : '+state.redScore:'TDM • Left drag: move • Right hold: aim/fire • 5/9 killstreaks';
+}
+function drawTdm(){
+ const t=state.tdm,p=tdmPlayer();if(!p||!t)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#131c24';ctx.fillRect(0,0,canvas.width,canvas.height);
+ const z=state.zoomLevels[state.zoomIdx];ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(z,z);ctx.translate(-p.x,-p.y);
+ ctx.fillStyle='#25343a';ctx.fillRect(0,0,TDM_W,TDM_H);ctx.fillStyle='#23486d';ctx.fillRect(0,0,520,TDM_H);ctx.fillStyle='#6c303a';ctx.fillRect(TDM_W-520,0,520,TDM_H);
+ ctx.strokeStyle='#43565b';ctx.lineWidth=2;
+ const left=Math.max(0,p.x-canvas.width/z/2),right=Math.min(TDM_W,p.x+canvas.width/z/2),top=Math.max(0,p.y-canvas.height/z/2),bottom=Math.min(TDM_H,p.y+canvas.height/z/2);
+ for(let x=Math.floor(left/100)*100;x<=right;x+=100){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();}
+ for(let y=Math.floor(top/100)*100;y<=bottom;y+=100){ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();}
+ for(const w of t.walls){ctx.fillStyle='#69777b';ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#a0afb2';ctx.lineWidth=5;ctx.strokeRect(w.x,w.y,w.w,w.h);}
+ for(const l of t.loot){if(l.wait>0)continue;ctx.fillStyle=l.crate?'#b68b2e':'#64b89a';ctx.fillRect(l.x-22,l.y-18,44,36);ctx.strokeStyle='#f5e8aa';ctx.strokeRect(l.x-22,l.y-18,44,36);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(l.crate?'SUPPLY CRATE':TDM_GUNS[l.gun].name,l.x,l.y-25);}
+ for(const turret of t.turrets){ctx.fillStyle='#c7a46a';ctx.beginPath();ctx.arc(turret.x,turret.y,30,0,Math.PI*2);ctx.fill();ctx.fillStyle='#25343a';ctx.fillRect(turret.x-6,turret.y-36,12,36);ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(turret.user?'OCCUPIED':'TURRET',turret.x,turret.y-42);}
+ for(const l of tdmTracers){ctx.globalAlpha=l.life/.1;ctx.strokeStyle=l.team==='blue'?'#80d8ff':'#ff9393';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x2,l.y2);ctx.stroke();}ctx.globalAlpha=1;
+ for(const a of t.actors){if(a.hp<=0)continue;ctx.fillStyle=a.team==='blue'?'#338fdb':'#d44b54';ctx.strokeStyle=a.player?'#fff':'#132028';ctx.lineWidth=a.player?4:2;ctx.beginPath();ctx.arc(a.x,a.y,TDM_RADIUS,0,Math.PI*2);ctx.fill();ctx.stroke();if(a.protect>0){ctx.strokeStyle='#b2f2bb';ctx.beginPath();ctx.arc(a.x,a.y,24,0,Math.PI*2);ctx.stroke();}
+ ctx.strokeStyle='#dbe5e8';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(a.angle)*29,a.y+Math.sin(a.angle)*29);ctx.stroke();ctx.fillStyle='#17252d';ctx.fillRect(a.x-20,a.y-31,40,5);ctx.fillStyle='#8ce99a';ctx.fillRect(a.x-20,a.y-31,40*a.hp/TDM_HP,5);if(a.player){ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('YOU',a.x,a.y-37);}}
+ drawWorldHits();for(const q of state.particles){ctx.fillStyle=q.color;ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText(q.text,q.x,q.y);}ctx.restore();drawScreenHit();
+ const mw=Math.min(112,canvas.width*.26),mh=mw*TDM_H/TDM_W,mx=canvas.width-mw-8,my=canvas.height-mh-85;
+ ctx.fillStyle='rgba(12,20,28,.85)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#9aaab0';ctx.strokeRect(mx,my,mw,mh);
+ for(const a of t.actors)if(a.hp>0){ctx.fillStyle=a.player?'#fff':a.team==='blue'?'#51aaff':'#ff6570';ctx.beginPath();ctx.arc(mx+a.x/TDM_W*mw,my+a.y/TDM_H*mh,a.player?3:2,0,Math.PI*2);ctx.fill();}
+ if(tdmMove){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tdmMove.startX,tdmMove.startY,45,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(tdmMove.x,tdmMove.y,13,0,Math.PI*2);ctx.stroke();}
+ if(p.hp<=0||t.over){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,canvas.height/2-32,canvas.width,64);ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(t.over?'MATCH COMPLETE':'RESPAWNING '+Math.ceil(p.respawn),canvas.width/2,canvas.height/2+7);}
+}
+function tdmPointerDown(e){
+ if(state.paused||state.tdm?.over)return;canvas.setPointerCapture(e.pointerId);
+ if(e.pointerType!=='mouse'&&e.clientX<canvas.width*.5&&!tdmMove){tdmMove={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY};}
+ else if(!tdmAim){tdmAim={id:e.pointerId,x:e.clientX,y:e.clientY};tdmFire=true;const p=tdmPlayer();if(p){p.angle=Math.atan2(e.clientY-canvas.height/2,e.clientX-canvas.width/2);tdmShoot(p,p.angle);}}
+}
+function tdmPointerMove(e){if(tdmMove?.id===e.pointerId){tdmMove.x=e.clientX;tdmMove.y=e.clientY;}if(tdmAim?.id===e.pointerId){tdmAim.x=e.clientX;tdmAim.y=e.clientY;}}
+function tdmPointerUp(e){if(tdmMove?.id===e.pointerId)tdmMove=null;if(tdmAim?.id===e.pointerId){tdmAim=null;tdmFire=false;}}
+window.addEventListener('keydown',e=>{if(state.mode!=='tdm'||state.paused)return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();tdmKeys.add(k);}if(k==='e'&&!e.repeat)tdmMount(tdmPlayer());});
+window.addEventListener('keyup',e=>tdmKeys.delete(e.key.toLowerCase()));
+document.getElementById('tdmInteract').onclick=()=>{if(!state.paused&&state.mode==='tdm'){tdmMount(tdmPlayer());tdmHud();saveGame();}};
+document.getElementById('tdmRestart').onclick=()=>{if(state.mode==='tdm'){freshTdm();resumeGame();}};
 
 // UI References
 const hudGold = document.getElementById('hudGold');
@@ -784,7 +972,7 @@ window.addEventListener('resize', positionBanner);
 positionBanner();
 
 function equipWeapon(idx){
-  const w=state.weapons[idx];if(!w||(state.mode==='winners'&&state.winners.dead))return false;
+  const w=state.weapons[idx];if(!w||state.mode==='tdm'||(state.mode==='winners'&&state.winners.dead))return false;
   if(!w.unlocked){if(state.gold<w.cost){spawnFloatingText(state.player.x,state.player.y-30,'Need '+w.cost.toLocaleString()+' Gold!','#ff6b6b');return false;}state.gold-=w.cost;w.unlocked=true;spawnFloatingText(state.player.x,state.player.y-30,'Unlocked '+w.name+'!','#ffe066');}
   if(state.activeWeapon!==idx){state.activeWeapon=idx;state.shootTimer=0;state.laserBoss=null;titanBeams=[];}
   if(idx===8&&state.scene==='arena')ensureTitan();
@@ -819,7 +1007,7 @@ buildSubBar.querySelectorAll('button').forEach(btn => {
 // Toggle Arena / Cabin
 btnToggleScene.onclick = (e) => {
   e.stopPropagation();
-  if(state.mode==='winners')return;
+  if(state.mode==='winners'||state.mode==='tdm')return;
   if (state.scene === 'arena') {
     state.scene = 'cabin';
     state.player.x = CABIN_SIZE / 2;
@@ -870,6 +1058,7 @@ document.getElementById('btnRestartMode').onclick = () => {
 };
 
 function resetModeState() {
+  if(state.mode==='tdm'){freshTdm();return;}
   resetHitFeedback();state.laserBoss=null;titanBeams=[];resumeProtection=0;
   state.katanaKills = 0;
   state.katanaCooldown = 0;
@@ -906,6 +1095,7 @@ function resetModeState() {
 }
 
 function updateModeBanner() {
+  if(state.mode==='tdm'){tdmHud();return;}
   if(state.mode==='winners'){modeBanner.textContent='WINNERS • Reinforcements on clear • +5%/wave';return;}
   if (state.scene === 'cabin') return;
   if (state.mode === 'waves') {
@@ -999,6 +1189,7 @@ let pointerDownPos = null;
 let pointerMoved = false;
 
 canvas.addEventListener('pointerdown', (e) => {
+  if(state.mode==='tdm'){tdmPointerDown(e);return;}
   if (state.paused || !e.isPrimary) return;
   canvas.setPointerCapture(e.pointerId);
   const wPos = screenToWorld(e.clientX, e.clientY);
@@ -1009,6 +1200,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if(state.mode==='tdm'){tdmPointerMove(e);return;}
   if (!e.isPrimary) return;
   if (!state.dragging || state.paused) return;
   if (pointerDownPos && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 10) {
@@ -1018,6 +1210,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 canvas.addEventListener('pointerup', (e) => {
+  if(state.mode==='tdm'){tdmPointerUp(e);return;}
   if (!e.isPrimary) return;
   const wasTap = !pointerMoved && pointerDownPos && (performance.now() - pointerDownPos.time < 300);
   state.dragging = false;
@@ -1027,9 +1220,9 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-function cancelDrag() { state.dragging = false; state.dragTarget = null; pointerDownPos = null; }
-canvas.addEventListener('pointercancel', (e) => { if (e.isPrimary) cancelDrag(); });
-canvas.addEventListener('lostpointercapture', (e) => { if (e.isPrimary) cancelDrag(); });
+function cancelDrag() { tdmResetInput();state.dragging = false; state.dragTarget = null; pointerDownPos = null; }
+canvas.addEventListener('pointercancel', (e) => { if(state.mode==='tdm')tdmPointerUp(e);else if(e.isPrimary)cancelDrag(); });
+canvas.addEventListener('lostpointercapture', (e) => { if(state.mode==='tdm')tdmPointerUp(e);else if(e.isPrimary)cancelDrag(); });
 window.addEventListener('blur', cancelDrag);
 
 function handleTapAction(wPos) {
@@ -1222,6 +1415,7 @@ let lastTime = performance.now();
 function update(dt) {
   if(state.paused)return;
   if(state.mode==='winners'){updateWinners(dt);return;}
+  if(state.mode==='tdm'){updateTdm(dt);return;}
 
   const p = state.player;
   const mapMax = state.scene === 'arena' ? ARENA_SIZE : CABIN_SIZE;
@@ -1580,6 +1774,7 @@ function hitsWallOnly(x, y, builds) {
 }
 
 function updateHud() {
+  if(state.mode==='tdm'){document.getElementById('katanaMeter').style.display='none';document.getElementById('respawnMeter').hidden=true;document.getElementById('titanMeter').hidden=true;tdmHud();return;}
   const meter = document.getElementById('katanaMeter');
   const protectionMeter=document.getElementById('respawnMeter');protectionMeter.hidden=state.mode!=='winners'||resumeProtection<=0;protectionMeter.textContent='Protection: '+Math.ceil(resumeProtection)+'s';
   const titanMeter=document.getElementById('titanMeter');titanMeter.hidden=!titanActive();titanMeter.textContent='Laser Titan • +'+(TITAN_RATE*botPopulationFactor()).toLocaleString()+' enemies/sec';
@@ -1604,6 +1799,7 @@ function updateHud() {
 
 // Rendering
 function draw() {
+  if(state.mode==='tdm'){drawTdm();return;}
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const zoom = state.zoomLevels[state.zoomIdx];
   const p = state.player;
@@ -1833,9 +2029,9 @@ function loop(now) {
 }
 // Local save format is independent of game version. Keep this key and migrate schema in future releases.
 const SAVE_KEY = 'donkey-arena-survival.save';
-const WINNERS_SAVE_KEY=SAVE_KEY+'.winners',ACTIVE_SAVE_KEY=SAVE_KEY+'.active';
-function activeSaveKey(){return state.mode==='winners'?WINNERS_SAVE_KEY:SAVE_KEY;}
-function storedActiveKey(){try{return localStorage.getItem(ACTIVE_SAVE_KEY)==='winners'?WINNERS_SAVE_KEY:SAVE_KEY;}catch{return SAVE_KEY;}}
+const WINNERS_SAVE_KEY=SAVE_KEY+'.winners',TDM_SAVE_KEY=SAVE_KEY+'.tdm',ACTIVE_SAVE_KEY=SAVE_KEY+'.active';
+function activeSaveKey(){return state.mode==='winners'?WINNERS_SAVE_KEY:state.mode==='tdm'?TDM_SAVE_KEY:SAVE_KEY;}
+function storedActiveKey(){try{const k=localStorage.getItem(ACTIVE_SAVE_KEY);return k==='winners'?WINNERS_SAVE_KEY:k==='tdm'?TDM_SAVE_KEY:SAVE_KEY;}catch{return SAVE_KEY;}}
 const SAVE_SCHEMA = 1;
 const saveStatus = document.getElementById('saveStatus');
 let saveBlocked = false;
@@ -1856,7 +2052,7 @@ function saveGame() {
   try {
     const data = snapshotGame();
     localStorage.setItem(activeSaveKey(), JSON.stringify(data));
-    localStorage.setItem(ACTIVE_SAVE_KEY,state.mode==='winners'?'winners':'classic');
+    localStorage.setItem(ACTIVE_SAVE_KEY,state.mode==='winners'?'winners':state.mode==='tdm'?'tdm':'classic');
     saveStatus.textContent = 'Auto-save enabled. Last saved: ' + new Date(data.savedAt).toLocaleTimeString();
     return true;
   } catch (err) {
@@ -1878,9 +2074,11 @@ function restoreGame(key=storedActiveKey()) {
         !Number.isFinite(v.player.x) || !Number.isFinite(v.player.y)) throw Error('Invalid save');
     if(v.mode==='winners'&&(!v.winners||!Array.isArray(v.winners.ranks)||v.winners.ranks.length!==60||v.winners.ranks.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners save');
     if(v.mode==='winners'&&v.winners.upgradeSystem===3&&(!Array.isArray(v.winners.groupLevels)||v.winners.groupLevels.length!==3||v.winners.groupLevels.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('Invalid Winners group levels');
-    if((key===WINNERS_SAVE_KEY)!==(v.mode==='winners'))throw Error('Wrong slot');
+    if((key===WINNERS_SAVE_KEY)!==(v.mode==='winners')||key===TDM_SAVE_KEY&&v.mode!=='tdm')throw Error('Wrong slot');
+    const legacyTdm=key===SAVE_KEY&&v.mode==='tdm';
+    if(key===TDM_SAVE_KEY&&(!v.tdm||v.tdm.schema!==1||!Array.isArray(v.tdm.actors)||v.tdm.actors.length!==12||!Array.isArray(v.tdm.walls)||!Array.isArray(v.tdm.loot)||!Array.isArray(v.tdm.turrets)||!v.tdm.actors.every(a=>TDM_GUNS[a.gun]&&Number.isFinite(a.hp)&&Number.isFinite(a.x)&&Number.isFinite(a.y))))throw Error('Invalid TDM save');
     resetHitFeedback();titanBeams=[];resumeProtection=0;Object.assign(state,JSON.parse(DEFAULT_STATE));
-    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','laserBoss','winners']) {
+    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','tdm','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','laserBoss','winners']) {
       if (Object.prototype.hasOwnProperty.call(v,k)) state[k] = v[k];
     }
     state.player = {...state.player,...v.player};
@@ -1898,7 +2096,8 @@ function restoreGame(key=storedActiveKey()) {
     state.enemies.forEach(e => { if (!Number.isFinite(e.lastAxeHit)) e.lastAxeHit = -Infinity; applyBotDifficulty(e); });
     state.bullets = v.bullets.map(({hitIndices,...b}) => ({...b,...(b.pierce ? {hitSet:new Set((hitIndices || []).map(i=>state.enemies[i]).filter(Boolean))} : {})}));
     state.cats = v.cats.map(({attachedIndex,...c}) => ({...c,attachedTo: state.enemies[attachedIndex] || null}));
-    state.dragging = false; state.dragTarget = null; state.paused = true;
+    state.dragging = false; state.dragTarget = null; state.paused = true;tdmResetInput();tdmTracers=[];
+    if(legacyTdm){state.mode='waves';state.tdm=null;resetModeState();saveGame();}
     syncGameUi();saveStatus.textContent='Saved game restored. Tap Resume to continue.';
     if(state.mode==='winners'&&(state.winners.dead||state.player.hp<=0))openWinnersShop();else openSettings();
     return true;
@@ -1925,20 +2124,18 @@ function syncGameUi(){
     syncBotDifficultyUi();syncModeVisibility();updateHud();updateModeBanner();
 }
 function selectGameMode(mode){
-  if(mode===state.mode){if(mode==='winners')openWinnersShop();return;}
-  if(mode==='winners'){
-    if(!saveGame()&&!window.confirm('Could not save current mode. Continue anyway?'))return;
-    if(!saveBlocked&&restoreGame(WINNERS_SAVE_KEY)){openWinnersShop();saveGame();return;}
-    if(saveBlocked)return;
-    freshWinners();syncGameUi();openWinnersShop();saveGame();return;
-  }
-  if(state.mode==='winners'){
-    if(!saveGame()&&!window.confirm('Could not save Winners. Continue anyway?'))return;
-    if(!restoreGame(SAVE_KEY)){if(saveBlocked)return;Object.assign(state,JSON.parse(DEFAULT_STATE));state.mode=mode;state.scene='arena';resetModeState();}
-    else if(state.mode!==mode){state.mode=mode;state.scene='arena';resetModeState();}
-    syncGameUi();openSettings();saveGame();return;
-  }
-  state.mode=mode;state.scene='arena';resetModeState();syncGameUi();saveGame();
+ if(mode===state.mode){if(mode==='winners')openWinnersShop();return;}
+ const oldKey=activeSaveKey(),target=mode==='winners'?WINNERS_SAVE_KEY:mode==='tdm'?TDM_SAVE_KEY:SAVE_KEY;
+ if(oldKey!==target){
+  if(!saveGame()&&!window.confirm('Could not save current mode. Continue anyway?'))return;
+  if(!restoreGame(target)){
+   if(saveBlocked)return;
+   const cosmetics={char:state.player.char,tint:state.player.tint,hat:state.player.hat};
+   Object.assign(state,JSON.parse(DEFAULT_STATE));Object.assign(state.player,cosmetics);
+   if(mode==='winners')freshWinners();else if(mode==='tdm')freshTdm();else{state.mode=mode;state.scene='arena';resetModeState();}
+  }else if(state.mode!==mode){state.mode=mode;state.scene='arena';resetModeState();}
+ }else{state.mode=mode;state.scene='arena';resetModeState();}
+ syncGameUi();if(mode==='winners')openWinnersShop();else openSettings();saveGame();
 }
 const restoredGame=restoreGame();
 syncModeVisibility();
