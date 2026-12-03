@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.13.0" />
+<meta name="game-version" content="1.14.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -179,7 +179,7 @@
       <div class="row" id="charButtons">
         <button class="btn active" data-char="donkey">🐴 Donkey</button>
         <button class="btn" data-char="cat">🐱 Cat</button>
-        <button class="btn" data-char="unicorn">🦄 Unicorn</button>
+        <button class="btn" data-char="unicorn">🦄 Unicorn</button><button class="btn" data-char="photoCat" style="display:flex;align-items:center;gap:6px;"><img alt="" src="photo-cat.jpg" style="width:48px;height:27px;border-radius:5px;">My Cat</button>
       </div>
       <div class="row">
         <label style="font-size:13px;">Outfit / Fur Tint:</label>
@@ -213,7 +213,11 @@
       <p style="font-size:12px;color:#e5cfa8;line-height:1.4;">Population scales new enemy spawns, reinforcements and Laser Titan spawns. The simultaneous enemy cap remains in place for phone performance.</p>
     </div>
     <div class="section">
-      <h3>⚙️ Live Gameplay Tuning</h3><p id="winnersTuningNote" hidden>Winners uses fixed starting stats and its own upgrades.</p>
+      <h3>Exact Bot Controls</h3>
+<p style="font-size:12px;">Optional overrides for Waves and Winners. Exact spawning replaces normal wave, reinforcement and Titan spawning while enabled. Maximum 400 active bots. Fixed HP works in survival modes, not Team Deathmatch.</p>
+<div class="slider-row"><label><input type="checkbox" id="exactSpawnEnabled"> Exact bots per second</label><input id="exactSpawnNumber" type="number" min="0" max="400" step="1" inputmode="numeric" value="50"><input type="range" id="exactSpawnRange" min="0" max="400" step="1" value="50"></div>
+<div class="slider-row"><label><input type="checkbox" id="exactHealthEnabled"> Fixed bot health (HP)</label><input id="exactHealthNumber" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" value="60"><div class="row"><button class="btn" id="health60">60</button><button class="btn" id="health1m">1M</button><button class="btn" id="health1b">1B</button><button class="btn" id="health1t">1T</button></div><strong id="exactHealthLabel">60 HP</strong></div>
+<p style="font-size:12px;">Fixed HP overrides wave/difficulty health scaling, including bosses. Uncheck either option to return to normal progression.</p></div><div class="section"><h3>⚙️ Live Gameplay Tuning</h3><p id="winnersTuningNote" hidden>Winners uses fixed starting stats and its own upgrades.</p>
       <div class="slider-row">
         <label>Enemy Spawn Rate: <strong id="lblSpawnRate">1.5</strong> / sec</label>
         <input type="range" id="rngSpawnRate" min="0.2" max="10" step="0.2" value="1.5" />
@@ -341,6 +345,7 @@ const state = {
   lasers: [],
   particles: [],
   spawnAccum: 0,
+  exactSpawnAccum: 0,
   shootTimer: 0,
   gauntletCooldown: 0,
   winners: null
@@ -362,12 +367,59 @@ let botPopulation=100;
 try{botPopulation=clampBotPopulation(localStorage.getItem(BOT_POPULATION_KEY));}catch{}
 function botPopulationFactor(){return botPopulation/100;}
 function setBotPopulation(value){botPopulation=clampBotPopulation(value);try{localStorage.setItem(BOT_POPULATION_KEY,String(botPopulation));}catch{}syncBotDifficultyUi();return botPopulation;}
+const EXACT_BOT_KEY='donkey-arena-survival.exactBots';
+let exactBots={spawnOn:false,spawn:50,healthOn:false,health:60};
+function boundedNumber(value,min,max,fallback){if(value===''||value===null||value===undefined)return fallback;const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.round(n))):fallback;}
+try{const v=JSON.parse(localStorage.getItem(EXACT_BOT_KEY)||'null');if(v)exactBots={spawnOn:v.spawnOn===true,spawn:boundedNumber(v.spawn,0,400,50),healthOn:v.healthOn===true,health:boundedNumber(v.health,1,1e12,60)};}catch{}
+function exactSpawnActive(){return exactBots.spawnOn&&(state.mode==='waves'||state.mode==='winners');}
 function applyBotDifficulty(e){
  const previous=Number.isFinite(e.botDifficultyFactor)&&e.botDifficultyFactor>=.75&&e.botDifficultyFactor<=11?e.botDifficultyFactor:1;
  const next=botDifficultyFactor(),ratio=next/previous;
- if(ratio!==1){for(const key of ['hp','maxHp','speed','damage'])if(Number.isFinite(e[key]))e[key]*=ratio;}
+ if(!Number.isFinite(e.botBaseHp)||e.botBaseHp<=0)e.botBaseHp=Number.isFinite(e.maxHp)&&e.maxHp>0?e.maxHp/previous:60;
+ const fraction=Number.isFinite(e.hp)&&e.maxHp>0?Math.max(0,Math.min(1,e.hp/e.maxHp)):1;
+ const max=exactBots.healthOn?exactBots.health:e.botBaseHp*next;
+ e.maxHp=max;e.hp=max*fraction;
+ if(ratio!==1){for(const key of ['speed','damage'])if(Number.isFinite(e[key]))e[key]*=ratio;}
  e.botDifficultyFactor=next;return e;
 }
+function syncExactBotUi(){
+ const disabled=state.mode==='tdm';
+ document.getElementById('exactSpawnEnabled').checked=exactBots.spawnOn;
+ document.getElementById('exactSpawnNumber').value=String(exactBots.spawn);
+ document.getElementById('exactSpawnRange').value=String(exactBots.spawn);
+ document.getElementById('exactHealthEnabled').checked=exactBots.healthOn;
+ document.getElementById('exactHealthNumber').value=String(exactBots.health);
+ document.getElementById('exactHealthLabel').textContent=exactBots.health.toLocaleString()+' HP';
+ for(const id of ['exactSpawnEnabled','exactSpawnNumber','exactSpawnRange','exactHealthEnabled','exactHealthNumber','health60','health1m','health1b','health1t'])document.getElementById(id).disabled=disabled;
+}
+function setExactBots(patch){
+ if(state.mode==='tdm')return false;
+ const oldSpawn=exactBots.spawnOn,oldRate=exactBots.spawn;
+ exactBots={...exactBots,...patch};exactBots.spawn=boundedNumber(exactBots.spawn,0,400,50);exactBots.health=boundedNumber(exactBots.health,1,1e12,60);
+ if(oldSpawn!==exactBots.spawnOn||oldRate!==exactBots.spawn){state.exactSpawnAccum=0;state.spawnAccum=0;
+ if(state.winners){state.winners.queued=0;state.winners.reinforcementQueued=0;state.winners.reinforcementArmed=state.enemies.length>0;state.katanaClearedWave=false;}}
+ state.enemies.forEach(applyBotDifficulty);
+ try{localStorage.setItem(EXACT_BOT_KEY,JSON.stringify(exactBots));}catch{}
+ syncExactBotUi();return true;
+}
+function updateExactSpawns(dt){
+ if(!exactSpawnActive()||state.scene!=='arena')return 0;
+ state.exactSpawnAccum=(state.exactSpawnAccum||0)+exactBots.spawn*dt;
+ const requested=Math.floor(state.exactSpawnAccum+1e-9);state.exactSpawnAccum=Math.max(0,state.exactSpawnAccum-requested);
+ const count=Math.min(requested,Math.max(0,400-state.enemies.length));
+ for(let i=0;i<count;i++){if(state.mode==='winners')winnersSpawn();else spawnEnemy(false);}return count;
+}
+const exactOn=document.getElementById('exactSpawnEnabled'),healthOn=document.getElementById('exactHealthEnabled');
+exactOn.onchange=()=>{setExactBots({spawnOn:exactOn.checked});saveGame();};
+healthOn.onchange=()=>{setExactBots({healthOn:healthOn.checked});saveGame();};
+for(const id of ['exactSpawnNumber','exactSpawnRange']){const el=document.getElementById(id);el.onchange=()=>{setExactBots({spawnOn:true,spawn:boundedNumber(el.value,0,400,exactBots.spawn)});saveGame();};}
+document.getElementById('exactSpawnRange').oninput=()=>setExactBots({spawnOn:true,spawn:boundedNumber(document.getElementById('exactSpawnRange').value,0,400,exactBots.spawn)});
+document.getElementById('exactHealthNumber').onchange=()=>{setExactBots({healthOn:true,health:boundedNumber(document.getElementById('exactHealthNumber').value,1,1e12,exactBots.health)});saveGame();};
+for(const [id,hp] of [['health60',60],['health1m',1e6],['health1b',1e9],['health1t',1e12]])document.getElementById(id).onclick=()=>{setExactBots({healthOn:true,health:hp});saveGame();};
+syncExactBotUi();
+const photoCatImage=typeof Image==='function'?new Image():null;
+if(photoCatImage)photoCatImage.src='photo-cat.jpg';
+function drawPhotoCat(x,y,r){if(!photoCatImage||!photoCatImage.complete||!photoCatImage.naturalWidth)return false;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();const w=photoCatImage.naturalWidth,h=photoCatImage.naturalHeight,side=Math.min(w,h);ctx.drawImage(photoCatImage,(w-side)/2,(h-side)/2,side,side,x-r,y-r,2*r,2*r);ctx.restore();return true;}
 function syncBotDifficultyUi(){
  document.getElementById('rngBotDifficulty').value=String(botDifficulty);
  document.getElementById('lblBotDifficulty').textContent=(botDifficulty>0?'+':'')+botDifficulty.toLocaleString()+'% ('+(botDifficulty===0?'Balanced':botDifficulty<0?'Easier':'Harder')+')';
@@ -543,7 +595,7 @@ function winnersSpawn(){
 }
 function winnersReinforce(){
  const w=state.winners;
- if(!w||w.dead||state.waveTimer<=0||state.enemies.length||!w.reinforcementArmed)return false;
+ if(exactSpawnActive()||!w||w.dead||state.waveTimer<=0||state.enemies.length||!w.reinforcementArmed)return false;
  // Finish queued reinforcements before awarding another full group.
  if(!(w.reinforcementQueued>0)){
    w.reinforcements=(w.reinforcements||0)+1;
@@ -565,7 +617,7 @@ function ensureTitan(){
  return state.laserBoss;
 }
 function updateTitanSpawns(dt){
- if(!titanActive())return 0;
+ if(!titanActive()||exactSpawnActive())return 0;
  const b=ensureTitan();b.spawnAccum+=TITAN_RATE*botPopulationFactor()*dt;
  const count=Math.floor(b.spawnAccum+1e-9);b.spawnAccum=Math.max(0,b.spawnAccum-count);
  const allowed=Math.min(count,Math.max(0,TITAN_CAP-state.enemies.length));
@@ -672,8 +724,8 @@ function updateWinners(dt){
  const u=winnersStats();w.elapsed+=dt;w.frenzy=Math.max(0,w.frenzy-dt);state.katanaCooldown=Math.max(0,state.katanaCooldown-dt);state.katanaSwing=Math.max(0,state.katanaSwing-dt);state.gauntletCooldown=Math.max(0,state.gauntletCooldown-dt);if(state.activeWeapon===6)p.axeAngle+=11*dt;
  const moving=state.dragging&&state.dragTarget&&Math.hypot(state.dragTarget.x-p.x,state.dragTarget.y-p.y)>4;
  if(moving){const dx=state.dragTarget.x-p.x,dy=state.dragTarget.y-p.y,d=Math.hypot(dx,dy),step=Math.min(d,250*(1+u.speed)*(state.activeWeapon===7?1.4:1)*dt);const nx=Math.max(20,Math.min(ARENA_SIZE-20,p.x+dx/d*step)),ny=Math.max(20,Math.min(ARENA_SIZE-20,p.y+dy/d*step));if(!collidesSolidBuild(nx,ny,16,state.arenaBuilds,true)){p.x=nx;p.y=ny;}}
- winnersReinforce();
- if(!state.katanaClearedWave){w.spawnTimer-=dt;if(w.spawnTimer<=0&&w.spawnBatches<10){w.spawnTimer+=2;const total=winnersWavePopulation(state.wave),i=w.spawnBatches++;w.queued+=Math.round(total*(i+1)/10)-Math.round(total*i/10);}
+ if(exactSpawnActive()){state.katanaClearedWave=false;updateExactSpawns(dt);}else winnersReinforce();
+ if(!exactSpawnActive()&&!state.katanaClearedWave){w.spawnTimer-=dt;if(w.spawnTimer<=0&&w.spawnBatches<10){w.spawnTimer+=2;const total=winnersWavePopulation(state.wave),i=w.spawnBatches++;w.queued+=Math.round(total*(i+1)/10)-Math.round(total*i/10);}
  while(w.queued>0&&state.enemies.length<WINNERS_CAP){winnersSpawn();w.queued--;}
  if(w.waveBlastPending&&state.enemies.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<550)){w.waveBlastPending=false;const damage=25*winnersMultipliers(state.wave).damage*(1+u.damage)*u.waveBlast;for(const e of state.enemies)if(Math.hypot(e.x-p.x,e.y-p.y)<550)damageEnemy(e,damage);state.pulses.push({x:p.x,y:p.y,r:15,maxR:550,life:.45});}}
 
@@ -762,7 +814,7 @@ function syncModeVisibility(){
  const isW=state.mode==='winners',isT=state.mode==='tdm';document.getElementById('btnWinnersShop').hidden=!isW;btnToggleScene.hidden=isW||isT;btnPets.hidden=isW||isT;weaponBar.hidden=isT;document.getElementById('goldPill').hidden=isT;document.getElementById('tdmControls').hidden=!isT;document.getElementById('tdmFairNote').hidden=!isT;buildSubBar.hidden=isT;document.getElementById('winnersRankPill').hidden=!isW;document.getElementById('btnPauseSkills').hidden=!isW;document.getElementById('winnersTuningNote').hidden=!isW;
  for(const id of ['rngSpawnRate','rngEnemySpeed','rngFireRate','rngDamage'])document.getElementById(id).disabled=isW||isT;
  for(const id of ['rngBotDifficulty','rngBotPopulation','btnBotEasier','btnBotNormal','btnBotHarder','btnBotMax','btnPopNormal','btnPopFive','btnPopMax'])document.getElementById(id).disabled=isT;
- document.getElementById('btnClosePause').disabled=false;
+ syncExactBotUi();document.getElementById('btnClosePause').disabled=false;
 }
 document.getElementById('btnWinnersShop').onclick=openWinnersShop;
 document.getElementById('btnPauseSkills').onclick=openWinnersShop;
@@ -934,7 +986,7 @@ function drawTdm(){
  for(const l of t.loot){if(l.wait>0)continue;ctx.fillStyle=l.crate?'#b68b2e':'#64b89a';ctx.fillRect(l.x-22,l.y-18,44,36);ctx.strokeStyle='#f5e8aa';ctx.strokeRect(l.x-22,l.y-18,44,36);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(l.crate?'SUPPLY CRATE':TDM_GUNS[l.gun].name,l.x,l.y-25);}
  for(const turret of t.turrets){ctx.fillStyle='#c7a46a';ctx.beginPath();ctx.arc(turret.x,turret.y,30,0,Math.PI*2);ctx.fill();ctx.fillStyle='#25343a';ctx.fillRect(turret.x-6,turret.y-36,12,36);ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(turret.user?'OCCUPIED':'TURRET',turret.x,turret.y-42);}
  for(const l of tdmTracers){ctx.globalAlpha=l.life/.1;ctx.strokeStyle=l.team==='blue'?'#80d8ff':'#ff9393';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x2,l.y2);ctx.stroke();}ctx.globalAlpha=1;
- for(const a of t.actors){if(a.hp<=0)continue;ctx.fillStyle=a.team==='blue'?'#338fdb':'#d44b54';ctx.strokeStyle=a.player?'#fff':'#132028';ctx.lineWidth=a.player?4:2;ctx.beginPath();ctx.arc(a.x,a.y,TDM_RADIUS,0,Math.PI*2);ctx.fill();ctx.stroke();if(a.protect>0){ctx.strokeStyle='#b2f2bb';ctx.beginPath();ctx.arc(a.x,a.y,24,0,Math.PI*2);ctx.stroke();}
+ for(const a of t.actors){if(a.hp<=0)continue;ctx.fillStyle=a.team==='blue'?'#338fdb':'#d44b54';ctx.strokeStyle=a.player?'#fff':'#132028';ctx.lineWidth=a.player?4:2;ctx.beginPath();ctx.arc(a.x,a.y,TDM_RADIUS,0,Math.PI*2);ctx.fill();ctx.stroke();if(a.player&&state.player.char==='photoCat')drawPhotoCat(a.x,a.y,TDM_RADIUS-2);if(a.protect>0){ctx.strokeStyle='#b2f2bb';ctx.beginPath();ctx.arc(a.x,a.y,24,0,Math.PI*2);ctx.stroke();}
  ctx.strokeStyle='#dbe5e8';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(a.angle)*29,a.y+Math.sin(a.angle)*29);ctx.stroke();ctx.fillStyle='#17252d';ctx.fillRect(a.x-20,a.y-31,40,5);ctx.fillStyle='#8ce99a';ctx.fillRect(a.x-20,a.y-31,40*a.hp/TDM_HP,5);if(a.player){ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('YOU',a.x,a.y-37);}}
  drawWorldHits();for(const q of state.particles){ctx.fillStyle=q.color;ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText(q.text,q.x,q.y);}ctx.restore();drawScreenHit();
  const mw=Math.min(112,canvas.width*.26),mh=mw*TDM_H/TDM_W,mx=canvas.width-mw-8,my=canvas.height-mh-85;
@@ -1113,7 +1165,7 @@ document.getElementById('charButtons').querySelectorAll('button').forEach(btn =>
   btn.onclick = () => {
     document.getElementById('charButtons').querySelectorAll('button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    state.player.char = btn.dataset.char;
+    state.player.char = btn.dataset.char;saveGame();
   };
 });
 document.getElementById('charColor').oninput = (e) => state.player.tint = e.target.value;
@@ -1476,7 +1528,7 @@ function update(dt) {
       state.wave++;
       state.waveTimer = 18;
       state.katanaClearedWave = false;
-      if (state.wave % 20 === 0) {
+      if (state.wave % 20 === 0 && !exactSpawnActive()) {
         spawnEnemy(true);
         spawnFloatingText(p.x, p.y - 50, `⚠️ WAVE ${state.wave} BOSS!`, '#ff4d4d');
       }
@@ -1491,7 +1543,8 @@ function update(dt) {
   }
 
   // Spawn enemies
-  if (state.mode !== 'royale' && !(state.mode === 'tdm' && state.tdmTimer === 0) && !(state.mode === 'waves' && state.katanaClearedWave)) {
+  if(exactSpawnActive()){state.katanaClearedWave=false;updateExactSpawns(dt);}
+  else if (state.mode !== 'royale' && !(state.mode === 'tdm' && state.tdmTimer === 0) && !(state.mode === 'waves' && state.katanaClearedWave)) {
     state.spawnAccum += state.spawnRate * (state.mode === 'waves' ? waveDifficulty(state.wave).spawn : 1) * botPopulationFactor() * dt;
     while (state.spawnAccum >= 1) {
       state.spawnAccum -= 1;
@@ -1777,7 +1830,7 @@ function updateHud() {
   if(state.mode==='tdm'){document.getElementById('katanaMeter').style.display='none';document.getElementById('respawnMeter').hidden=true;document.getElementById('titanMeter').hidden=true;tdmHud();return;}
   const meter = document.getElementById('katanaMeter');
   const protectionMeter=document.getElementById('respawnMeter');protectionMeter.hidden=state.mode!=='winners'||resumeProtection<=0;protectionMeter.textContent='Protection: '+Math.ceil(resumeProtection)+'s';
-  const titanMeter=document.getElementById('titanMeter');titanMeter.hidden=!titanActive();titanMeter.textContent='Laser Titan • +'+(TITAN_RATE*botPopulationFactor()).toLocaleString()+' enemies/sec';
+  const titanMeter=document.getElementById('titanMeter');titanMeter.hidden=!titanActive();titanMeter.textContent=exactSpawnActive()?'Laser Titan • exact spawn override': 'Laser Titan • +'+(TITAN_RATE*botPopulationFactor()).toLocaleString()+' enemies/sec';
   meter.style.display = state.activeWeapon === 7 ? 'flex' : 'none';
   meter.textContent = (state.mode === 'waves'||state.mode==='winners') ? (state.katanaClearedWave ? 'Katana: WAVE CLEARED!' : 'Katana: ' + state.katanaKills + '/5 kills | +40% speed') : 'Katana: +40% speed';
   hudGold.textContent = state.gold.toLocaleString();
@@ -1962,10 +2015,10 @@ function draw() {
   ctx.fillStyle = p.tint;
   ctx.beginPath(); ctx.arc(p.x, p.y, 22, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-  const charEmoji = p.char === 'donkey' ? '🐴' : (p.char === 'cat' ? '🐱' : '🦄');
+  const charEmoji = p.char === 'donkey' ? '🐴' : (p.char === 'cat'||p.char==='photoCat' ? '🐱' : '🦄');
   ctx.font = '28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(charEmoji, p.x, p.y + 10);
+  if(p.char!=='photoCat'||!drawPhotoCat(p.x,p.y,21))ctx.fillText(charEmoji,p.x,p.y+10);
 
   if (p.hat !== 'none') {
     const hatEmoji = p.hat === 'cowboy' ? '🤠' : (p.hat === 'crown' ? '👑' : '🧙');
@@ -2078,7 +2131,7 @@ function restoreGame(key=storedActiveKey()) {
     const legacyTdm=key===SAVE_KEY&&v.mode==='tdm';
     if(key===TDM_SAVE_KEY&&(!v.tdm||v.tdm.schema!==1||!Array.isArray(v.tdm.actors)||v.tdm.actors.length!==12||!Array.isArray(v.tdm.walls)||!Array.isArray(v.tdm.loot)||!Array.isArray(v.tdm.turrets)||!v.tdm.actors.every(a=>TDM_GUNS[a.gun]&&Number.isFinite(a.hp)&&Number.isFinite(a.x)&&Number.isFinite(a.y))))throw Error('Invalid TDM save');
     resetHitFeedback();titanBeams=[];resumeProtection=0;Object.assign(state,JSON.parse(DEFAULT_STATE));
-    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','tdm','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','laserBoss','winners']) {
+    for (const k of ['scene','mode','zoomIdx','gold','kills','wave','waveTimer','tdmTimer','tdm','blueScore','redScore','royaleRemaining','spawnRate','enemySpeed','baseFireRate','baseDamage','activeWeapon','buildType','arenaBuilds','cabinBuilds','pets','enemies','allies','pulses','lasers','spawnAccum','exactSpawnAccum','shootTimer','gauntletCooldown','katanaKills','katanaCooldown','katanaSwing','katanaAngle','katanaClearedWave','laserBoss','winners']) {
       if (Object.prototype.hasOwnProperty.call(v,k)) state[k] = v[k];
     }
     state.player = {...state.player,...v.player};
