@@ -17,9 +17,15 @@ export function order(s,id,n){
  const p=PRODUCTS[id];need(p&&level(s)>=p.level,'This product is still locked.');checkQty(n,1000);spend(s,p.cost*n);
  s.inventory[id]=(s.inventory[id]||0)+n;s.purchases+=p.cost*n;return 'Received '+n+' × '+p.name;
 }
+export function fillShelf(s,index){
+ const shelf=s.shelves[index];
+ if(!shelf?.p)return 0;
+ const n=Math.min(s.capacity-shelf.n,s.inventory[shelf.p]||0);
+ if(n>0){shelf.n+=n;s.inventory[shelf.p]-=n}
+ return n;
+}
 export function restock(s){
- let count=0;for(const shelf of s.shelves){if(!shelf.p)continue;const n=Math.min(s.capacity-shelf.n,s.inventory[shelf.p]||0);
- if(n){shelf.n+=n;s.inventory[shelf.p]-=n;count+=n}}return count;
+ return s.shelves.reduce((count,_,index)=>count+fillShelf(s,index),0);
 }
 export function assign(s,i,id){
  const shelf=s.shelves[i];need(shelf&&(!id||(PRODUCTS[id]&&level(s)>=PRODUCTS[id].level)),'Choose an available product.');
@@ -56,11 +62,11 @@ function autoOrder(s){
  if(count<s.capacity&&s.cash-PRODUCTS[id].cost*12>=s.reserve)order(s,id,12);
  }
 }
-export function sale(s,now=Date.now()){
+export function sale(s,now=Date.now(),onSale){
  if(!s.open)return null;autoOrder(s);if(s.staff.includes('stocker'))restock(s);
  if(s.autoList&&s.case.length<8){const k=bestDuplicate(s);if(k)listCard(s,k)}
  const shelves=s.shelves.filter(x=>x.n>0);let wage=s.staff.reduce((a,id)=>a+STAFF[id].wage,0);
- let revenue,cost=0,name;
+ let revenue,cost=0,name,shelfIndex=-1;
  if(s.case.length&&(!shelves.length||random(s)<.36)){
  const index=Math.floor(random(s)*s.case.length),entry=s.case[index],{card,finish}=splitKey(entry.k);
  if(random(s)>Math.min(1,(quote(card,finish,marketPeriod(s))/entry.ask)**2))return null;
@@ -68,10 +74,11 @@ export function sale(s,now=Date.now()){
  }else{
  if(!shelves.length)return null;const shelf=shelves[Math.floor(random(s)*shelves.length)],p=PRODUCTS[shelf.p];
  revenue=price(s,p);cost=p.cost;if(random(s)>Math.min(1,(p.retail/revenue)**2)||revenue<=wage)return null;
- name=p.name;shelf.n--;
+ name=p.name;shelfIndex=s.shelves.indexOf(shelf);shelf.n--;
  }
  s.cash+=revenue-wage;s.revenue+=revenue;s.wages+=wage;s.profit+=revenue-cost-wage;s.sold++;s.guests=Math.min(256,s.guests+1);s.xp++;
  if(s.machine&&s.autoOpen&&s.sold%s.machineEvery===0&&s.cash>=s.reserve&&(s.inventory[s.machineSet]||0)>0)openPacks(s,s.machineSet,1,now);
+ if(onSale)onSale({name,shelf:shelfIndex,net:revenue-wage});
  return name+' · '+fmt(revenue);
 }
 export function away(s,now){

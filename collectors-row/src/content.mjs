@@ -1,5 +1,5 @@
 import {cards} from './cards.mjs';
-export const VERSION='0.2.0';
+export const VERSION='0.3.0';
 export const PRODUCTS = Object.fromEntries([
   ['origins','Ancient Origins','Booster pack',200,400,1,'Wren Distribution'],
   ['sleeves','Rune Guard Sleeves','Accessories',300,600,2,'Wren Distribution'],

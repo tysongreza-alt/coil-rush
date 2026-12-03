@@ -1,6 +1,6 @@
 # Collector’s Row: Mythborn
 
-Development build 0.2.0, December 2, 2026. Milestone: illustrated family playtest. The illustrated release is live on the existing GitHub Pages address. Commit c7c7356 and release hash fa6c07cf0d92 were verified in production. Each browser owns a separate local shop. [Play](https://tysongreza-alt.github.io/coil-rush/collectors-row/) · [Source](https://github.com/tysongreza-alt/coil-rush/tree/main/collectors-row)
+Development build 0.3.0, December 2, 2026. Milestone: portrait tap-to-manage shop. The shop is an original, animated overhead diorama. Shelves, sale proceeds, the display case, stockroom and league fixtures reflect the current save. Shoppers walk between the entrance, merchandise and the checkout. Direct fixture controls support touch and keyboard. The next upgrade is purchasable from the shop when the level and cash requirements are met. Save schema 2 remains compatible with 0.2.0. [Play](https://tysongreza-alt.github.io/coil-rush/collectors-row/) · [Source](https://github.com/tysongreza-alt/coil-rush/tree/main/collectors-row)
 
 ## Playable systems
 
@@ -18,7 +18,7 @@ Static ES modules separate content, finance, simulation, storage, UI and audio. 
 2. Observe the first 30 minutes with a family player. Record time to hire Mara, whether shelf assignment is discoverable, how quickly singles become understandable and how often players return to the opening room.
 3. Add depth where play evidence supports it. The next content and operations milestones are in DEVELOPMENT_ROADMAP.md.
 
-Physical iPhone performance, 300–500 hours of engagement, eight full sets, multi-location play and native distribution remain open. More rooms currently reuse the original background. Staff animation currently represents the cashier. The market is a bounded index. The full-length regional economy, grading and museum are future work.
+Physical iPhone performance, 300–500 hours of engagement, eight full sets, multi-location play and native distribution remain open. More rooms currently reuse the original background. The floor depicts the cashier and stock associate. The market is a bounded index. The full-length regional economy, grading and museum are future work.
 
 ## Operation
 

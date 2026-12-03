@@ -1,4 +1,4 @@
-self.RELEASE="fa6c07cf0d92";
+self.RELEASE="9f8764cb8dbb";
 self.FILES=[
  "art/booster-ember.webp",
  "art/booster-frost.webp",
@@ -46,7 +46,6 @@ self.FILES=[
  "art/cards/void-4.webp",
  "art/cards/void-5.webp",
  "art/cards/void-6.webp",
- "art/clerk.webp",
  "art/icon-180.png",
  "art/icon-192.png",
  "art/icon-512.png",
@@ -54,16 +53,13 @@ self.FILES=[
  "art/product-deck.webp",
  "art/product-deluxe.webp",
  "art/product-sleeves.webp",
- "art/rack-empty.webp",
- "art/rack.webp",
- "art/shop.webp",
- "art/visitor.webp",
  "index.html",
  "manifest.webmanifest",
  "src/app.mjs",
  "src/audio.mjs",
  "src/cards.mjs",
  "src/content.mjs",
+ "src/floor.mjs",
  "src/saves.mjs",
  "src/sim.mjs",
  "src/view.mjs",

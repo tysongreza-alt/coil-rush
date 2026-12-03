@@ -7,6 +7,7 @@ The prototype placed rendering, global simulation, persistence and content in a 
 | src/cards.mjs, src/content.mjs | Card identities, art paths, rarity pools, product and employee data, pricing |
 | src/sim.mjs | Seeded draws, stock movements, listings, sales, wages, equipment, progression and offline settlement |
 | src/saves.mjs | Schema validation, v1 migration, slot resolution and recovery |
+| src/floor.mjs | Orthographic Canvas 2D room, cached environment, state-bound fixtures, customer motion, hit testing and sale feedback |
 | src/view.mjs | Shop scene, product views, album and office |
 | src/app.mjs | Controls, dialogs, storage transactions, backup handling and application lifecycle |
 | src/audio.mjs | Gesture-initiated original synthesized music and feedback |

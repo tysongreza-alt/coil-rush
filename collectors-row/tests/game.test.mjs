@@ -95,3 +95,16 @@ test('deterministic seed and market bounds',()=>{
  const a=shop(),b=shop();assert.deepEqual(openPacks(a,'origins',10,fixed),openPacks(b,'origins',10,fixed));assert.deepEqual(a,b);
  for(const c of CARDS){const prices=Array.from({length:36},(_,n)=>quote(c,2,n));assert.ok(Math.min(...prices)>0);assert.equal(prices[0],prices[12])}
 });
+test('visible checkout receipt reflects the exact shelf and post-payroll proceeds',()=>{
+ const s=shop();s.staff=['cashier'];let receipt;
+ const before=s.cash;assert.ok(sale(s,fixed,e=>{receipt=e}));
+ assert.equal(receipt.shelf,0);assert.equal(receipt.net,s.cash-before);
+ assert.equal(receipt.name,PRODUCTS.origins.name);assert.equal(s.shelves[0].n,11);
+ s.open=false;receipt=null;sale(s,fixed,e=>{receipt=e});assert.equal(receipt,null);
+});
+test('tap-to-refill moves stock only into the selected shelf',async()=>{
+ const {fillShelf}=await import('../src/sim.mjs');const s=shop();
+ s.shelves[0].n=3;s.shelves[1]={p:'origins',n:1,pos:1,rot:false};
+ const count=stocked(s);assert.equal(fillShelf(s,1),11);assert.equal(s.shelves[0].n,3);
+ assert.equal(stocked(s),count);assert.equal(fillShelf(s,1),0);
+});

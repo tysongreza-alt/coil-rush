@@ -1,4 +1,10 @@
-# Playtest verification · 0.2.0
+# Shop floor verification · 0.3.0
+
+All 15 Node tests passed, including two regressions for the overhead shop. A sale reports the actual merchandise source and net receipt after payroll. Refilling a selected rack leaves the other rack alone and conserves total stock. The original 100,000-sale and 100,000-draw simulations still pass.
+
+The Chromium walkthrough covered all five views at 375, 390, 768 and 1280 CSS pixels, checkout, individual rack refills, moving and rotating racks, purchases, opening packs, staffing, save slots, recovery and elapsed-time settlement. The portrait visual review used a 390-pixel viewport. Physical iPhone Safari remains a separate acceptance check.
+
+## Historical playtest verification · 0.2.0
 
 On December 2, 2026 all 13 Node regression tests passed. The seeded run processed 100,000 retail transactions and reconciled cash, purchases, wholesale costs, payroll and remaining inventory. A separate 100,000-card run produced 62,866 common, 29,050 uncommon, 7,572 rare and 512 mythic cards. Finish counts were 91,086 standard, 7,918 foil and 996 gilded. Bulk liquidation recovered approximately 46.3% of purchase costs in this run after retained copies. This is a sample from the configured distribution.
 

@@ -1,5 +1,6 @@
 import {PRODUCTS as P,SETS,STAFF,FINISH,VERSION,level,fmt,splitKey,quote} from './content.mjs';
-import {fresh,sale,restock,assign,order,purchase,openPacks,bulkQuote,listCard,available,marketPeriod,league,move,away,log,buyLot,consignment} from './sim.mjs';
+import {updateFloor,floorSale,resetFloor} from './floor.mjs';
+import {fresh,sale,restock,fillShelf,assign,order,purchase,openPacks,bulkQuote,listCard,available,marketPeriod,league,move,away,log,buyLot,consignment} from './sim.mjs';
 import {SLOT,slotKey,decode,loadSlot,persist} from './saves.mjs';
 import {btn,esc,icon,navs,select,stats,shop,supply,packs,album,office,shelfPanel,casePanel,inspect,productPanel,cardHTML} from './view.mjs';
 import {cue,unlock,music} from './audio.mjs';
@@ -11,7 +12,14 @@ function toast(t){$('toast').textContent=t;clearTimeout(noticeTimer);noticeTimer
 function render(){if(!s)return;v.shelf=Math.min(v.shelf,s.shelves.length-1);$('cash').textContent=fmt(s.cash);
  document.body.classList.toggle('still',!s.motion||s.battery||!s.open||!s.speed||document.hidden);
  $('nav').innerHTML=navs.map(n=>'<button data-a="tab" data-id="'+n+'" '+(n===v.tab?'aria-current="page"':'')+'>'+icon(n)+n+'</button>').join('');
- $('main').innerHTML=({Shop:shop,Supply:supply,Packs:packs,Album:album,Office:office})[v.tab](s,v);music(s.music)}
+ const previousFloor=document.getElementById('shop-floor');
+ $('main').innerHTML=({Shop:shop,Supply:supply,Packs:packs,Album:album,Office:office})[v.tab](s,v);
+ const newFloor=document.getElementById('shop-floor');
+ if(previousFloor&&newFloor){
+   previousFloor.querySelector('.floor-places').replaceWith(newFloor.querySelector('.floor-places'));
+   newFloor.replaceWith(previousFloor);
+ }
+ updateFloor(s,v.shelf);music(s.music)}
 function close(){if(dialog.open)dialog.close();modal='';target=''}
 dialog.addEventListener('close',()=>{if(!dialog.open){modal='';target=''}});
 $('dismiss').onclick=close;
@@ -42,25 +50,26 @@ function change(fn,{passive=false}={}){
  return exclusive(()=>{
  const state=loadSlot(localStorage,v.slot).state,now=Date.now();
  const elapsed=now-state.last;
+ let receipt;const capture=e=>{receipt=e};
  if(passive&&elapsed<5000/(state.speed||1))return null;
  if(passive&&!state.staff.includes('cashier'))return null;
  if(passive&&(!state.open||!state.speed))return null;
  if(elapsed>=60000)away(state,now);
  else if(state.open&&state.speed&&state.staff.includes('cashier')&&elapsed>=5000/state.speed){
  const ticks=Math.min(48,Math.floor(elapsed/(5000/state.speed)));let lastSale;
- for(let i=0;i<ticks;i++)lastSale=sale(state,now)||lastSale;
+ for(let i=0;i<ticks;i++)lastSale=sale(state,now,capture)||lastSale;
  if(lastSale)log(state,'Mara sold '+lastSale);
  state.last+=ticks*(5000/state.speed);
  }
  if(!state.staff.includes('cashier')||!state.open||!state.speed)state.last=Math.max(state.last,now);
- const result=fn(state,now);persist(localStorage,v.slot,state);s=state;return {result};
+ const result=fn(state,now,capture);persist(localStorage,v.slot,state);s=state;return {result,receipt};
  });
 }
 function repaint(){render();if(dialog.open&&modal)show(modal,target)}
 async function start(i){
  v.slot=i;await exclusive(()=>{const loaded=loadSlot(localStorage,i),n=away(loaded.state,Date.now());persist(localStorage,i,loaded.state);s=loaded.state;
  if(n)toast('Welcome back · '+n+' sales while away');else if(loaded.recovered)toast('Shop restored from '+(loaded.source.includes('v1')?'your original save':'a recovery copy'));});
- localStorage.setItem(SLOT,String(i));v.shelf=0;v.set='origins';recovery=false;close();render();
+ localStorage.setItem(SLOT,String(i));resetFloor();v.shelf=0;v.set='origins';recovery=false;close();render();
 }
 function blocked(e){recovery=true;s=null;$('cash').textContent='Save recovery';$('nav').innerHTML='';$('main').innerHTML='<section class="paper"><h2>Recover your shop</h2><p class="note">'+esc(e.message)+'</p><div class="actions">'+btn('import','Choose save file')+[1,2,3].filter(i=>i!==v.slot).map(i=>btn('slot','Open shop '+i,i)).join('')+'</div></section>'}
 async function action(a,id){
@@ -72,6 +81,7 @@ async function action(a,id){
  switch(a){
  case 'tab':close();v.tab=id;render();window.scrollTo(0,0);return;
  case 'close':close();return;
+ case 'room':{const index=s.shelves.findIndex(x=>Math.floor(x.pos/6)===Number(id));if(index>=0){v.shelf=index;render()}return}
  case 'shelves':show('shelf');return;
  case 'shelf':v.shelf=+id;render();show('shelf');return;
  case 'list':show('listing',id);return;
@@ -88,11 +98,12 @@ async function action(a,id){
  }catch{toast('Could not check for updates. Your current build is available.')}return;
  }
  let after=null,keep=modal;
- const changed=await change((state,now)=>{
+ const changed=await change((state,now,capture)=>{
  const integerMoney=(field)=>{const raw=$(field).value.trim(),n=Math.round(Number(raw)*100);if(!raw||!Number.isSafeInteger(n)||n<0)throw Error('Enter a valid amount.');return n};
  let msg='';
  switch(a){
- case 'serve':{const item=sale(state,now);msg=item?'Sold '+item:(state.open?'No purchase. Check shelf stock, case values or retail prices.':'Open the shop in settings.');if(!item)return msg;break}
+ case 'serve':{const item=sale(state,now,capture);msg=item?'Sold '+item:(state.open?'No purchase. Check shelf stock, case values or retail prices.':'Open the shop in settings.');if(!item)return msg;break}
+ case 'fillOne':msg=fillShelf(state,v.shelf)+' items stocked on shelf '+(v.shelf+1);break;
  case 'restock':msg=restock(state)+' items moved to shelves';break;
  case 'assign':msg=assign(state,v.shelf,$('assignment').value);break;
  case 'move':case 'rotate':move(state,v.shelf,+id||0,a==='rotate');break;
@@ -120,8 +131,8 @@ async function action(a,id){
  }
  if(msg)log(state,msg);return msg;
  });
- render();if(after==='close')close();else if(after)show(after);else if(dialog.open&&keep)show(keep,target);
- if(changed?.result&&a!=='open')toast(changed.result);
+ render();floorSale(changed?.receipt);if(after==='close')close();else if(after)show(after);else if(dialog.open&&keep)show(keep,target);
+ if(changed?.result&&a!=='open'&&!(a==='serve'&&changed.receipt&&v.tab==='Shop'))toast(changed.result);
  cue(a==='open'?'pack':a==='serve'?'sale':'tick',s.sound);
  if(a==='open'&&s.motion&&navigator.vibrate)navigator.vibrate(18);
 }
@@ -135,7 +146,7 @@ async function tick(){
  if(!s||document.hidden||recovery||!has('cashier')||!s.speed||!s.open)return;
  try{const updated=await change(()=>null,{passive:true});if(updated){
  $('cash').textContent=fmt(s.cash);
- if(!dialog.open&&v.tab==='Shop')render();
+ if(!dialog.open&&v.tab==='Shop'){render();floorSale(updated.receipt)}
  }}catch(e){toast(e.message)}
 }
 setInterval(tick,1000);

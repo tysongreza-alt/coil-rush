@@ -1,5 +1,6 @@
+import {floorMarkup} from './floor.mjs';
 import {PRODUCTS as P,SETS,STAFF,CARDS,FINISH,ELEMENTS,VERSION,level,price,fmt,key,splitKey,quote} from './content.mjs';
-import {POS,available,bulkQuote,marketPeriod,tradeLot,needsConsignment} from './sim.mjs';
+import {available,bulkQuote,marketPeriod,tradeLot,needsConsignment} from './sim.mjs';
 export const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={Shop:'M3 10l2-6h14l2 6-2 2-3-2-4 2-4-2-3 2zM4 12v8h16v-8M9 20v-6h6v6',Supply:'M3 7l9-4 9 4-9 5zM3 7v11l9 4 9-4V7M12 12v10M7 5l9 5',Packs:'M6 3h12v18H6zM6 6h12M6 18h12M12 8l3 4-3 4-3-4z',Album:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15',Office:'M3 20h18M5 16V9h3v7M11 16V4h3v12M17 16v-5h3v5',Case:'M3 5h18v12H3zM3 17l-1 3h20l-1-3M8 8l-2 3M12 8l-3 4',League:'M5 4h14v4c0 5-3 7-7 7s-7-2-7-7zM5 6H2v2c0 3 2 4 5 4m12-6h3v2c0 3-2 4-5 4m-5 3v5m-4 0h8'};
 export const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>';
@@ -11,33 +12,52 @@ export const stats=arr=>'<div class="stats">'+arr.map(([name,v])=>'<div><small>'
 export const productArt=id=>'art/'+(SETS.includes(id)?'booster'+(id==='origins'?'':'-'+id):'product-'+id)+'.webp';
 const goods=s=>Object.values(P).filter(p=>p.level<=level(s));
 const title=(ey,h,side='')=>'<div class="herohead"><div><div class="eyebrow">'+ey+'</div><h2>'+h+'</h2></div>'+side+'</div>';
-function pin(x,y,a,n,label){return '<button class="pin" style="left:'+x+'%;top:'+y+'%" data-a="'+a+'" aria-label="'+label+'"><span>'+icon(n)+'</span></button>'}
-function scene(s,v){
- const start=Math.floor(s.shelves[v.shelf].pos/6)*6;
- return '<div class="scene"><div class="stage"><span class="tag">'+(start?'Annex '+(1+start/6):'Sales floor')+'</span>'+
- (s.open?'<img class="actor walker" src="art/visitor.webp" alt="">':'')+(s.staff.includes('cashier')?'<img class="actor clerk" src="art/clerk.webp" alt="">':'')+
- s.shelves.map((x,j)=>{if(x.pos<start||x.pos>=start+6)return '';const [l,t]=POS[x.pos%6];return '<button class="rack '+(x.rot?'flip ':'')+(v.shelf===j?'active':'')+'" style="left:'+l+'%;top:'+t+'%" data-a="shelf" data-id="'+j+'" aria-label="Manage shelf '+(j+1)+'"><img alt="" src="art/rack'+(x.n?'':'-empty')+'.webp"></button>'}).join('')+
- pin(77,32,'serve','Shop','Serve a customer')+pin(80,54,'case','Case','Browse glass case')+pin(50,31,'leagueMenu','League','Visit the league table')+
- '</div><div class="scenefoot">'+btn('shelves',icon('Supply')+' Shelves')+btn('case',icon('Case')+' Glass case')+btn('leagueMenu',icon('League')+' League')+'</div></div>';
+function nextUpgrade(s){
+  const choices=[
+    ['cashier','hire','cashier','Hire Mara','Automatic checkout every 5 shop seconds.',2,STAFF.cashier.cost],
+    ['stocker','hire','stocker','Hire Kit','Refills assigned racks from storage.',3,STAFF.stocker.cost],
+    ['table','table','','Install a league table','Seat four local players and earn entry fees.',3,18000],
+    ['machine','machine','','Build an opening bench','Open larger batches and schedule pack openings.',4,32000],
+    ['buyer','hire','buyer','Hire Nell','Reorders low stock above your cash reserve.',6,STAFF.buyer.cost]
+  ];
+  const choice=choices.find(([k])=>!(s.staff.includes(k)||(k==='table'&&s.tables)||(k==='machine'&&s.machine)));
+  if(choice)return choice;
+  if(s.shelves.length<18)return ['expand','expand','','Add a display rack','Set up another product on the sales floor.',1,8000*s.shelves.length];
+  if(s.capacity<300)return ['capacity','capacity','','Deepen the shelves','Add six stock spaces to every rack.',1,1500*s.capacity];
+  return null;
 }
-function objective(s){
- if(!s.sold)return ['Your first customer','The front rack holds twelve Origins boosters. Ring up a sale at the counter.','serve','Serve customer'];
- if(!s.opened)return ['Break the seal','Open a booster from the stockroom and discover your first five Mythborn cards.','tab','Visit packs','Packs'];
- if(!s.staff.includes('cashier'))return ['Meet your cashier','Reach 12 XP and hire Mara to take the register while you collect. Earn XP from sales and pack openings.','tab','View team','Office'];
- if(!s.tables)return ['Bring the league to town','Install a league table at level 3 and host customers using real prize packs.','leagueMenu','League table'];
- return ['Your singles trade','Display extra copies for collectors. Each finish’s first copy stays in your album.','case','Open case'];
+function upgradePanel(s){
+  const u=nextUpgrade(s);if(!u)return '';
+  const [,action,id,name,benefit,required,cost]=u;
+  const xpTarget=12*(required-1)**2,locked=level(s)<required,ready=!locked&&s.cash>=cost;
+  const current=locked?s.xp:Math.min(s.cash,cost),target=locked?xpTarget:cost;
+  const status=locked?'Level '+required+' · '+s.xp+' / '+xpTarget+' XP':ready?'Ready to buy':fmt(s.cash)+' / '+fmt(cost);
+  return '<section class="upgrade-board"><div class="upgrade-icon">'+icon(action==='hire'?'Shop':'Office')+'</div><div class="upgrade-text"><small>Next upgrade</small><h3>'+name+'</h3><p>'+benefit+'</p><div class="upgrade-progress"><i style="width:'+Math.min(100,current/target*100)+'%"></i></div><small>'+status+'</small></div>'+
+    btn(action,fmt(cost),id,'upgrade-buy',!ready)+'</section>';
 }
 export function shop(s,v){
- const g=objective(s),stock=s.shelves.reduce((n,x)=>n+x.n,0);
- return title('Your storefront',esc(s.name),'<span class="badge '+(s.open?'':'closed')+'">'+(s.open?'Open':'Closed')+'</span>')+
- '<div class="layout"><div class="stack">'+scene(s,v)+'<section class="paper"><div class="counter"><div><div class="eyebrow">Checkout counter</div><h3>'+(s.open?(stock||s.case.length?'Ready for a shopper':'Shelves need stock'):'Shop is closed')+'</h3></div>'+(needsConsignment(s)?btn('consign','Sell consignment pack','','primary',!s.open):btn('serve','Ring up sale','','primary',!s.open))+'</div><div class="actions">'+btn('restock','Refill shelves')+btn('tab','Order inventory','Supply')+'</div></section></div><div class="stack">'+
- section('Shop ledger','At the counter','<div class="rule">'+stats([['Shelf stock',stock],['Lifetime sales',s.sold],['Net earnings',fmt(s.profit)]])+'</div><div class="rule between"><b>Shop level '+level(s)+'</b><small>'+s.xp+' XP</small></div><div class="meter"><i style="width:'+(100*(s.xp-12*(level(s)-1)**2)/(12*(2*level(s)-1)))+'%"></i></div>')+
- (s.tutorial?section('Shopkeeper’s notebook',g[0],'<p class="note">'+g[1]+'</p><div class="actions compact">'+btn(g[2],g[3],g[4]||'','bare')+'</div>'):'')+
- section('Recent activity','Counter notes','<ul class="ledger">'+(s.events.slice(0,3).map(t=>'<li>'+esc(t)+'</li>').join('')||'<li>Your opening stock is ready.</li>')+'</ul>')+'</div></div>';
+  const stock=s.shelves.reduce((sum,r)=>sum+r.n,0),storage=Object.values(s.inventory).reduce((a,n)=>a+n,0);
+  const lv=level(s),xpNext=12*lv*lv,base=12*(lv-1)**2,room=1+Math.floor(s.shelves[v.shelf].pos/6);
+  const shortage=!stock&&!s.case.length,closed=!s.open;
+  const restockable=s.shelves.some(r=>r.p&&r.n<s.capacity&&s.inventory[r.p]>0);
+  let primary=btn('serve','Ring up sale','','collect',closed);
+  if(needsConsignment(s))primary=btn('consign','Sell consignment pack','','collect',closed);
+  else if(shortage&&!restockable&&!s.autoList)primary=btn('tab','Order stock','Supply','collect');
+  else if(shortage&&restockable)primary=btn('restock','Stock shelves','','collect');
+  const roomCount=1+Math.floor(Math.max(...s.shelves.map(x=>x.pos))/6);
+  const switchRoom=roomCount>1?'<div class="floor-room-list">'+Array.from({length:roomCount},(_,i)=>btn('room',i===0?'Shop floor':'Annex '+i,i,room===i+1?'selected':'')).join('')+'</div>':'';
+  return '<div class="shop-shell"><section class="floor-board"><div class="floor-heading"><div><small>'+ (room===1?'SHOP FLOOR':'ANNEX '+(room-1))+'</small><h2>'+esc(s.name)+'</h2></div><button class="business-switch" data-a="toggle" data-id="open" aria-label="'+(closed?'Open shop':'Close shop')+'"><i class="'+(closed?'closed':'')+'"></i>'+(closed?'Closed':'Open')+'</button></div>'+
+    floorMarkup(s,v.shelf)+switchRoom+
+    '<div class="floor-hud"><div><small>On shelves</small><strong>'+stock+'</strong></div><div><small>Storage</small><strong>'+storage+'</strong></div><div><small>Items sold</small><strong>'+s.sold+'</strong></div></div></section>'+
+    '<div class="operation-stack"><section class="counter-board"><div class="counter-head"><div><small>CHECKOUT</small><h3>'+ (closed?'Shop closed':s.staff.includes('cashier')?'Mara’s register':'Your register')+'</h3></div><span class="register-mode">'+(s.staff.includes('cashier')?(s.speed?'Auto · '+(5/s.speed)+'s':'Paused'):'Manual')+'</span></div>'+
+    '<div class="till-actions">'+primary+btn('restock','Refill shelves','','refill',!restockable)+'</div>'+
+    '<p class="receipt-line" id="till-status" role="status">'+esc(s.events[0]||(s.tutorial?'Tap the till to serve. Tap a rack to manage its stock.':'Ready for checkout.'))+'</p></section>'+
+    upgradePanel(s)+'<section class="floor-level"><div><strong>Shop level '+lv+'</strong><small>'+s.xp+' / '+xpNext+' XP</small></div><div class="upgrade-progress"><i style="width:'+((s.xp-base)/(xpNext-base)*100)+'%"></i></div></section>'+
+    '<div class="floor-tools">'+btn('shelves',icon('Supply')+' Shelves')+btn('case',icon('Case')+' Glass case')+btn('leagueMenu',icon('League')+' League')+'</div></div></div>';
 }
 export function shelfPanel(s,v){
  const x=s.shelves[v.shelf],opts=[['','Unassigned'],...goods(s).map(p=>[p.id,p.name])];
- return '<div class="shelflist">'+s.shelves.map((_,i)=>btn('shelf','Shelf '+(i+1),i,v.shelf===i?'selected':'')).join('')+'</div><h3>'+(P[x.p]?.name||'Empty shelf')+'</h3><p class="note">'+x.n+' of '+s.capacity+' spaces filled.</p><div class="fields">'+select('assignment',opts,x.p||'','Shelf merchandise')+'</div><div class="actions">'+btn('assign','Assign & refill','','primary')+btn('restock','Refill all')+'</div><div class="rule"><b>Floor position '+(x.pos+1)+'</b><div class="actions">'+btn('move','Previous bay',-1)+btn('move','Next bay',1)+btn('rotate','Rotate')+btn('undo','Undo','','',!s.layoutUndo)+'</div></div>';
+ return '<div class="shelflist">'+s.shelves.map((_,i)=>btn('shelf','Shelf '+(i+1),i,v.shelf===i?'selected':'')).join('')+'</div><h3>'+(P[x.p]?.name||'Empty shelf')+'</h3><p class="note">'+x.n+' of '+s.capacity+' spaces filled.</p><div class="fields">'+select('assignment',opts,x.p||'','Shelf merchandise')+'</div><div class="actions">'+btn('assign','Assign & refill','','primary')+btn('fillOne','Refill this shelf','','',!x.p||x.n>=s.capacity||!(s.inventory[x.p]>0))+'</div><div class="rule"><b>Floor position '+(x.pos+1)+'</b><div class="actions">'+btn('move','Previous bay',-1)+btn('move','Next bay',1)+btn('rotate','Rotate')+btn('undo','Undo','','',!s.layoutUndo)+'</div></div>';
 }
 export function supply(s,v){
  const rows=Object.values(P).filter(p=>p.name.toLowerCase().includes(v.search.toLowerCase()));
