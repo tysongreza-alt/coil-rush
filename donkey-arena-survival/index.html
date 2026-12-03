@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.14.0" />
+<meta name="game-version" content="1.15.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -154,6 +154,8 @@
       <h3>Hit Feedback</h3>
       <div class="row"><button class="btn" id="btnHitSound" aria-pressed="true">Hit sound: On</button><button class="btn" id="btnTestHit">Test Sound</button></div>
       <p style="font-size:12px;color:#e5cfa8;">A crisp click on hits, stronger feedback on critical hits and kills.</p>
+      <div class="row"><button class="btn" id="btnCatSounds" aria-pressed="true">Cat sounds: On</button><button class="btn" id="btnTestCat">Test Meow</button></div>
+      <p style="font-size:12px;color:#e5cfa8;">Random cat noises on every button tap while My Cat is selected.</p>
     </div>
     <div class="section">
       <h3>Game Updates <span id="gameVersion" style="font-size:12px;"></span></h3>
@@ -447,15 +449,75 @@ syncBotDifficultyUi();
 const HIT_SOUND_KEY='donkey-arena-survival.hitSound';
 let hitSoundEnabled=true;
 try{hitSoundEnabled=localStorage.getItem(HIT_SOUND_KEY)!=='off';}catch{}
+const CAT_SOUND_KEY='donkey-arena-survival.catSounds';
+let catSoundsEnabled=true;
+try{catSoundsEnabled=localStorage.getItem(CAT_SOUND_KEY)!=='off';}catch{}
 let hitAudio=null,hitMaster=null,hitAudioLast=-Infinity,hitClock=0,screenHit=null;
+let catMaster=null,catVoice=null,lastCatSound=-1;
+const CAT_SOUNDS=[
+ {name:'Short mew',duration:.25,pitches:[480,780,600,390],formants:[850,1800]},
+ {name:'Long meow',duration:.58,pitches:[350,650,560,260],formants:[720,1500]},
+ {name:'Kitten squeak',duration:.19,pitches:[700,1040,850,540],formants:[1100,2400]},
+ {name:'Curious meow',duration:.39,pitches:[400,560,800,460],formants:[900,2100]},
+ {name:'Chirpy trill',duration:.31,pitches:[520,840,610,750,360],formants:[1000,1900]},
+ {name:'Low grumbly mew',duration:.47,pitches:[270,430,320,195],formants:[580,1280]}
+];
+function syncCatSounds(){
+ const b=document.getElementById('btnCatSounds');b.textContent='Cat sounds: '+(catSoundsEnabled?'On':'Off');b.setAttribute('aria-pressed',String(catSoundsEnabled));
+ if(catMaster)catMaster.gain.value=catSoundsEnabled?.33:0;
+}
+function playCatNoise(){
+ if(!catSoundsEnabled)return false;
+ unlockHitAudio();
+ if(!hitAudio||!catMaster)return false;
+ if(hitAudio.state!=='running'){hitAudio.resume().then(()=>{if(hitAudio.state==='running'&&catSoundsEnabled)renderCatNoise();}).catch(()=>{});return true;}
+ return renderCatNoise();
+}
+function renderCatNoise(){
+ if(!catSoundsEnabled||!hitAudio||hitAudio.state!=='running'||!catMaster)return false;
+ try{
+   let index=Math.floor(Math.random()*CAT_SOUNDS.length);
+   if(index===lastCatSound)index=(index+1+Math.floor(Math.random()*(CAT_SOUNDS.length-1)))%CAT_SOUNDS.length;
+   lastCatSound=index;
+   const v=CAT_SOUNDS[index],t=hitAudio.currentTime,d=v.duration*(.93+Math.random()*.14),pitch=.94+Math.random()*.12;
+   // Replace the previous voice gently, keeping rapid button taps from stacking up.
+   if(catVoice){try{catVoice.stop(t+.012);}catch{}}
+   const osc=hitAudio.createOscillator(),env=hitAudio.createGain(),filters=[];
+   osc.type='sawtooth';osc.frequency.setValueAtTime(v.pitches[0]*pitch,t);
+   for(let i=1;i<v.pitches.length;i++)osc.frequency.exponentialRampToValueAtTime(v.pitches[i]*pitch,t+d*i/(v.pitches.length-1));
+   for(let i=0;i<v.formants.length;i++){
+     const f=hitAudio.createBiquadFilter();f.type='bandpass';f.Q.value=i===0?2.6:3.5;
+     f.frequency.setValueAtTime(v.formants[i]*.8,t);f.frequency.exponentialRampToValueAtTime(v.formants[i]*1.15,t+d*.35);f.frequency.exponentialRampToValueAtTime(v.formants[i]*.72,t+d);
+     osc.connect(f);f.connect(env);filters.push(f);
+   }
+   env.gain.setValueAtTime(.001,t);env.gain.exponentialRampToValueAtTime(.42,t+.025);
+   env.gain.exponentialRampToValueAtTime(.29,t+d*.60);env.gain.exponentialRampToValueAtTime(.001,t+d);
+   env.connect(catMaster);catVoice=osc;
+   osc.onended=()=>{if(catVoice===osc)catVoice=null;osc.disconnect();filters.forEach(f=>f.disconnect());env.disconnect();};
+   osc.start(t);osc.stop(t+d+.008);return true;
+ }catch{return false;}
+}
+function onCatButtonClick(e){
+ const b=e.target?.closest?.('button');
+ if(!b||b.disabled||b.id==='btnCatSounds'||b.id==='btnTestCat')return false;
+ // Also play when selecting My Cat from a different character.
+ if(state.player.char==='photoCat'||b.dataset?.char==='photoCat')return playCatNoise();
+ return false;
+}
+document.addEventListener('click',onCatButtonClick,true);
+document.getElementById('btnCatSounds').onclick=()=>{
+ catSoundsEnabled=!catSoundsEnabled;try{localStorage.setItem(CAT_SOUND_KEY,catSoundsEnabled?'on':'off');}catch{}syncCatSounds();if(catSoundsEnabled)playCatNoise();
+};
+document.getElementById('btnTestCat').onclick=()=>{if(!catSoundsEnabled){catSoundsEnabled=true;try{localStorage.setItem(CAT_SOUND_KEY,'on');}catch{}syncCatSounds();}playCatNoise();};
+syncCatSounds();
 let hitEffects=[],hitStamps=new WeakMap();
 function unlockHitAudio(){
- if(!hitSoundEnabled)return;
+ if(!hitSoundEnabled&&!catSoundsEnabled)return;
  try{
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC)return;
    if(!hitAudio||hitAudio.state==='closed'){
-     hitAudio=new AC();hitMaster=hitAudio.createGain();hitMaster.gain.value=.28;hitMaster.connect(hitAudio.destination);
+     hitAudio=new AC();hitMaster=hitAudio.createGain();hitMaster.gain.value=hitSoundEnabled?.28:0;hitMaster.connect(hitAudio.destination);catMaster=hitAudio.createGain();catMaster.gain.value=catSoundsEnabled?.33:0;catMaster.connect(hitAudio.destination);
    }
    if(hitAudio.state!=='running')hitAudio.resume().catch(()=>{});
  }catch{}
