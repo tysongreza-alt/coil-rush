@@ -108,3 +108,36 @@ test('tap-to-refill moves stock only into the selected shelf',async()=>{
  const count=stocked(s);assert.equal(fillShelf(s,1),11);assert.equal(s.shelves[0].n,3);
  assert.equal(stocked(s),count);assert.equal(fillShelf(s,1),0);
 });
+
+test('opening shift teaches selling, refill, earned booster, hiring and stocking better goods',async()=>{
+ const {shiftTask}=await import('../src/shift.mjs');
+ const {openReward,stockStarterDecks,stampBook}=await import('../src/sim.mjs');
+ const s=shop();assert.equal(shiftTask(s).title,'Serve your first 3 customers');
+ for(let i=0;i<3;i++)sale(s,fixed);assert.equal(shiftTask(s).action,'restock');
+ restock(s);s.firstRefill=true;for(let i=0;i<2;i++)sale(s,fixed);
+ assert.equal(shiftTask(s).action,'reward');const before=stocked(s),cash=s.cash,costs=s.packCosts;
+ assert.equal(openReward(s,fixed).length,5);assert.equal(stocked(s),before);assert.equal(s.cash,cash);assert.equal(s.packCosts,costs);
+ assert.throws(()=>openReward(s,fixed));assert.equal(stampBook(s).remaining,10);
+ while(s.xp<12)sale(s,fixed);
+ assert.equal(shiftTask(s).id,'cashier');purchase(s,'hire','cashier');
+ assert.equal(shiftTask(s).action,'deckRack');stockStarterDecks(s);
+ assert.equal(s.shelves[1].n,6);assert.equal(s.shelves[1].p,'deck');validate(s);
+});
+test('staff counters reflect actual jobs, buyer switch and reserve',async()=>{
+ const {workStockroom}=await import('../src/sim.mjs');const {crewActivity}=await import('../src/shift.mjs');
+ const s=shop();s.xp=451;s.cash=220000;purchase(s,'hire','buyer');assert.ok(s.autoBuy);
+ s.inventory.origins=0;s.shelves[0].n=3;s.reserve=s.cash;
+ workStockroom(s,fixed);assert.equal(s.crew.buyer,0);assert.match(crewActivity(s,'buyer',fixed),/reserve/);
+ s.reserve=0;purchase(s,'hire','stocker');workStockroom(s,fixed);
+ assert.equal(s.crew.buyer,12);assert.equal(s.crew.stocker,9);assert.equal(s.crew.rack,0);
+ purchase(s,'hire','cashier');sale(s,fixed);assert.equal(s.crew.cashier,0);sale(s,fixed,null,true);
+ assert.equal(s.crew.cashier,1);workStockroom(s,fixed+5000);assert.equal(s.crew.stocker,11);validate(s);
+});
+test('personal opening day reopens once and protects other shops and the prior save',async()=>{
+ const {openingDay,priorShop}=await import('../src/saves.mjs');
+ const db=new Storage(),old=shop();sale(old,fixed);old.staff=['cashier'];persist(db,2,old);persist(db,1,old);
+ const freshState=openingDay(db,2,fixed+900).state;assert.equal(freshState.sold,0);assert.deepEqual(freshState.staff,[]);
+ assert.equal(decode(db.getItem(priorShop(2))).sold,1);assert.equal(loadSlot(db,1).state.sold,1);
+ sale(freshState,fixed+999);persist(db,2,freshState);assert.equal(openingDay(db,2).state.sold,1);
+ assert.equal(openingDay(db,1).state.sold,1);
+});

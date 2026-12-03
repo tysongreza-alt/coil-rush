@@ -1,5 +1,5 @@
 import {cards} from './cards.mjs';
-export const VERSION='0.3.0';
+export const VERSION='0.4.0';
 export const PRODUCTS = Object.fromEntries([
   ['origins','Ancient Origins','Booster pack',200,400,1,'Wren Distribution'],
   ['sleeves','Rune Guard Sleeves','Accessories',300,600,2,'Wren Distribution'],
@@ -14,8 +14,8 @@ export const SETS=['origins','frost','ember','void'];
 export const FINISH=['Standard','Foil','Gilded'];
 export const STAFF={
  cashier:{name:'Mara Vale',role:'Cashier',cost:12000,wage:35,level:2,desc:'Runs checkout every five shop seconds. Handles away sales.'},
- stocker:{name:'Kit Rowan',role:'Stock associate',cost:25000,wage:18,level:3,desc:'Refills assigned shelves from the stockroom before each sale.'},
- buyer:{name:'Nell Alder',role:'Buyer',cost:70000,wage:12,level:6,desc:'Reorders assigned products in cases of 12 above your cash reserve.'}
+ stocker:{name:'Kit Rowan',role:'Stock associate',cost:25000,wage:18,level:3,desc:'Carries stock from storage to assigned shelves.'},
+ buyer:{name:'Nell Alder',role:'Buyer',cost:70000,wage:12,level:6,desc:'Orders 12 units when an assigned product runs low and the cash reserve allows it.'}
 };
 export const CARDS=cards;
 export const BY_ID=Object.fromEntries(cards.map(c=>[c.id,c]));

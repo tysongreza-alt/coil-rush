@@ -27,6 +27,12 @@ export function validate(s){
  array(s.case,x=>object(x)&&validKey(x.k)&&integer(x.ask,1)&&!s.locks.includes(x.k),8);
  for(const e of s.case)ok((s.cards[e.k]||0)>s.case.filter(x=>x.k===e.k).length);
  if(s.layoutUndo!==null){array(s.layoutUndo,x=>Array.isArray(x)&&integer(x[0],0,17)&&typeof x[1]==='boolean',18);ok(new Set(s.layoutUndo.map(x=>x[0])).size===s.layoutUndo.length)}
+ if(s.crew===undefined)s.crew={cashier:0,stocker:0,buyer:0,rack:0,restockedAt:0,orderedAt:0};
+ ok(object(s.crew)&&['cashier','stocker','buyer','rack','restockedAt','orderedAt'].every(k=>integer(s.crew[k])));
+ if(s.firstRefill===undefined)s.firstRefill=s.sold>=12;
+ ok(typeof s.firstRefill==='boolean');
+ if(s.stampStart===undefined){s.stampStart=s.sold;s.stampClaims=0}
+ ok(integer(s.stampStart,0,s.sold)&&integer(s.stampClaims,0,Math.floor((s.sold-s.stampStart+5)/10)));
  return s;
 }
 export function decode(raw){
@@ -55,4 +61,18 @@ export function persist(storage,i,s){
  if(valid){if(a){let good=false;try{decode(a);good=true}catch{}if(good)storage.setItem(k+'.b',a)}storage.setItem(k+'.a',previous)}
  }
  storage.setItem(k,serialized);
+}
+
+const openingPass='collectors-row.opening-day.04';
+export const priorShop=i=>slotKey(i)+'.before-opening-day';
+export function openingDay(storage,i,now=Date.now()){
+ const loaded=loadSlot(storage,i,now);
+ if(storage.getItem(openingPass))return loaded;
+ if(loaded.state.openingPass!==openingPass){
+  if(loaded.source&&!storage.getItem(priorShop(i)))storage.setItem(priorShop(i),JSON.stringify(loaded.state));
+  const next=fresh(now);next.openingPass=openingPass;
+  persist(storage,i,next);
+ }
+ storage.setItem(openingPass,'1');
+ return loadSlot(storage,i,now);
 }

@@ -61,7 +61,7 @@ with sync_playwright() as pw:
             close();ctx.set_offline(False)
             before=state();second=ctx.new_page();second.goto(base);second.get_by_role('heading',name='Cedar & Lantern').wait_for()
             page.get_by_role('button',name='Shop',exact=True).click();act('restock')
-            page.get_by_role('button',name='Ring up sale').click();second.get_by_role('button',name='Ring up sale').click()
+            act('serve');second.locator('[data-a=serve]').first.click()
             assert state()['sold']==before['sold']+2;second.close()
             page.evaluate("""(k)=>{let s=JSON.parse(localStorage.getItem(k));s.speed=1;s.last=Date.now()-7200000;
             s.staff=['cashier','stocker'];s.inventory.origins=30;s.shelves=[{p:'origins',n:12,pos:0,rot:false}];

@@ -1,6 +1,6 @@
 # Collector’s Row: Mythborn
 
-Development build 0.3.0, December 2, 2026. Milestone: portrait tap-to-manage shop. The shop is an original, animated overhead diorama. Shelves, sale proceeds, the display case, stockroom and league fixtures reflect the current save. Shoppers walk between the entrance, merchandise and the checkout. Direct fixture controls support touch and keyboard. The next upgrade is purchasable from the shop when the level and cash requirements are met. Save schema 2 remains compatible with 0.2.0. [Play](https://tysongreza-alt.github.io/coil-rush/collectors-row/) · [Source](https://github.com/tysongreza-alt/coil-rush/tree/main/collectors-row)
+Development build 0.4.0, December 3, 2026. Opening Day guides one action at a time through a sale, a refill, a stamp reward, hiring and merchandising. Named employees report their current jobs and counted results. Existing shops migrate in place. The personal opening-day link restarts the active slot once per browser and saves the previous shop for restoration. [Play](https://tysongreza-alt.github.io/coil-rush/collectors-row/) · [Source](https://github.com/tysongreza-alt/coil-rush/tree/main/collectors-row)
 
 ## Playable systems
 

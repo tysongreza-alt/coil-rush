@@ -1,4 +1,4 @@
-self.RELEASE="9f8764cb8dbb";
+self.RELEASE="e12029baa8c5";
 self.FILES=[
  "art/booster-ember.webp",
  "art/booster-frost.webp",
@@ -61,6 +61,7 @@ self.FILES=[
  "src/content.mjs",
  "src/floor.mjs",
  "src/saves.mjs",
+ "src/shift.mjs",
  "src/sim.mjs",
  "src/view.mjs",
  "style.css"

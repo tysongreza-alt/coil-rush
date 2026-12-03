@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 · December 3, 2026
+
+Added a guided opening shift, named crew, live job counters, stock delivery feedback, starter deck displays and earned booster rewards. The opening-day link backs up the active slot and starts it fresh once.
+
 ## 0.3.0 · December 2, 2026
 
 Rebuilt the storefront as an overhead mobile tycoon game with an animated checkout line, stocked racks, delivery cartons, tappable fixtures, individual refills, sale feedback and a direct next-upgrade purchase. The card art, inventory, economy and save format carry forward. Retired scene assets are excluded from offline downloads.

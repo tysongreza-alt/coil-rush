@@ -5,7 +5,7 @@ export function fresh(now=Date.now(),seed=Math.floor(Math.random()*4294967296)){
  return {version:2,name:'Lantern House',cash:50000,xp:0,sold:0,revenue:0,profit:0,wages:0,purchases:0,investment:0,packCosts:0,
  inventory:{origins:36},shelves:[{p:'origins',n:12,pos:0,rot:false},{p:null,n:0,pos:1,rot:false}],capacity:12,prices:{},
  staff:[],trained:[],cards:{},locks:[],found:{},case:[],events:[],open:true,speed:1,last:now,seed:seed>>>0,
- autoBuy:false,autoList:false,reserve:20000,machine:false,machineSet:'origins',autoOpen:false,machineEvery:10,
+ crew:{cashier:0,stocker:0,buyer:0,rack:0,restockedAt:0,orderedAt:0},firstRefill:false,stampStart:0,stampClaims:0,autoBuy:false,autoList:false,reserve:20000,machine:false,machineSet:'origins',autoOpen:false,machineEvery:10,
  tables:0,guests:0,tournaments:0,opened:0,layoutUndo:null,sound:false,music:false,motion:true,battery:false,tutorial:true};
 }
 export function random(s){s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0;return s.seed/4294967296}
@@ -34,7 +34,20 @@ export function assign(s,i,id){
 }
 export function openPacks(s,set,n,now=Date.now()){
  need(SETS.includes(set),'Choose a booster.');checkQty(n,s.machine?1000:25);need((s.inventory[set]||0)>=n,'Order more packs for the stockroom.');
- const result=[];s.inventory[set]-=n;s.profit-=PRODUCTS[set].cost*n;s.packCosts+=PRODUCTS[set].cost*n;
+ s.inventory[set]-=n;s.profit-=PRODUCTS[set].cost*n;s.packCosts+=PRODUCTS[set].cost*n;
+ return revealCards(s,set,n,now);
+}
+export function stampBook(s){
+ const earned=s.sold-s.stampStart,books=Math.floor((earned+5)/10);
+ return {ready:books-s.stampClaims,remaining:5+books*10-earned};
+}
+export function openReward(s,now){
+ need(stampBook(s).ready>0,'Finish a stamp card first.');
+ s.stampClaims++;
+ return revealCards(s,'origins',1,now);
+}
+function revealCards(s,set,n,now){
+ const result=[];
  for(let i=0;i<n*5;i++){const r=random(s),tier=r<.63?'common':r<.92?'uncommon':r<.995?'rare':'mythic';
  const pool=POOLS[set][tier],card=pool[Math.floor(random(s)*pool.length)],v=random(s),f=v<.01?2:v<.09?1:0,k=key(card.id,f);
  const isNew=!s.found[k];s.found[k]??=now;s.cards[k]=(s.cards[k]||0)+1;result.push({k,isNew});}
@@ -55,15 +68,23 @@ export function bulkQuote(s,apply=false){
  const {card,finish}=splitKey(k);total+=d*Math.max(1,Math.floor(quote(card,finish,marketPeriod(s))*.68));n+=d;if(apply)s.cards[k]-=d}
  if(apply){s.cash+=total;s.revenue+=total;s.profit+=total}return {n,total};
 }
-function autoOrder(s){
- if(!s.autoBuy||!s.staff.includes('buyer'))return;
- for(const id of new Set(s.shelves.map(x=>x.p).filter(Boolean))){
- const count=s.shelves.reduce((sum,x)=>sum+(x.p===id?x.n:0),s.inventory[id]||0);
- if(count<s.capacity&&s.cash-PRODUCTS[id].cost*12>=s.reserve)order(s,id,12);
- }
+export function supplyNeeds(s){
+ return [...new Set(s.shelves.map(x=>x.p).filter(Boolean))].filter(id=>
+  s.shelves.reduce((n,r)=>n+(r.p===id?r.n:0),s.inventory[id]||0)<s.capacity);
 }
-export function sale(s,now=Date.now(),onSale){
- if(!s.open)return null;autoOrder(s);if(s.staff.includes('stocker'))restock(s);
+export function workStockroom(s,now){
+ if(!s.open||!s.speed)return;
+ if(s.autoBuy&&s.staff.includes('buyer'))for(const id of supplyNeeds(s)){
+  if(s.cash-PRODUCTS[id].cost*12<s.reserve)continue;
+  order(s,id,12);s.crew.buyer+=12;s.crew.orderedAt=now;
+ }
+ if(s.staff.includes('stocker'))s.shelves.forEach((rack,index)=>{
+  const n=fillShelf(s,index);
+  if(n){s.crew.stocker+=n;s.crew.rack=index;s.crew.restockedAt=now}
+ });
+}
+export function sale(s,now=Date.now(),onSale,automatic=false){
+ if(!s.open)return null;workStockroom(s,now);
  if(s.autoList&&s.case.length<8){const k=bestDuplicate(s);if(k)listCard(s,k)}
  const shelves=s.shelves.filter(x=>x.n>0);let wage=s.staff.reduce((a,id)=>a+STAFF[id].wage,0);
  let revenue,cost=0,name,shelfIndex=-1;
@@ -78,6 +99,7 @@ export function sale(s,now=Date.now(),onSale){
  }
  s.cash+=revenue-wage;s.revenue+=revenue;s.wages+=wage;s.profit+=revenue-cost-wage;s.sold++;s.guests=Math.min(256,s.guests+1);s.xp++;
  if(s.machine&&s.autoOpen&&s.sold%s.machineEvery===0&&s.cash>=s.reserve&&(s.inventory[s.machineSet]||0)>0)openPacks(s,s.machineSet,1,now);
+ if(automatic)s.crew.cashier++;
  if(onSale)onSale({name,shelf:shelfIndex,net:revenue-wage});
  return name+' · '+fmt(revenue);
 }
@@ -85,12 +107,12 @@ export function away(s,now){
  const elapsed=Math.min(MAX_AWAY,Math.max(0,now-s.last));s.last=Math.max(now,s.last);
  if(!s.open||!s.speed||!s.staff.includes('cashier')||elapsed<60000)return 0;
  const n=Math.floor(elapsed/(s.trained.includes('cashier')?12000:24000)),before=s.sold;
- for(let i=0;i<n;i++)sale(s,now);if(s.sold>before)log(s,'While away · '+(s.sold-before)+' sales');return s.sold-before;
+ for(let i=0;i<n;i++)sale(s,now,undefined,true);if(s.sold>before)log(s,'While away · '+(s.sold-before)+' sales');return s.sold-before;
 }
 export function purchase(s,type,id){
  let cost,msg,apply;
  switch(type){
- case 'hire':{const e=STAFF[id];need(e&&!s.staff.includes(id)&&level(s)>=e.level,'This hire is unavailable.');cost=e.cost;msg=e.name+' joined the shop';apply=()=>s.staff.push(id);break}
+ case 'hire':{const e=STAFF[id];need(e&&!s.staff.includes(id)&&level(s)>=e.level,'This hire is unavailable.');cost=e.cost;msg=e.name+' joined the shop';apply=()=>{s.staff.push(id);if(id==='buyer')s.autoBuy=true};break}
  case 'train':need(id==='cashier'&&s.staff.includes(id)&&!s.trained.includes(id),'Training unavailable.');cost=18000;msg='Cashier trained for faster away service';apply=()=>s.trained.push(id);break;
  case 'expand':need(s.shelves.length<18,'All shelf bays are installed.');cost=8000*s.shelves.length;msg='New shelf installed';apply=()=>s.shelves.push({p:null,n:0,pos:Array.from({length:18},(_,i)=>i).find(i=>!s.shelves.some(x=>x.pos===i)),rot:false});break;
  case 'capacity':need(s.capacity<300,'Shelves are fully upgraded.');cost=1500*s.capacity;msg='Added six spaces to every shelf';apply=()=>{s.capacity+=6;restock(s)};break;
@@ -133,4 +155,13 @@ export function consignment(s){
  // Supplier retains title. One $4 sale repays the $2 advance at checkout.
  s.cash+=200;s.revenue+=400;s.profit+=200;s.sold++;s.xp++;s.guests=Math.min(256,s.guests+1);
  return 'Sold one supplier-owned pack · $2.00 retained to buy stock';
+}
+
+export function stockStarterDecks(s){
+ const rack=s.shelves.findIndex(r=>!r.p);
+ need(rack>=0&&level(s)>=2,'An empty rack and level 2 are required.');
+ const needed=Math.max(0,6-(s.inventory.deck||0));
+ if(needed)order(s,'deck',needed);
+ assign(s,rack,'deck');
+ return 'Starter decks on rack '+(rack+1)+' · '+fmt(price(s,PRODUCTS.deck))+' each';
 }

@@ -1,6 +1,7 @@
+import {shiftTask,crewActivity} from './shift.mjs';
 import {floorMarkup} from './floor.mjs';
 import {PRODUCTS as P,SETS,STAFF,CARDS,FINISH,ELEMENTS,VERSION,level,price,fmt,key,splitKey,quote} from './content.mjs';
-import {available,bulkQuote,marketPeriod,tradeLot,needsConsignment} from './sim.mjs';
+import {available,bulkQuote,marketPeriod,tradeLot,stampBook} from './sim.mjs';
 export const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={Shop:'M3 10l2-6h14l2 6-2 2-3-2-4 2-4-2-3 2zM4 12v8h16v-8M9 20v-6h6v6',Supply:'M3 7l9-4 9 4-9 5zM3 7v11l9 4 9-4V7M12 12v10M7 5l9 5',Packs:'M6 3h12v18H6zM6 6h12M6 18h12M12 8l3 4-3 4-3-4z',Album:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15',Office:'M3 20h18M5 16V9h3v7M11 16V4h3v12M17 16v-5h3v5',Case:'M3 5h18v12H3zM3 17l-1 3h20l-1-3M8 8l-2 3M12 8l-3 4',League:'M5 4h14v4c0 5-3 7-7 7s-7-2-7-7zM5 6H2v2c0 3 2 4 5 4m12-6h3v2c0 3-2 4-5 4m-5 3v5m-4 0h8'};
 export const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>';
@@ -12,48 +13,38 @@ export const stats=arr=>'<div class="stats">'+arr.map(([name,v])=>'<div><small>'
 export const productArt=id=>'art/'+(SETS.includes(id)?'booster'+(id==='origins'?'':'-'+id):'product-'+id)+'.webp';
 const goods=s=>Object.values(P).filter(p=>p.level<=level(s));
 const title=(ey,h,side='')=>'<div class="herohead"><div><div class="eyebrow">'+ey+'</div><h2>'+h+'</h2></div>'+side+'</div>';
-function nextUpgrade(s){
-  const choices=[
-    ['cashier','hire','cashier','Hire Mara','Automatic checkout every 5 shop seconds.',2,STAFF.cashier.cost],
-    ['stocker','hire','stocker','Hire Kit','Refills assigned racks from storage.',3,STAFF.stocker.cost],
-    ['table','table','','Install a league table','Seat four local players and earn entry fees.',3,18000],
-    ['machine','machine','','Build an opening bench','Open larger batches and schedule pack openings.',4,32000],
-    ['buyer','hire','buyer','Hire Nell','Reorders low stock above your cash reserve.',6,STAFF.buyer.cost]
-  ];
-  const choice=choices.find(([k])=>!(s.staff.includes(k)||(k==='table'&&s.tables)||(k==='machine'&&s.machine)));
-  if(choice)return choice;
-  if(s.shelves.length<18)return ['expand','expand','','Add a display rack','Set up another product on the sales floor.',1,8000*s.shelves.length];
-  if(s.capacity<300)return ['capacity','capacity','','Deepen the shelves','Add six stock spaces to every rack.',1,1500*s.capacity];
-  return null;
+function shiftCard(s){
+ const g=shiftTask(s),meter=g.progress;
+ const tally=meter?(meter[2]==='cash'?fmt(meter[0])+' / '+fmt(meter[1]):meter[0]+' / '+meter[1]+' '+meter[2]):'';
+ return '<section class="shift-ticket"><div class="shift-copy"><small>YOUR NEXT MOVE</small><h3>'+g.title+'</h3><p>'+g.detail+'</p></div>'+
+ (meter?'<div class="goal-meter"><span style="width:'+Math.min(100,100*meter[0]/meter[1])+'%"></span></div><small class="goal-tally">'+tally+'</small>':'')+
+ btn(g.action,g.label,g.id,'shift-go')+'</section>';
 }
-function upgradePanel(s){
-  const u=nextUpgrade(s);if(!u)return '';
-  const [,action,id,name,benefit,required,cost]=u;
-  const xpTarget=12*(required-1)**2,locked=level(s)<required,ready=!locked&&s.cash>=cost;
-  const current=locked?s.xp:Math.min(s.cash,cost),target=locked?xpTarget:cost;
-  const status=locked?'Level '+required+' · '+s.xp+' / '+xpTarget+' XP':ready?'Ready to buy':fmt(s.cash)+' / '+fmt(cost);
-  return '<section class="upgrade-board"><div class="upgrade-icon">'+icon(action==='hire'?'Shop':'Office')+'</div><div class="upgrade-text"><small>Next upgrade</small><h3>'+name+'</h3><p>'+benefit+'</p><div class="upgrade-progress"><i style="width:'+Math.min(100,current/target*100)+'%"></i></div><small>'+status+'</small></div>'+
-    btn(action,fmt(cost),id,'upgrade-buy',!ready)+'</section>';
+function crewPanel(s){
+ if(!s.staff.length)return '';
+ const names={cashier:['Mara','Cashier','checkouts'],stocker:['Kit','Stocker','items shelved'],buyer:['Nell','Buyer','units ordered']};
+ return '<section class="crew-board"><h3>On shift</h3>'+s.staff.map(id=>{
+  const [name,role,unit]=names[id];
+  return '<div class="crew-person"><span class="crew-id">'+name[0]+'</span><div><strong>'+name+' · '+role+'</strong><small data-crew="'+id+'">'+crewActivity(s,id,Date.now())+'</small></div><span class="work-count"><b>'+s.crew[id]+'</b> '+unit+'</span></div>';
+ }).join('')+'</section>';
 }
 export function shop(s,v){
-  const stock=s.shelves.reduce((sum,r)=>sum+r.n,0),storage=Object.values(s.inventory).reduce((a,n)=>a+n,0);
-  const lv=level(s),xpNext=12*lv*lv,base=12*(lv-1)**2,room=1+Math.floor(s.shelves[v.shelf].pos/6);
-  const shortage=!stock&&!s.case.length,closed=!s.open;
-  const restockable=s.shelves.some(r=>r.p&&r.n<s.capacity&&s.inventory[r.p]>0);
-  let primary=btn('serve','Ring up sale','','collect',closed);
-  if(needsConsignment(s))primary=btn('consign','Sell consignment pack','','collect',closed);
-  else if(shortage&&!restockable&&!s.autoList)primary=btn('tab','Order stock','Supply','collect');
-  else if(shortage&&restockable)primary=btn('restock','Stock shelves','','collect');
-  const roomCount=1+Math.floor(Math.max(...s.shelves.map(x=>x.pos))/6);
-  const switchRoom=roomCount>1?'<div class="floor-room-list">'+Array.from({length:roomCount},(_,i)=>btn('room',i===0?'Shop floor':'Annex '+i,i,room===i+1?'selected':'')).join('')+'</div>':'';
-  return '<div class="shop-shell"><section class="floor-board"><div class="floor-heading"><div><small>'+ (room===1?'SHOP FLOOR':'ANNEX '+(room-1))+'</small><h2>'+esc(s.name)+'</h2></div><button class="business-switch" data-a="toggle" data-id="open" aria-label="'+(closed?'Open shop':'Close shop')+'"><i class="'+(closed?'closed':'')+'"></i>'+(closed?'Closed':'Open')+'</button></div>'+
-    floorMarkup(s,v.shelf)+switchRoom+
-    '<div class="floor-hud"><div><small>On shelves</small><strong>'+stock+'</strong></div><div><small>Storage</small><strong>'+storage+'</strong></div><div><small>Items sold</small><strong>'+s.sold+'</strong></div></div></section>'+
-    '<div class="operation-stack"><section class="counter-board"><div class="counter-head"><div><small>CHECKOUT</small><h3>'+ (closed?'Shop closed':s.staff.includes('cashier')?'Mara’s register':'Your register')+'</h3></div><span class="register-mode">'+(s.staff.includes('cashier')?(s.speed?'Auto · '+(5/s.speed)+'s':'Paused'):'Manual')+'</span></div>'+
-    '<div class="till-actions">'+primary+btn('restock','Refill shelves','','refill',!restockable)+'</div>'+
-    '<p class="receipt-line" id="till-status" role="status">'+esc(s.events[0]||(s.tutorial?'Tap the till to serve. Tap a rack to manage its stock.':'Ready for checkout.'))+'</p></section>'+
-    upgradePanel(s)+'<section class="floor-level"><div><strong>Shop level '+lv+'</strong><small>'+s.xp+' / '+xpNext+' XP</small></div><div class="upgrade-progress"><i style="width:'+((s.xp-base)/(xpNext-base)*100)+'%"></i></div></section>'+
-    '<div class="floor-tools">'+btn('shelves',icon('Supply')+' Shelves')+btn('case',icon('Case')+' Glass case')+btn('leagueMenu',icon('League')+' League')+'</div></div></div>';
+ const room=Math.floor(s.shelves[v.shelf].pos/6),rooms=1+Math.floor(Math.max(...s.shelves.map(r=>r.pos))/6);
+ const stock=s.shelves.reduce((n,r)=>n+r.n,0),storage=Object.values(s.inventory).reduce((n,v)=>n+v,0);
+ const selector=rooms>1?'<div class="floor-room-list">'+Array.from({length:rooms},(_,i)=>btn('room',i?'Annex '+i:'Shop floor',i,room===i?'selected':'')).join('')+'</div>':'';
+ const g=shiftTask(s);
+ const quick=[];
+ if(g.action!=='serve'&&s.open&&s.speed&&(stock||s.case.length))quick.push(btn('serve','Serve customer'));
+ if(g.action!=='restock'&&s.shelves.some(r=>r.p&&r.n<s.capacity&&s.inventory[r.p]>0))quick.push(btn('restock','Refill shelves'));
+ const book=stampBook(s),stamp=s.sold>=3&&g.action!=='reward'?'<div class="stamp-book"><div><strong>Shop stamp card</strong><small>'+ (book.ready?book.ready+' reward pack'+(book.ready===1?'':'s')+' ready':book.remaining+' more sales for a free booster')+'</small></div>'+(book.ready?btn('reward','Open reward'):'<span aria-hidden="true">✦</span>')+'</div>':'';
+ const lead=s.staff.includes('cashier')?'cashier':s.staff[0];
+ const liveCrew=lead?'<div class="floor-shift"><b>'+STAFF[lead].name.split(' ')[0]+' · '+STAFF[lead].role+'</b><span data-crew="'+lead+'">'+crewActivity(s,lead,Date.now())+'</span></div>':'';
+ const roles='<div class="floor-legend"><span><i class="shopper-dot"></i>Customer</span><span><i class="staff-dot"></i>Employee</span></div>';
+ return '<div class="shop-shell"><section class="floor-board"><div class="floor-heading"><div><small>SHOP LEVEL '+level(s)+'</small><h2>'+esc(s.name)+'</h2></div><button class="business-switch" data-a="toggle" data-id="open" aria-label="'+(s.open?'Close shop':'Open shop')+'"><i class="'+(s.open?'':'closed')+'"></i>'+(s.open?'Open':'Closed')+'</button></div>'+
+ floorMarkup(s,v.shelf)+roles+liveCrew+selector+'<div class="floor-hud"><div><small>On shelves</small><strong>'+stock+'</strong></div><div><small>In storage</small><strong>'+storage+'</strong></div><div><small>Sold</small><strong>'+s.sold+'</strong></div></div></section>'+
+ '<div class="operation-stack">'+shiftCard(s)+(quick.length?'<div class="quick-work">'+quick.join('')+'</div>':'')+
+ '<p class="receipt-line" id="till-status" role="status">'+esc(s.events[0]||'Your first shopper is at the counter.')+'</p>'+crewPanel(s)+stamp+
+ '<div class="floor-tools">'+btn('shelves',icon('Supply')+' Racks')+btn('case',icon('Case')+' Singles')+(level(s)>=3?btn('leagueMenu',icon('League')+' League'):'')+'</div></div></div>';
 }
 export function shelfPanel(s,v){
  const x=s.shelves[v.shelf],opts=[['','Unassigned'],...goods(s).map(p=>[p.id,p.name])];
@@ -103,5 +94,5 @@ export function office(s,v){
  return title('Management','Back office')+'<div class="layout"><div class="stack">'+section('Employees','Your team','<div class="rule">'+staff+'</div><div class="actions">'+btn('train',s.trained.includes('cashier')?'Mara trained':'Train Mara · $180','cashier','',!s.staff.includes('cashier')||s.trained.includes('cashier')||s.cash<18000)+'</div>')+
  section('Fixtures & equipment','Improve the shop','<div class="actions">'+btn('expand','Add shelf · '+fmt(8000*s.shelves.length),'','',s.shelves.length>=18||s.cash<8000*s.shelves.length)+btn('capacity','+6 capacity · '+fmt(1500*s.capacity),'','',s.cash<1500*s.capacity||s.capacity>=300)+btn('machine',s.machine?'Opening bench installed':'Opening bench · $320 · Lv 4','','',s.machine||level(s)<4||s.cash<32000)+btn('leagueMenu','League table')+'</div>')+
  section('Automation','Standing instructions','<div class="actions">'+btn('settingsAuto','Configure rules')+'</div>')+'</div><div class="stack">'+section('Business records','Lifetime ledger','<div class="rule">'+stats([['Revenue',fmt(s.revenue)],['Net earnings',fmt(s.profit)],['Payroll',fmt(s.wages)]])+'</div><div class="rule">'+stats([['Purchases',fmt(s.purchases)],['Investments',fmt(s.investment)],['Opened packs',s.opened]])+'</div><p class="note">Earnings deduct the cost of sold or opened stock and wages. Equipment is tracked separately. Imported shops retain previous totals.</p>')+
- section('Shop management','Settings & saves','<div class="actions">'+btn('settings','Open settings')+btn('backup','Save backups')+'</div><p class="note">Version '+VERSION+' · Save slot '+v.slot+'</p>')+'</div></div>';
+ section('Shop management','Settings & saves','<div class="actions">'+btn('settings','Open settings')+btn('backup','Save backups')+btn('resetConfirm','Start a fresh shop')+'</div><p class="note">Version '+VERSION+' · Save slot '+v.slot+'</p>')+'</div></div>';
 }

@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#24463c"><title>Opening day · Collector’s Row</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;background:#193c34;color:#fff5dc;max-width:32em;margin:15vh auto;padding:24px}h1{font-family:Georgia,serif}a{color:#ffdc91}button{padding:12px 18px;font:inherit;border-radius:8px}</style>
+<h1>Opening day</h1><p id="status">Preparing your shop…</p><button hidden id="retry">Try again</button>
+<script type="module">
+const status=document.querySelector('#status'),retry=document.querySelector('#retry');
+async function enter(){
+ retry.hidden=true;
+ try{
+  if('serviceWorker' in navigator){
+   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+   await reg.update();
+   const worker=reg.installing;
+   if(worker)await new Promise((resolve,reject)=>{
+    const check=()=>{if(['installed','activated'].includes(worker.state))resolve();if(worker.state==='redundant')reject(Error())};
+    worker.addEventListener('statechange',check);check();
+   });
+   if(reg.waiting){
+    const waiting=reg.waiting;
+    await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(Error()),18000);
+     const check=()=>{if(waiting.state==='activated'){clearTimeout(timer);resolve()}};
+     waiting.addEventListener('statechange',check);waiting.postMessage({type:'ACTIVATE'});check();
+    });
+   }
+  }
+  location.replace('./#opening-day-04');
+ }catch{status.textContent='Your shop could not finish updating. Reconnect and try again.';retry.hidden=false}
+}
+retry.onclick=enter;enter();
+</script></html>
