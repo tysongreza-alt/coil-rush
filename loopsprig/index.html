@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="en" data-build="45daf4f25182"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wxUzCtWwJ/v+boO4dmbDl3O8yDT7G7g6A8IivM8Ddnw='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#102937"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loopsprig"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png"><link rel="manifest" href="./manifest.webmanifest"><title>Loopsprig</title>
+<style>:root{--bg:#081727;--navy:#102a3c;--pane:#19364a;--line:rgba(196,232,227,.16);--aqua:#8cefe0;--mint:#58d9bd;--coral:#ff9d88;--gold:#ffdb83;--text:#f2f7f2;--muted:#a6bbc4;--shadow:0 18px 52px rgba(1,11,22,.42);font-family:ui-rounded,"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;color:var(--text);background:var(--bg)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100dvh;overflow-x:hidden;overscroll-behavior-y:none;background:radial-gradient(ellipse 85% 45% at 50% -15%,#386179 0%,transparent 78%),linear-gradient(145deg,#0b2235,#081726 62%,#0c2030);}
+
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(circle at 16% 14%,#ddf5da 1px,transparent 1.6px),radial-gradient(circle at 80% 29%,#ddf5da 1px,transparent 1.6px),radial-gradient(circle at 47% 75%,#ddf5da 1px,transparent 1.6px);background-size:183px 203px,263px 223px,197px 161px;z-index:0}
+
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #fceba5;outline-offset:3px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.hidden{display:none!important}
+#app{position:relative;z-index:1;width:min(100%,560px);margin:0 auto;padding:0 16px max(20px,env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;min-height:68px;padding-top:max(6px,env(safe-area-inset-top));gap:6px}
+.brand{border:0;background:none;display:flex;gap:9px;align-items:center;padding:7px 0;text-align:left;font-size:14px;font-weight:900;letter-spacing:-.03em}
+.brand-mark{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#132536;background:linear-gradient(135deg,var(--gold),var(--coral));box-shadow:0 4px 0 #a36359,0 4px 20px #ffbb8b33;font-size:22px;transform:rotate(-7deg)}
+.brand small{display:block;font-size:9px;letter-spacing:.22em;color:var(--aqua);line-height:1.3}
+.top-actions{display:flex;gap:6px;align-items:center}
+.circle-btn{border:1px solid var(--line);background:#163247cc;width:40px;height:40px;border-radius:15px;display:grid;place-items:center;box-shadow:0 4px 10px #020e1822}
+.circle-btn svg{width:20px;height:20px}
+.screen{animation:enter .28s cubic-bezier(.2,.8,.2,1) both;flex:1;display:flex;flex-direction:column}
+.eyebrow{letter-spacing:.2em;color:var(--aqua);font-size:10px;font-weight:900;text-transform:uppercase}
+.big-title{font-size:clamp(34px,9vw,52px);letter-spacing:-.07em;line-height:.98;margin:12px 0 9px;font-weight:1000}
+.accent{color:var(--gold)}
+.subhead{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+.card{background:linear-gradient(155deg,rgba(34,71,86,.91),rgba(15,42,59,.97));border:1px solid rgba(162,218,211,.18);border-radius:25px;box-shadow:var(--shadow)}
+
+.hero{position:relative;overflow:hidden;padding:25px 22px 20px;min-height:250px;margin-top:9px}
+.hero:before{content:"";position:absolute;width:230px;height:230px;border:1px solid #91ded34d;border-radius:50%;right:-85px;top:-107px;box-shadow:0 0 0 24px #8cefe009,0 0 0 53px #8cefe006}
+.hero-copy{position:relative;z-index:2;max-width:230px}
+.hero-art{position:absolute;width:184px;height:190px;right:-13px;top:40px;transform:rotate(-13deg);filter:drop-shadow(0 16px 16px #0006)}
+.art-tile{position:absolute;width:52px;height:52px;border-radius:14px;background:linear-gradient(150deg,#3c6675,#204555);border:1px solid #9bdfcb33;box-shadow:inset 0 2px 0 #ffffff21,0 6px 0 #102a38}
+.art-tile:nth-child(1){top:12px;left:4px}
+.art-tile:nth-child(2){top:12px;left:63px}
+.art-tile:nth-child(3){top:12px;left:122px}
+.art-tile:nth-child(4){top:71px;left:4px}
+.art-tile:nth-child(5){top:71px;left:63px}
+.art-tile:nth-child(6){top:71px;left:122px}
+.art-tile:nth-child(7){top:130px;left:4px}
+.art-tile:nth-child(8){top:130px;left:63px}
+.art-tile:nth-child(9){top:130px;left:122px}
+.art-spark{position:absolute;left:67px;top:74px;font-size:39px;color:#ffb09a;text-shadow:0 0 22px #ff9f8f;z-index:2}
+.art-star{position:absolute;left:131px;top:11px;color:var(--gold);font-size:40px;z-index:2}
+.primary{width:100%;border:0;border-radius:17px;padding:15px 20px;background:linear-gradient(145deg,#f9df9b,#f8b989);color:#2b3540;font-size:15px;font-weight:1000;box-shadow:0 5px 0 #b27869,0 10px 25px #010b1577;transition:transform .12s}
+.primary:active,.secondary:active,.arrow:active{transform:translateY(3px);box-shadow:none}
+.secondary{border:1px solid #a9ead12d;background:#16354a;color:var(--text);border-radius:15px;padding:12px 13px;font-weight:850;box-shadow:0 4px 0 #081927}
+.home-actions{margin:19px 0 10px;display:grid;gap:11px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.small{font-size:12px;color:var(--muted)}
+.section-header{margin:21px 0 12px}
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{border-radius:17px;padding:12px;background:#163346a8;border:1px solid var(--line);text-align:center}
+.stat b{display:block;color:var(--gold);font-size:21px;font-variant-numeric:tabular-nums}
+.stat span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.profile-area{margin-top:auto;padding-top:20px}
+.profile-list{display:flex;gap:8px;margin-top:10px}
+.profile{flex:1;padding:11px 5px;border-radius:14px;border:1px solid #7be2ce33;background:#0c2839;color:var(--muted);font-weight:850;font-size:12px}
+.profile.active{color:#112d32;background:var(--aqua);border-color:var(--aqua);box-shadow:0 5px 14px #74efd032}
+.legal{font-size:10px;color:#88a6af;text-align:center;margin:17px 0 4px}
+
+.screen-heading{margin:12px 0 12px}
+.screen-heading h1{font-size:29px;letter-spacing:-.05em;margin:7px 0}
+.chapters{display:grid;gap:10px;padding-bottom:18px}
+.chapter{padding:16px 17px;display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:linear-gradient(150deg,#23465a,#123145);border:1px solid var(--line);border-radius:20px;text-align:left}
+.chapter .symbol{font-size:25px;display:grid;place-items:center;width:46px;height:46px;background:#102d40;border-radius:15px;color:var(--gold)}
+.chapter b{font-size:15px}
+.chapter small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.chapter strong{font-size:11px;color:var(--aqua)}
+.level-header{margin-top:10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.level-label h1{margin:5px 0 2px;font-size:24px;letter-spacing:-.05em}
+.level-label p{font-size:11px;color:var(--muted);margin:0}
+.score-bar{display:flex;gap:8px;margin:12px 0 13px}
+.score-pill{flex:1;background:#163448b3;border:1px solid var(--line);border-radius:16px;padding:9px 10px}
+.score-pill span{display:block;color:var(--muted);font-size:10px}
+.score-pill b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.score-pill b.gold{color:var(--gold)}
+.score-pill b.mint{color:var(--aqua)}
+.guide{display:flex;align-items:flex-start;gap:9px;color:#b7d2d7;background:#133445b9;border:1px solid #88ddcd1b;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:11px;line-height:1.4;min-height:51px}
+.guide-icon{color:var(--gold);font-size:16px}
+.guide-copy{flex:1;min-width:0}
+.guide-help{flex:0 0 auto;align-self:center;width:30px;height:30px;border-radius:50%;background:#275669;border:1px solid #93eadb6b;color:#d7fff0;font-size:16px;font-weight:900}
+.guide-help:active{transform:scale(.94)}
+.puzzle-shell{position:relative;padding:12px;border-radius:24px;background:linear-gradient(135deg,#234b5d,#0e2a3c);border:2px solid #638b8b5c;box-shadow:0 12px 0 #061725,0 24px 45px #0006,inset 0 2px 0 #ffffff1c;touch-action:none}
+.board{width:100%;aspect-ratio:1;display:grid;gap:5px;touch-action:none;user-select:none;-webkit-user-select:none}
+.tile{position:relative;aspect-ratio:1;border:1px solid #ffffff0d;border-radius:11px;background:linear-gradient(150deg,#2a5365,#204050 78%);box-shadow:inset 0 2px 0 #bce1d31d,0 3px 0 #102839;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile:after{content:"";position:absolute;right:8%;bottom:8%;width:3px;height:3px;border-radius:50%;background:#93c8bd30}
+.tile:nth-child(2n){background:linear-gradient(150deg,#2a5263,#1b3948)}
+.tile.track{background:linear-gradient(150deg,#315969,#244958)}
+.tile.wall{background:linear-gradient(130deg,#274152,#172b38);box-shadow:inset 2px 2px 0 #55708055,0 3px 0 #102839}
+.rock{width:74%;height:68%;border-radius:22% 29% 16% 30%;background:linear-gradient(150deg,#708490,#4b6472 52%,#304955);transform:rotate(-12deg);border-top:3px solid #a5b4b0;box-shadow:2px 5px 1px #132b37}
+.rock:after{content:"";position:absolute;width:22%;height:7%;background:#a7b4b2;transform:rotate(-25deg);top:26%;left:18%;border-radius:10px}
+.tile.shard{background:radial-gradient(circle,#43697a,#214555 76%)}
+.gem{width:32%;height:43%;transform:rotate(45deg);border-radius:4px;background:linear-gradient(135deg,#fff5c5,#ffd475 45%,#f9aa68);box-shadow:0 0 0 4px #ffe6a51f,0 0 22px #ffe0a0a8;position:relative;z-index:2;animation:float 2.5s ease-in-out infinite}
+.gem:after{content:"";position:absolute;width:30%;height:50%;left:13%;top:9%;background:#ffffffb0;clip-path:polygon(0 0,100% 0,15% 100%)}
+.gem.gone{opacity:.18;box-shadow:none;filter:grayscale(.7);animation:none}
+.gem-order{position:absolute;z-index:4;right:4px;top:4px;font-size:9px;font-weight:1000;color:var(--gold)}
+.exit-mark{position:absolute;width:61%;height:66%;border:4px solid #95e7ce;border-radius:48% 48% 5px 5px;background:linear-gradient(180deg,#73dcca23,#56c9b342);box-shadow:0 0 0 3px #9eecdd1f,0 0 20px #69efdb6c;bottom:9%}
+.exit-mark:after{content:"";position:absolute;width:51%;height:50%;background:#8cefe03a;border-radius:30px 30px 0 0;bottom:0;left:25%}
+.exit-mark.closed{filter:grayscale(.7);opacity:.65}
+.portal-ring{position:absolute;width:65%;height:65%;border:4px dashed #dda5fa;border-radius:50%;animation:spin 14s linear infinite;box-shadow:0 0 16px #d79afa88}
+.portal-ring:after{content:"";position:absolute;inset:22%;background:#bd86ef;border-radius:50%;box-shadow:0 0 8px #eedafa}
+.avatar{position:absolute;z-index:5;width:55%;height:55%;border-radius:47% 52% 48% 45%;background:radial-gradient(circle at 35% 28%,#ffe7bf,#ffaf96 55%,#eb7e83);box-shadow:0 0 0 5px #ffbe9633,0 0 25px #ffab9f9c,0 5px 7px #1a252c;animation:bob 2s ease-in-out infinite}
+.avatar:before,.avatar:after{content:"";position:absolute;top:38%;width:11%;height:13%;border-radius:50%;background:#243545}
+.avatar:before{left:29%}
+.avatar:after{right:29%}
+.avatar .smile{position:absolute;width:22%;height:11%;border-bottom:2px solid #ad5a63;border-radius:50%;left:39%;top:53%}
+.avatar .antenna{position:absolute;left:43%;top:-21%;width:15%;height:27%;border-radius:50%;background:#ffce9b}
+.trail{position:absolute;inset:35%;border-radius:50%;background:#c4edd7;opacity:.15}
+.tile.locked:before{content:"×";position:absolute;top:3px;left:5px;font-size:11px;color:#d0dbea66;font-weight:900}
+.tile.oneway:before{content:attr(data-direction);position:absolute;left:6px;top:3px;font-size:10px;color:#b1e6d38a;font-weight:900}
+.tile.flash{animation:flashtile .25s ease both}
+.tile.bad{animation:shake .23s ease both;border-color:#ffb0a7}
+.tile.wrap-from{animation:wrapDepart .6s ease both}
+.tile.wrap-to{animation:wrapArrive .7s ease both}
+.tile.wrap-to .avatar{box-shadow:0 0 0 6px #ffe6b58a,0 0 30px #f4cd8f,0 5px 7px #1a252c}
+.puzzle-foot{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 10px}
+.collect{display:flex;align-items:center;gap:7px}
+.collect .orb{font-size:19px;color:#526d73;filter:grayscale(1)}
+.collect .orb.got{filter:none;color:var(--gold);text-shadow:0 0 11px #ffbb61}
+.moves-left{font-size:12px;color:#acc5c6}
+.moves-left strong{color:var(--gold);font-size:17px}
+.controls-wrap{display:grid;grid-template-columns:1fr 142px 1fr;gap:9px;align-items:center;margin:7px 0 10px}
+.quick-actions{display:grid;gap:8px}
+.quick-actions button{min-height:46px;font-size:12px}
+.dpad{width:142px;height:130px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px}
+.arrow{border:1px solid #9eead444;background:linear-gradient(140deg,#34586a,#1d4052);border-radius:12px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #0b2633;color:#c7f4e5}
+.arrow.up{grid-area:1 / 2}
+.arrow.left{grid-area:2 / 1}
+.arrow.mid{grid-area:2 / 2;display:grid;place-items:center;font-size:21px;color:var(--gold);background:transparent;border:0;box-shadow:none;pointer-events:none}
+.arrow.right{grid-area:2 / 3}
+.arrow.down{grid-area:3 / 2}
+.arrow.hint{background:linear-gradient(140deg,#e8cd86,#be907a);color:#112e37;animation:pulse 1s infinite}
+.tip{text-align:center;color:#809fac;font-size:11px;margin:4px 0 13px;line-height:1.5}
+.modal-backdrop{position:fixed;inset:0;background:#03121aca;backdrop-filter:blur(10px);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+.modal{width:min(100%,430px);padding:25px 23px;background:linear-gradient(145deg,#244a5d,#102b3e);border:1px solid #b4e9d344;border-radius:27px;box-shadow:0 25px 70px #000b;text-align:center}
+.modal .big-icon{font-size:56px;filter:drop-shadow(0 6px 16px #ffe2a346)}
+.modal h2{font-size:30px;line-height:1.1;letter-spacing:-.06em;margin:14px 0 8px}
+.modal p{color:#b7cbd1;line-height:1.5;font-size:13px;margin-bottom:17px}
+.modal .buttons{display:grid;gap:12px}
+.wrap-demo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;margin:16px 0;padding:15px 10px;border:1px solid #a6e7cf40;border-radius:18px;background:#0e293b}
+.wrap-step{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.05em;color:#c9e6e1}
+.wrap-cell{display:grid;place-items:center;width:61px;height:61px;border-radius:14px;background:linear-gradient(150deg,#426d78,#244d60);border:1px solid #9bdfcb66;box-shadow:0 3px 0 #102a38}
+.wrap-spark{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#ffe4bf,#ffa28c);color:#563e42;font-weight:900;box-shadow:0 0 20px #ffbe9e80}
+.wrap-arrow{font-size:29px;color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+.wrap-note{font-size:11px;color:#a5cbcb;line-height:1.45;margin:6px 0 17px}
+.medals{font-size:35px;letter-spacing:6px;color:#627e88;margin:9px 0 18px}
+.medals .earned{color:var(--gold);text-shadow:0 0 17px #ffc87588}
+.level-list{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
+.level-tile{height:70px;border-radius:16px;border:1px solid var(--line);background:#17384a;font-size:16px;font-weight:950;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+.level-tile small{font-size:10px;color:var(--gold);letter-spacing:1px}
+.chapter-select{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 16px}
+.chapter-chip{border:1px solid #6eaa9d44;background:#19384b;border-radius:12px;padding:9px 10px;font-size:11px;font-weight:900}
+.chapter-chip.selected{background:#9be6cc;color:#112c32;border-color:#9be6cc}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px);background:#eddbb0;color:#24353c;padding:10px 17px;border-radius:13px;font-size:12px;font-weight:900;box-shadow:0 9px 28px #0008;z-index:30;pointer-events:none;animation:pop .25s}
+.settings-panel{display:grid;gap:11px}
+.setting-row{border:1px solid var(--line);border-radius:16px;background:#16384a;padding:15px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.switch{min-width:48px;height:27px;border-radius:20px;border:0;background:#4e6570;position:relative}
+.switch:after{content:"";position:absolute;top:4px;left:4px;width:19px;height:19px;background:white;border-radius:50%;transition:transform .2s}
+.switch.on{background:#6cdbba}
+.switch.on:after{transform:translateX(21px)}
+.footer-note{color:#7da2ad;font-size:11px;line-height:1.6;margin-top:auto;padding:12px 0 10px;text-align:center}
+svg{display:block}
+ @keyframes float{50%{transform:rotate(45deg) translate(-3px,-3px)}
+}
+@keyframes bob{50%{transform:translateY(-4px)}
+}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes fade{from{opacity:0}
+to{opacity:1}
+}
+@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}
+to{opacity:1;transform:translate(-50%,0)}
+}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@keyframes pulse{50%{filter:brightness(1.35)}
+}
+@keyframes flashtile{50%{filter:brightness(1.5)}
+}
+@keyframes shake{25%{transform:translateX(-2px)}
+75%{transform:translateX(2px)}
+}
+@keyframes wrapDepart{45%{border-color:#ffe2a3;filter:brightness(1.6);box-shadow:0 0 21px #ffc58f6b}
+100%{filter:brightness(1)}
+}
+@keyframes wrapArrive{0%{transform:scale(.9);filter:brightness(2);box-shadow:0 0 30px #ffe39c}
+65%{transform:scale(1.045);border-color:var(--gold)}
+100%{transform:scale(1);filter:brightness(1)}
+}
+@media(min-width:600px){#app{padding:0 22px 28px}
+.hero{min-height:285px}
+.hero-art{right:35px;top:54px}
+.board{gap:7px}
+.puzzle-shell{padding:16px}
+.tile{border-radius:15px}
+}
+@media(max-height:710px){.topbar{min-height:55px}
+.score-bar{margin:8px 0}
+.guide{margin-bottom:9px;padding:8px}
+.puzzle-shell{padding:9px}
+.puzzle-foot{margin:9px 2px 6px}
+.controls-wrap{margin:0;grid-template-columns:1fr 120px 1fr}
+.dpad{width:120px;height:100px}
+.arrow{border-radius:9px;font-size:17px}
+.quick-actions button{min-height:39px}
+.tip{margin:2px 0}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}
+}
+
+/* Version 1.2: fill the visible screen, not the width of the phone. */
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+
+#app{height:100%;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;padding:0 12px max(5px,env(safe-area-inset-bottom));}
+
+.topbar{flex:0 0 auto;min-height:52px;padding-top:max(2px,env(safe-area-inset-top));}
+
+.brand{font-size:12px;gap:7px}
+.brand-mark{width:32px;height:32px}
+.brand small{font-size:8px;letter-spacing:.14em}
+.circle-btn{width:39px;height:39px}
+
+.screen{min-height:0;overflow:hidden;animation:none}
+
+#game{flex:1 1 auto;min-height:0;overflow:hidden;}
+
+#game>*{flex:0 0 auto}
+
+.level-header{margin-top:2px;min-height:49px;}
+
+.level-label h1{font-size:clamp(18px,5.5vw,24px);margin:2px 0 1px;line-height:1.1}
+
+.level-label p{display:none}
+
+.score-bar{gap:6px;margin:5px 0 6px}
+
+.score-pill{padding:6px 8px;border-radius:12px}
+
+.score-pill span{font-size:9px;white-space:nowrap}
+
+.score-pill b{font-size:19px;line-height:1.15}
+
+.guide{min-height:0;font-size:11px;line-height:1.3;padding:6px 8px;margin-bottom:5px;gap:6px;align-items:center}
+
+.guide-icon{font-size:13px}
+.guide-help{width:30px;height:30px;flex-shrink:0}
+
+.puzzle-shell{align-self:center;width:var(--puzzle-width,100%);max-width:100%;padding:7px;border-radius:18px;box-shadow:0 5px 0 #061725,0 8px 21px #0005,inset 0 2px 0 #ffffff1c;}
+
+.board{gap:clamp(2px,.7vw,5px)}
+.tile{border-radius:clamp(5px,2vw,11px)}
+
+.puzzle-foot{margin:5px 2px 3px;min-height:19px}
+
+.collect .orb{font-size:16px}
+.moves-left{font-size:11px}
+.moves-left strong{font-size:15px}
+
+.controls-wrap{grid-template-columns:minmax(0,1fr) min(31vw,116px) minmax(0,1fr);gap:clamp(12px,3.7vw,18px);margin:0 0 3px;align-items:center}
+
+.dpad{width:100%;height:110px;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+
+.arrow{min-width:0;min-height:0;border-radius:10px;font-size:21px;padding:0}
+
+.quick-actions{gap:6px}
+.quick-actions button{font-size:11px;min-height:47px;padding:5px 4px;border-radius:11px;white-space:nowrap;}
+#restartBtn.retry-armed{color:#fff2d5;background:linear-gradient(145deg,#72513e,#573e42);border-color:#ffd39b;box-shadow:0 0 0 2px #ffc78355,0 4px 0 #2c2933;}
+
+.tip{display:none}
+
+#home,#settings{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+
+#home::-webkit-scrollbar,#settings::-webkit-scrollbar{display:none}
+
+#chapters,#levels{overflow:hidden}
+
+#chapters .chapters,#levels .level-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+
+#levels .level-list{flex:1 1 auto}
+
+#levels #backChapters{flex:0 0 auto;margin:3px 0 8px}
+
+#settings .screen-heading{margin:8px 0 11px}
+
+#settings .screen-heading h1{font-size:25px;margin:3px 0}
+
+#settings .settings-panel{gap:7px}
+
+#settings .setting-row{padding:10px 12px;border-radius:13px;min-height:52px}
+
+#settings .setting-row .small{font-size:11px}
+
+#settings .footer-note{font-size:10px;line-height:1.35;padding-top:8px}
+
+.update-details{font-variant-numeric:tabular-nums}
+.update-status{color:var(--aqua);text-align:right;font-size:10px;max-width:104px}
+.update-arrow{font-size:24px;color:var(--aqua)}
+
+#checkUpdate:disabled{opacity:.65;cursor:wait}
+
+@media(max-height:740px){
+ .topbar{min-height:43px}
+.brand-mark{width:29px;height:29px}
+.circle-btn{width:35px;height:35px}
+
+ .level-header{min-height:39px}
+.level-label h1{font-size:19px}
+
+ .score-bar{margin:3px 0 4px}
+.score-pill{padding:4px 7px}
+.score-pill span{font-size:8px}
+.score-pill b{font-size:17px}
+
+ .guide{padding:4px 7px;margin-bottom:3px;font-size:10px;line-height:1.15}
+.guide-help{width:27px;height:27px}
+
+ .puzzle-shell{padding:5px;border-radius:13px}
+.puzzle-foot{margin:3px 2px 2px}
+
+ .dpad{height:100px}
+.quick-actions{gap:4px}
+.quick-actions button{min-height:41px}
+
+ .hero{min-height:175px;padding:16px}
+.hero-art{transform:scale(.75) rotate(-13deg);transform-origin:right top}
+.big-title{font-size:35px}
+
+ .home-actions{margin:10px 0 6px;gap:7px}
+.home-actions button{padding:10px}
+
+ .section-header{margin:10px 0 5px}
+.stat{padding:7px}
+.profile-area{padding-top:10px}
+.legal{margin:8px 0}
+
+}
+
+@media(max-height:550px){
+ .topbar{min-height:37px}
+.level-header{min-height:34px}
+.level-label h1{font-size:17px}
+
+ .score-pill{padding:3px 5px}
+.score-pill b{font-size:15px}
+
+ .guide{min-height:0;padding:3px 5px;font-size:9px}
+.guide-help{width:25px;height:25px}
+
+ .dpad{height:87px}
+.quick-actions button{min-height:37px;font-size:10px}
+
+ .puzzle-foot{margin:1px 2px}
+
+}
+
+@media(max-width:350px){#app{padding-left:8px;padding-right:8px}
+.brand{font-size:11px}
+.brand small{font-size:7px}
+.score-pill span{font-size:8px}
+.controls-wrap{grid-template-columns:minmax(0,1fr) min(30vw,104px) minmax(0,1fr);gap:12px}
+.quick-actions button{font-size:10px}
+}
+
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ #app{width:min(100%,800px);padding-left:8px;padding-right:8px}
+
+ #game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:min-content min-content min-content minmax(0,1fr);column-gap:7px;align-items:start;}
+
+ #game .level-header{grid-area:1 / 1;min-height:36px;align-self:start}
+
+ #game .level-label h1{font-size:16px;line-height:1.1}
+
+ #game .level-header .circle-btn{width:30px;height:30px;flex-shrink:0}
+
+ #game .score-bar{grid-area:2 / 1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0;}
+
+ #game .score-pill{padding:5px 6px;min-width:0}
+
+ #game .score-pill span{font-size:8px;white-space:normal}
+
+ #game .score-pill b{font-size:15px}
+
+ #game .score-pill:last-child{grid-column:span 2}
+
+ #game .guide{grid-area:3 / 1;font-size:10px;line-height:1.2;margin:0;align-items:start}
+
+ #game .puzzle-shell{grid-area:1 / 2 / 5 / 3;align-self:center;justify-self:center;margin:0;width:var(--puzzle-width,100%)}
+
+ #game .puzzle-foot{grid-area:4 / 1;align-self:end;margin:4px 0;gap:2px;flex-direction:column;align-items:start}
+
+ #game .controls-wrap{grid-area:1 / 3 / 5 / 4;align-self:center;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:4px;margin:0}
+
+ #game .dpad{grid-area:1 / 1 / 2 / 3;width:min(100%,132px);height:112px;justify-self:center;}
+
+ #game .quick-actions:first-child{grid-area:2 / 1}
+
+ #game .quick-actions:last-child{grid-area:2 / 2}
+
+ #game .quick-actions button{padding:4px 2px;min-height:43px;font-size:10px;white-space:normal;line-height:1.1}
+
+}
+
+
+/* World-specific finish: real material shifts, not palette-swapped duplicate games. */
+.puzzle-shell{transition:background .25s ease,border-color .25s ease}
+
+.puzzle-shell.world-0{background:linear-gradient(150deg,#315568,#142c42);border-color:#668f94aa}
+
+.puzzle-shell.world-1{background:linear-gradient(150deg,#485c60,#182f39);border-color:#90aba399}
+
+.puzzle-shell.world-1 .tile{background:linear-gradient(155deg,#3b5b60,#223e47)}
+
+.puzzle-shell.world-1 .rock{background:linear-gradient(145deg,#a3a89c,#6a817e 58%,#405866)}
+
+.puzzle-shell.world-2{background:linear-gradient(150deg,#256c80,#112f46);border-color:#7ce5d999}
+
+.puzzle-shell.world-2 .tile{background:linear-gradient(150deg,#2c6072,#1a435a)}
+
+.puzzle-shell.world-2 .tile.oneway:before{color:#f0f7c2;text-shadow:0 1px 5px #08171e}
+
+.puzzle-shell.world-3{background:linear-gradient(150deg,#624d68,#27334d);border-color:#e6a3bb99}
+
+.puzzle-shell.world-3 .tile{background:linear-gradient(150deg,#564c65,#31354d)}
+
+.puzzle-shell.world-3 .gem-order{color:#172836;background:#fff0bf}
+
+.puzzle-shell.world-4{background:linear-gradient(145deg,#3d356e,#152942);border-color:#ceacf599}
+
+.puzzle-shell.world-4 .tile{background:linear-gradient(155deg,#49416e,#263254)}
+
+.puzzle-shell.world-4 .portal-ring{filter:drop-shadow(0 0 6px #d8aff0bb)}
+
+.less-motion *, .less-motion *:before, .less-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+
+/* v1.5: dismissible, per-world teaching and non-obstructive status row */
+.level-tools{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+
+.level-label{min-width:0;overflow:hidden}
+.level-label h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#reopenGuide{font-size:18px;font-weight:900}
+
+.guide-dismiss{flex:0 0 auto;align-self:center;border-radius:9px;min-height:32px;padding:4px 8px;border:1px solid #98edcf67;background:#28596a;color:#e4fff4;font-size:11px;font-weight:900;white-space:nowrap}
+
+.game-feedback{margin:0 0 5px;min-height:27px;max-width:100%;border:1px solid #eacb8666;background:#ead4a926;color:#ffe8ad;border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-size:11px;font-weight:800;padding:5px 9px}
+
+.game-feedback.hidden{display:none!important}
+
+@media(max-width:350px){.level-tools{gap:4px}
+.guide{gap:5px}
+.guide-dismiss{font-size:10px;padding:3px 6px}
+}
+
+@media(max-height:550px){.game-feedback{min-height:21px;padding:3px 6px;font-size:10px}
+.guide-dismiss{min-height:26px}
+}
+
+
+/* v1.6: persistent, non-reflowing hint dock under the controls */
+ #game{position:relative}
+
+#game .game-feedback-slot{margin-top:auto}
+
+.game-feedback-slot{height:34px;min-height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;width:100%;margin:2px 0 0;overflow:hidden}
+
+.game-feedback-slot .game-feedback{margin:0;min-height:28px;max-width:100%;max-height:33px;overflow:hidden;font-size:11px;line-height:1.1;padding:5px 12px}
+
+@media(max-height:660px){.game-feedback-slot{height:29px;min-height:29px;flex-basis:29px}
+.game-feedback-slot .game-feedback{font-size:10px;padding:4px 6px}
+}
+
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ #game .controls-wrap{grid-area:1 / 3 / 4 / 4}
+
+ #game .game-feedback-slot{grid-area:4 / 3;align-self:start;height:28px;min-height:28px;margin:0}
+
+ #game .game-feedback-slot .game-feedback{font-size:9px;padding:3px 4px;min-height:24px}
+
+}
+
+
+/* v1.7: native-feeling character collectables and progressive map */
+.unlock-progress,.level-gate{padding:8px 11px;border:1px solid #95dcc538;background:#17384b;border-radius:12px;color:#c8e6df;font-size:11px;line-height:1.45;margin:7px 0 10px}
+
+.chapter.is-locked{opacity:.76}
+.chapter.is-locked .symbol{filter:grayscale(.7)}
+.chapter .chapter-lock{font-size:10px;color:#e7cb99}
+
+.level-tile.is-locked{opacity:.47;background:#102b3c;border-style:dashed}
+.level-tile.is-locked small{font-size:9px;letter-spacing:.03em;color:#b4c0c4}
+
+.closet-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:#f7e0aa;border-color:#f7d18b59}
+
+#closetCount{font-size:11px;color:#a6ead2}
+
+.character-setting{width:100%;color:var(--text);font:inherit;cursor:pointer}
+
+.character-setting span.small{display:block}
+
+.character-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 5px #0a1328b2)}
+
+.avatar{width:70%;height:70%;background:transparent;box-shadow:none;border-radius:0}
+
+.avatar:before,.avatar:after,.avatar .smile,.avatar .antenna{display:none!important}
+
+.avatar .character-svg{filter:drop-shadow(0 1px 6px #ffdfc450)}
+
+.art-spark{width:65px;height:65px;top:71px;left:61px;display:block;filter:none;font-size:initial}
+
+.character-closet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:min(50vh,405px);overflow:auto;margin:12px 0}
+
+.character-card{border:1px solid #82cfbb4b;background:#123347;border-radius:14px;min-width:0;padding:8px 5px;color:#edf9f5;display:flex;align-items:center;flex-direction:column;gap:4px;cursor:pointer;font:inherit}
+
+.character-card.selected{border-color:#ffdc8e;background:#284a52;box-shadow:inset 0 0 0 1px #ffd99699}
+
+.character-card.locked{opacity:.65;border-style:dashed}
+
+.character-card .character-art{width:65px;height:65px;display:block}
+
+.character-card b{font-size:13px}
+
+.character-card small{font-size:10px;line-height:1.3;color:#bcdbd7;text-align:center;min-height:26px}
+
+.character-modal{max-height:88dvh;overflow:hidden;display:flex;flex-direction:column;padding:16px}
+
+.character-modal h2{font-size:24px;margin:5px 0}
+
+.character-modal>p{margin:4px 0}
+
+.character-modal .buttons{flex:0 0 auto}
+
+.reward-character{width:78px;height:78px;margin:0 auto 8px}
+
+@media(max-height:640px){.character-closet{max-height:42vh}
+.character-card .character-art{width:47px;height:47px}
+.character-card small{min-height:0}
+}
+/* Larger touch targets, durable status space and a clear rail key. */
+.sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+body {font-family:ui-rounded,'SF Pro Rounded',-apple-system,system-ui,sans-serif}
+button {touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.topbar {padding:4px 0;min-height:54px}
+.circle-btn,.profile,.chapter-chip,#browseBtn,.guide-dismiss,.guide-help {min-height:44px;min-width:44px}
+.switch:after {pointer-events:none}
+.switch {position:relative}
+.switch:before {content:"";position:absolute;inset:-8px}
+#home>* {flex-shrink:0}
+.hero {background:radial-gradient(ellipse at 82% 51%,#397469,transparent 55%),linear-gradient(147deg,#193e51,#10283d);padding:22px 18px;min-height:217px}
+.hero-copy {width:48%}
+.hero .eyebrow {letter-spacing:.12em;font-size:10px;color:#ceece0}
+.big-title {font-size:clamp(42px,12.5vw,63px);line-height:.93;margin:10px 0 14px;letter-spacing:-.065em}
+.hero .subhead {line-height:1.37;font-size:13px;color:#d1eae5}
+.hero-art {right:-5px;top:50%;transform-origin:right center;transform:translateY(-50%) rotate(-11deg) scale(.93)}
+.art-tile:nth-child(5) {background:#438374;box-shadow:0 0 22px #75efc963}
+.art-spark {animation:floatBuddy 3.2s ease-in-out infinite}
+@keyframes floatBuddy {50%{transform:translateY(-5px) rotate(6deg)}}
+.hero-art .art-star {text-shadow:0 0 16px #ffcf65}
+.home-actions button {min-height:48px}
+.profile.active {border-color:var(--aqua)}
+.modal {max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+.modal-backdrop {padding:14px}
+.character-modal {overflow:hidden}
+.character-closet {min-height:70px}
+.rail {position:absolute;top:1px;left:2px;font:800 clamp(10px,3vw,13px)/1.1 system-ui;color:#ccfff4;letter-spacing:-1px;z-index:7;text-shadow:0 1px 2px #00111d}
+.gem-order {font-size:11px;line-height:1.15;right:2px;top:auto;bottom:2px;color:#132c42;border-radius:5px;padding:1px 3px;background:#ffeab9}
+.gone+.gem-order {display:none}
+.tile.track {outline:2px solid #9affe298;outline-offset:-2px}
+.tile.track .gem.gone {visibility:hidden}
+.avatar {animation:none;width:71%;height:71%}
+.arrow.hint {outline:3px solid #ffdf87;outline-offset:-2px}
+.medals .earned {animation:bloom .33s backwards ease-out}
+.medals .earned:nth-child(2) {animation-delay:.12s}
+.medals .earned:nth-child(3) {animation-delay:.24s}
+@keyframes bloom {from{transform:scale(.3) rotate(-24deg);opacity:0}to{transform:scale(1);opacity:1}}
+@media (orientation:portrait) {
+ .controls-wrap {grid-template-columns:1fr 138px 1fr;gap:9px}
+ .dpad {height:138px;width:138px;gap:3px}
+ .quick-actions button {min-height:51px;font-size:12px}
+ .score-pill span {font-size:10px}
+ .guide {font-size:12px;line-height:1.32}
+ .guide-icon {display:none}
+ .game-feedback-slot .game-feedback {font-size:12px;padding:3px 5px;line-height:1.15}
+}
+@media (max-width:372px) {
+ .hero-art{transform:translateY(-50%) rotate(-10deg) scale(.73)}
+ .hero {padding:15px 12px;min-height:175px}
+ .guide {font-size:11px;padding:3px 4px}
+ .score-pill span {font-size:9px}
+ .quick-actions button {font-size:11px}
+}
+@media (max-height:740px) {
+ .hero {padding:14px;min-height:172px}
+ .big-title {font-size:39px}
+ .modal {padding:15px}
+ .modal h2 {font-size:24px}
+ .modal .big-icon {font-size:34px}
+ .guide {font-size:11px}
+ .hero-art {transform:translateY(-50%) rotate(-11deg) scale(.75)}
+}
+@media (prefers-contrast:more) {
+ .chapter.is-locked,.character-card.locked,.level-tile.is-locked {opacity:1}
+ .rail {background:#011829;color:white}
+ .tile,.score-pill,button {border:1px solid #bbcfdc}
+}
+/* Loopsprig, cut-paper forest */
+:root{--bg:#102937;--aqua:#bde690;--gold:#ffce67;--text:#fff3d5;--muted:#bad3cf;--mint:#b1e4cd}
+html,body{background:var(--bg)}
+body:before{display:none}
+.brand-mark{background:none;box-shadow:none;transform:none;width:30px;height:30px}
+.brand-mark svg{width:100%}
+.brand{letter-spacing:.065em;font-weight:900;font-size:13px}
+.brand small{font-size:9px;letter-spacing:.12em;color:#9fc7bf}
+.circle-btn{border:0;background:#1c4051;box-shadow:none}
+.cover{border-radius:24px;overflow:hidden;position:relative;margin:6px 0 0;background:#19374b}
+.cover>svg{width:100%;height:auto;display:block}
+.cover-buddy{animation:sway 4.6s ease-in-out infinite;transform-origin:50px 94px}
+.twinkle{animation:shine 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.cover .sprout-eyes{animation:blink 5.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,41%,45%,100%{transform:scaleY(1)}43%{transform:scaleY(.1)}}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(-2px)}}
+@keyframes shine{50%{transform:scale(.76) rotate(12deg)}}
+.primary{background:#ffcd69;color:#192f38;border-radius:18px;box-shadow:0 4px 0 #c68342;font-size:17px;font-weight:850}
+.secondary,.chapter,.score-pill,.level-tile,.setting-row,.character-card{background:#1d4050;box-shadow:0 3px 0 #091f2c;border:1px solid #335764;border-radius:15px}
+.home-actions{grid-template-columns:1fr 1fr;gap:12px;margin:15px 0 4px}
+#continueBtn{grid-column:span 2;min-height:54px}
+#closetBtn,#dailyBtn{font-size:14px;display:flex;justify-content:center;gap:8px;align-items:center;color:var(--text);padding:9px 4px}
+#closetCount{color:var(--aqua);font-size:12px}
+.section-header{margin:12px 1px 6px}
+.section-header strong{font-size:18px}
+#browseBtn{box-shadow:none;background:none;color:var(--aqua);font-size:15px!important;border:0}
+.stat-strip{background:#183747;border-radius:16px;padding:12px 0;gap:0}
+.stat{border:none;border-radius:0;border-right:1px solid #335764;background:none;padding:0}
+.stat:last-child{border:0}
+.stat span{letter-spacing:.1em;font-weight:700}
+.profile-area{margin-top:8px;padding:13px 1px 4px}
+.profile.active{box-shadow:none}
+.legal{font-size:12px;line-height:1.35;color:#afd4c8;margin-top:10px;padding-bottom:8px}
+.modal{background:#183849;box-shadow:0 6px 0 #0a1f2b;border:1px solid #3f6368}
+.score-pill{box-shadow:none;background:#193949}
+.puzzle-shell.world-0{--tile:#315865;--frame:#183e50;--rim:#46717a}
+.puzzle-shell.world-1{--tile:#416963;--frame:#224940;--rim:#608e7d}
+.puzzle-shell.world-2{--tile:#325b75;--frame:#1e4057;--rim:#6799a8}
+.puzzle-shell.world-3{--tile:#6c4f60;--frame:#432f47;--rim:#9c7773}
+.puzzle-shell.world-4{--tile:#514e79;--frame:#312e54;--rim:#847cac}
+#board{gap:5px}
+#game .puzzle-shell{background:var(--frame);border-color:var(--rim);box-shadow:0 4px 0 #081c27}
+#board .tile{background:var(--tile);box-shadow:0 3px 0 #0d222c7d;border:0;border-radius:15%}
+#board .tile:after{display:none}
+#board .track{outline-color:#ffc66e;background:#376f72}
+#board .avatar{width:86%;height:86%}
+.character-svg,.avatar .character-svg{filter:drop-shadow(0 2px 0 #11223166)}
+#board .gem{width:55%;height:55%;transform:none;animation:none;box-shadow:none;background:#ffd269;clip-path:polygon(50% 0,64% 33%,100% 50%,64% 65%,50% 100%,35% 66%,0 50%,35% 34%)}
+#board .gem:after{width:50%;left:0;top:0;height:100%;clip-path:none;background:#fff1a3}
+#board .gem.gone{visibility:hidden}
+#board .rock{background:#87a59e;border-top:4px solid #c5d5bf;box-shadow:0 4px 0 #334753;transform:rotate(-6deg);width:72%;height:64%}
+#board .exit-mark{background:#14383a;border-color:#b4e389;box-shadow:none;border-width:3px;bottom:14%}
+#board .exit-mark:after{width:34%;height:34%;left:33%;bottom:28%;background:#d5f49c;clip-path:polygon(50% 0,100% 55%,66% 55%,66% 100%,34% 100%,34% 55%,0 55%)}
+#board .exit-mark.closed{background:#264357;filter:none;border-color:#accac6;opacity:1}
+#board .exit-mark.closed:after{clip-path:none;height:15%;border-radius:4px;bottom:38%;background:#accac6}
+.arrow{background:#305969;box-shadow:0 3px 0 #091f2c;border:0;color:#fff1d1}
+.arrow.mid{background:none;box-shadow:none;color:var(--gold)}
+.arrow.hint{color:#142c40;background:#ffcd69}
+.quick-actions .secondary{font-size:13px}
+#app{padding-top:env(safe-area-inset-top,0px);padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+.modal-backdrop{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+@media (max-height:740px) {
+ .cover{max-height:190px;display:flex;align-items:center}
+ .section-header{margin-top:6px;margin-bottom:0}
+ .home-actions{margin-top:10px;gap:10px}
+ .profile-area{padding-top:7px}
+ .stat-strip{padding:9px 0}
+}
+@media(max-width:350px){.quick-actions .secondary{font-size:11px}}
+#practiceBar {background:#ffda87;color:#193243;padding:3px 8px;border-radius:9px;font-weight:750;font-size:13px;line-height:36px;text-align:center}
+#practiceBar button {border:none;border-radius:8px;margin-left:10px;background:#193243;color:white;padding:6px 14px}
+.practice #resetProfile {display:none}
+#webUpdate,#practice {font-weight:750;color:#bde690}
+#offlineLabel {display:block;padding-bottom:4px}
+#offlineLabel:before {content:""}
+#home .profile-area {margin-top:2px}
+</style></head>
+<body><div id="app">
+ <header class="topbar"><button class="brand" id="homeBrand" aria-label="Back to main menu"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#bdde81" d="M16 22Q-1 20 2 8Q17 7 16 22M16 22Q15 4 30 3Q32 20 16 22"/><path d="M16 27V18" stroke="#bdde81" stroke-width="3" stroke-linecap="round"/></svg></span><span><small>TYGR · <span id="versionTag">v1.0</span></small>LOOPSPRIG</span></button><div class="top-actions"><button class="circle-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound"></button><button class="circle-btn" id="settingsBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#c4f1df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .4 1.9l-1.9 1.9a1.7 1.7 0 0 0-1.9-.4 1.7 1.7 0 0 0-1.1 1.6h-2.8a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-1.9-1.9a1.7 1.7 0 0 0 .4-1.9A1.7 1.7 0 0 0 5.9 14H3.5v-2.8h2.4a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l1.9-1.9a1.7 1.7 0 0 0 1.9.4A1.7 1.7 0 0 0 12 5.1V2.7h2.8v2.4a1.7 1.7 0 0 0 1.1 1.6 1.7 1.7 0 0 0 1.9-.4l1.9 1.9a1.7 1.7 0 0 0-.4 1.9 1.7 1.7 0 0 0 1.6 1.1h1.6V14h-1.6a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div></header>
+ <div id="practiceBar" hidden>Practice · No scores saved <button id="endPractice">Exit</button></div><section id="home" class="screen">
+  <div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 226" width="360" height="226" role="img" aria-label="Loopsprig">
+ <rect width="360" height="226" fill="#19374b"/>
+ <circle cx="264" cy="113" r="86" fill="#224857"/>
+ <circle cx="264" cy="113" r="65" fill="#2b5660"/>
+ <path d="M0 172Q45 147 108 184Q151 204 203 167Q295 104 360 119V226H0Z" fill="#37736c"/>
+ <path d="M0 155Q40 159 100 205Q141 215 198 183Q260 137 360 159V226H0Z" fill="#28575a"/>
+ <path d="M360 37q-11 35-28 48l14-4-26 35 14-4-27 38h53M186 101q-3 18-16 30l7-1-12 19 8-1-19 32h51l-12-38 7 1-12-20 5 1Z" fill="#123443"/>
+ <path d="M0 193Q82 215 167 176Q225 149 306 163L360 160V226H0Z" fill="#163e45"/>
+ <path d="M-6 224Q23 181 89 196T206 184Q294 144 368 192V239H-6" fill="#0e2c37"/>
+ <g fill="#fcf1c8"><circle cx="19" cy="26" r="1.5"/><circle cx="148" cy="24" r="1.7"/><circle cx="238" cy="26" r="1.5"/><circle cx="288" cy="43" r="1.7"/><circle cx="324" cy="27" r="2"/><circle cx="197" cy="65" r="1.4"/><circle cx="168" cy="95" r="1.3"/><circle cx="23" cy="170" r="1.8"/><circle cx="346" cy="142" r="1.7"/></g>
+ <path d="M314 78Q335 65 316 49Q299 34 286 44" stroke="#fbda86" stroke-width="1.7" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/>
+ <g fill="#ffcf60"><path d="M311 60Q314 73 327 75Q314 78 311 91Q308 78 295 75Q309 73 311 60" class="twinkle"/><path d="M207 26Q208 33 216 35Q209 36 207 44Q205 36 198 35Q206 34 207 26M181 41l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
+ <g transform="translate(21 37) rotate(-5 78 65)" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <g stroke="#fff1d1" stroke-width="11">
+   <path d="M15 5Q11 23 12 51L37 49"/>
+   <path d="M64 21C45 15 40 52 58 52C75 54 80 24 64 21ZM99 20C81 16 76 53 93 52C114 52 116 23 99 20Z"/>
+   <path d="M123 21L121 64M124 33C135 9 155 20 149 40Q144 56 123 49"/>
+  </g>
+  <g stroke="#ffcc66" stroke-width="10">
+   <path d="M24 79C9 71-2 86 13 91C35 97 20 112 3 104M40 77L37 121M41 87C54 65 69 81 62 96Q56 108 39 103M77 78L75 105M77 91Q82 75 92 77M104 80L102 105M143 80Q123 71 117 93C115 110 135 110 144 91M145 79L142 111Q139 131 117 121"/>
+  </g>
+  <path d="M104 70Q101 56 116 56Q116 69 104 70" fill="#ace277"/>
+ </g>
+ <ellipse cx="256" cy="171" rx="57" ry="8" fill="#0a2632"/>
+ <g transform="translate(192 53) scale(1.27)"><g id="heroCharacter" class="cover-buddy"><g stroke-linecap="round" stroke-linejoin="round">
+ <path d="M50 41Q50 23 55 16" stroke="#234638" stroke-width="6" fill="none"/>
+ <path d="M51 25Q47 3 15 10Q16 33 51 25" fill="#8fcf5d" stroke="#143d39" stroke-width="2.7"/>
+ <path d="M50 25Q58 -1 84 6Q80 30 50 25" fill="#b3e164" stroke="#143d39" stroke-width="2.7"/>
+ <path d="M50 36Q52 16 72 12M50 26Q41 17 26 15" fill="none" stroke="#4d9448" stroke-width="2.6"/>
+ <path d="M21 74Q10 85 18 92Q25 98 38 89L67 89Q82 97 85 89Q88 83 77 75" fill="#e4753e" stroke="#352e38" stroke-width="3"/>
+ <path d="M18 47Q34 41 45 30Q49 26 55 30Q65 40 80 41Q90 42 86 52Q96 58 92 67Q89 74 82 74Q77 93 44 91Q14 89 13 73Q-2 65 11 53Q8 46 18 47Z" fill="#fa8b48" stroke="#352e38" stroke-width="3.2"/>
+ <path d="M15 54Q16 46 23 47Q39 42 50 31Q63 42 77 43Q84 43 82 50Q71 51 65 50Q46 39 23 56Z" fill="#ffb747"/>
+ <path d="M17 66C20 45 39 48 51 39C62 48 81 43 84 63C86 81 71 88 51 88C31 88 15 82 17 66" fill="#ffdb85"/>
+ <path d="M22 64Q24 53 35 53" fill="none" stroke="#fff1b0" stroke-width="3.4"/>
+ <g fill="#352e38" class="sprout-eyes"><ellipse cx="36" cy="62" rx="3.6" ry="5.9"/><ellipse cx="64" cy="60" rx="3.6" ry="5.9"/></g>
+ <path d="M45 67Q50 73 55 66" fill="none" stroke="#352e38" stroke-width="3"/>
+ <path d="M24 71l6-1M71 68l6-1" stroke="#fa885d" stroke-width="4.5"/>
+ <path d="M15 71Q17 77 25 76M82 68Q80 74 73 74" fill="none" stroke="#f6a34d" stroke-width="3.8"/>
+</g></g></g>
+ <g fill="#398075"><path d="M-5 225V179Q20 184 24 212Q16 181 30 180Q44 179 42 214Q57 192 69 202L67 226ZM285 226Q284 209 303 190Q310 194 309 211Q319 166 333 169Q346 173 331 205Q353 177 367 183L362 226Z"/></g>
+ <path d="M0 205Q18 203 33 225Q37 201 44 204Q55 205 48 225M319 227Q313 207 321 202Q329 199 332 218Q344 197 362 202V229" fill="#245359"/>
+ <path d="M92 208l-6-6m12 6 2-9m81-5-2-6m8 6 5-5m66 13 5-6" fill="none" stroke="#539682" stroke-width="3" stroke-linecap="round"/>
+ <g fill="#ffcc66"><circle cx="73" cy="192" r="2.5"/><circle cx="289" cy="185" r="3"/><circle cx="141" cy="204" r="1.8"/><circle cx="333" cy="164" r="3"/></g>
+</svg>
+</div>
+  <div class="home-actions"><button class="primary" id="continueBtn">Continue adventure →</button><button class="secondary" id="dailyBtn">✧ &nbsp; Today's little challenge</button><button class="secondary closet-entry" id="closetBtn">Friends <span id="closetCount">1 / 7</span></button></div>
+  <div class="section-header row"><div><strong>Your journey</strong></div><button class="secondary" id="browseBtn" style="font-size:12px;padding:10px">Worlds ›</button></div>
+  <div class="stat-strip"><div class="stat"><b id="clearedStat">0</b><span>SOLVED</span></div><div class="stat"><b id="medalStat">0</b><span>STARS</span></div><div class="stat"><b>80</b><span>PUZZLES</span></div></div>
+  <div class="profile-area"><div class="eyebrow">Who's playing?</div><div class="profile-list" id="profiles"></div></div><p class="legal"><span id="offlineLabel" role="status">Preparing offline play…</span></p>
+ </section>
+ <section id="chapters" class="screen hidden"><div class="screen-heading"><span class="eyebrow">Choose your journey</span><h1>Five tiny worlds.</h1><p class="subhead">Solve puzzles in order. Earn stars to open each new world.</p></div><div id="worldProgress" class="unlock-progress"></div><div id="chapterList" class="chapters"></div><div class="footer-note">80 puzzles · Work at your own pace</div></section>
+ <section id="levels" class="screen hidden"><div class="screen-heading"><span class="eyebrow">Pick your puzzle</span><h1 id="levelChapterTitle">First Light</h1><p class="subhead" id="levelChapterDesc"></p></div><div class="chapter-select" id="chapterChips"></div><div class="level-gate" id="levelGate"></div><div id="levelGrid" class="level-list"></div><button class="secondary" id="backChapters">← Back to worlds</button></section>
+ <section id="game" class="screen hidden">
+   <div class="level-header"><div class="level-label"><div class="eyebrow" id="worldLabel">WORLD 1 • PUZZLE 1</div><h1 id="levelTitle">The First Spark</h1><p id="levelSubtitle">Collect every glow to open the doorway.</p></div><div class="level-tools"><button class="circle-btn" id="reopenGuide" type="button" title="Show puzzle instructions" aria-label="Show puzzle instructions">?</button><button class="circle-btn" id="exitGame" aria-label="Exit to levels">✕</button></div></div>
+   <div class="score-bar"><div class="score-pill"><span>MOVES USED</span><b id="movesUsed">0</b></div><div class="score-pill"><span>PERFECT PATH</span><b class="gold" id="parNum">2</b></div><div class="score-pill"><span>MOVE LIMIT</span><b class="mint" id="budgetNum">6</b></div></div>
+   <div class="guide" id="gameGuide"><span class="guide-icon">✦</span><span id="guideText" class="guide-copy">Collect all glows to open the doorway. Move one tile at a time.</span><button id="wrapHelp" class="guide-help" type="button" title="See how edges connect" aria-label="How do edge hops work?">?</button><button id="dismissGuide" class="guide-dismiss" type="button" aria-label="Hide these instructions">Got it</button></div><div class="puzzle-shell"><div id="board" class="board" role="group" aria-label="Sliding puzzle board"></div></div>
+   <div class="sr" id="narration" aria-live="polite" aria-atomic="true"></div><div class="puzzle-foot"><div class="collect" id="collectBar"></div><div class="moves-left">Moves left: <strong id="leftNum">6</strong></div></div>
+   <div class="controls-wrap"><div class="quick-actions"><button class="secondary" id="undoBtn">↶ &nbsp; Undo</button><button class="secondary" id="hintBtn">✧ &nbsp; Hint</button></div><div class="dpad"><button class="arrow up" data-dir="U" aria-label="Slide up">↑</button><button class="arrow left" data-dir="L" aria-label="Slide left">←</button><span class="arrow mid">✦</span><button class="arrow right" data-dir="R" aria-label="Slide right">→</button><button class="arrow down" data-dir="D" aria-label="Slide down">↓</button></div><div class="quick-actions"><button class="secondary" id="restartBtn">↻ &nbsp; Retry</button><button class="secondary" id="levelBtn">▦ &nbsp; Levels</button></div></div>
+   <div class="game-feedback-slot" id="feedbackSlot"><div class="game-feedback hidden" id="gameFeedback" role="status" aria-live="polite"></div></div>
+   <p class="tip">Swipe on the board, tap an arrow, or use keyboard arrow keys.<br>There's no timer. Think it through!</p>
+ </section>
+ <section id="settings" class="screen hidden"><div class="screen-heading"><span class="eyebrow">Make yourself at home</span><h1>Settings</h1></div><div class="settings-panel"><button class="setting-row character-setting" id="chooseCharacter" type="button"><span><strong>Choose a companion</strong><span class="small">Meet the characters you have unlocked</span></span><span>✦</span></button><div class="setting-row"><div><strong>Sound effects</strong><div class="small">Original, gentle little sounds</div></div><button id="soundToggle" class="switch on" aria-label="Toggle sound effects" aria-pressed="true"></button></div><div class="setting-row hidden"><div><strong>Haptics</strong><div class="small">Where supported by your device</div></div><button id="vibeToggle" class="switch on" aria-label="Toggle vibration" aria-pressed="true"></button></div>  <div class="setting-row"><div><strong>Reduce motion</strong><div class="small">Turn off extra effects if motion feels distracting</div></div><button class="switch" id="motionToggle" aria-label="Reduce motion" aria-pressed="false"></button></div>
+  <button class="setting-row" id="howToPlay" type="button"><span><strong>How to play</strong><div class="small">Collect glows, find the exit, and learn edge hops</div></span><span aria-hidden="true" class="update-arrow">?</span></button>
+  <button class="setting-row" id="privacyBtn"><span><strong>Privacy</strong><span class="small">How your progress is stored</span></span><span aria-hidden="true">›</span></button>
+  <button id="practice" class="setting-row">Practice any puzzle</button><button id="webUpdate" class="setting-row">Check for updates</button><button class="setting-row" id="resetProfile"><span><strong>Reset current player's progress</strong><div class="small">Other profiles stay untouched</div></span><span>↻</span></button><button class="secondary" id="settingsBack">← Back</button></div><p class="footer-note">Progress stays on this device. Clearing website data can erase your saves.<br>Loopsprig · Safari playtest · 1.0.1</p></section>
+</div>
+<div id="modalLayer" class="modal-backdrop hidden"></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>'use strict';
+const LEVELS = [{"n":5,"start":12,"shards":[13],"exit":14,"walls":[],"title":"The First Spark","chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":2,"limit":6,"hint":"RR"},{"n":5,"start":15,"shards":[22],"exit":18,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":5,"limit":9,"title":"The Lantern Turn","hint":"RRDUR"},{"n":5,"start":11,"shards":[17],"exit":2,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":4,"limit":8,"title":"A Longer Way Home","hint":"RDDD"},{"n":5,"start":21,"shards":[16,9],"exit":19,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":7,"limit":11,"title":"Pocket of Sunshine","hint":"UUULLDD"},{"n":5,"start":22,"shards":[14,7],"exit":9,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":6,"limit":10,"title":"Golden Shortcut","hint":"DDRRDU"},{"n":5,"start":19,"shards":[23,0],"exit":1,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":6,"limit":10,"title":"A Little Detour","hint":"DLRRDR"},{"n":5,"start":10,"shards":[23,12],"exit":4,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":7,"limit":11,"title":"Around the Bend","hint":"RRRDDRD"},{"n":5,"start":0,"shards":[5,7],"exit":15,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":7,"limit":11,"title":"Starry Shortcut","hint":"RRDLLDD"},{"n":5,"start":15,"shards":[8,1,13],"exit":18,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":8,"limit":12,"title":"A Clever Loop","hint":"RDDRRDDD"},{"n":5,"start":23,"shards":[21,9,13],"exit":17,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":10,"limit":14,"title":"Follow the Shimmer","hint":"UUURUURRUR"},{"n":5,"start":11,"shards":[1,9,14],"exit":23,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":9,"limit":13,"title":"Borrowed Steps","hint":"UUDLLDDDL"},{"n":5,"start":8,"shards":[23,5,18],"exit":14,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":9,"limit":13,"title":"Twice Around","hint":"UUUUURRDL"},{"n":5,"start":6,"shards":[16,8,23],"exit":18,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":9,"limit":13,"title":"Almost There","hint":"RRUUULLRR"},{"n":5,"start":19,"shards":[22,20,6],"exit":18,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":10,"limit":14,"title":"Quiet Zigzag","hint":"RDRDDUURUR"},{"n":5,"start":9,"shards":[18,1,12],"exit":10,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":11,"limit":15,"title":"Chasing Dawn","hint":"URRUURRULLL"},{"n":5,"start":0,"shards":[11,7,18],"exit":1,"walls":[],"chapter":0,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":11,"limit":15,"title":"First Light Finale","hint":"UULLUULDLUU"},{"n":5,"start":6,"shards":[1,19,21],"exit":18,"walls":[14,9,16],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":6,"limit":10,"title":"Mossy Footsteps","hint":"UULULL"},{"n":5,"start":8,"shards":[4,10,20],"exit":15,"walls":[1,3],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":7,"limit":11,"title":"Pebble Path","hint":"RUURUUD"},{"n":5,"start":8,"shards":[14,9,3],"exit":11,"walls":[5,17],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":6,"limit":10,"title":"The Long Way Around","hint":"URDDRR"},{"n":5,"start":12,"shards":[7,1,8],"exit":24,"walls":[14,13,10],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":8,"limit":12,"title":"A Stone’s Throw","hint":"URULLULL"},{"n":5,"start":16,"shards":[10,11,13],"exit":4,"walls":[17,23,0],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":7,"limit":11,"title":"Garden Gate","hint":"ULLLUUR"},{"n":5,"start":2,"shards":[5,0,18],"exit":19,"walls":[3,20,8],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":8,"limit":12,"title":"Between the Boulders","hint":"LLDDDLLR"},{"n":5,"start":18,"shards":[2,4,0],"exit":23,"walls":[13,14,16],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":8,"limit":12,"title":"Hidden Crossing","hint":"RDDRRRUR"},{"n":5,"start":7,"shards":[1,16,8],"exit":3,"walls":[19,22],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":9,"limit":13,"title":"Stone Circle","hint":"ULUUUURRU"},{"n":5,"start":18,"shards":[5,20,11],"exit":12,"walls":[15,21,19],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":8,"limit":12,"title":"Under the Arch","hint":"DRRDDRDR"},{"n":5,"start":2,"shards":[18,0,14],"exit":11,"walls":[22,12,4],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":10,"limit":14,"title":"Rocks in the Road","hint":"LLUULLURRR"},{"n":5,"start":14,"shards":[8,16,22],"exit":9,"walls":[1,6],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":9,"limit":13,"title":"Moss & Moonlight","hint":"RRDRDRDDR"},{"n":5,"start":4,"shards":[12,5,24],"exit":20,"walls":[2,22,0],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":10,"limit":14,"title":"The Secret Clearing","hint":"DRRRDRRDDR"},{"n":5,"start":1,"shards":[24,14,2],"exit":3,"walls":[19,7,23],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":10,"limit":14,"title":"Winding Moss","hint":"RRRUDDDUUL"},{"n":5,"start":17,"shards":[12,14,8],"exit":20,"walls":[5,19,13,9],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":11,"limit":15,"title":"The Old Wall","hint":"UURLDLLLRDD"},{"n":5,"start":17,"shards":[7,10,24],"exit":16,"walls":[6,12,2],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":13,"limit":17,"title":"Among Giants","hint":"RUULRUURUURRD"},{"n":5,"start":1,"shards":[9,12,24],"exit":8,"walls":[11,20,7,4],"chapter":1,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{},"portals":{},"par":12,"limit":16,"title":"Garden’s Heart","hint":"UURURRDDUUUL"},{"n":5,"start":18,"shards":[2,22,17],"exit":14,"walls":[9,15],"chapter":2,"ordered":false,"lockR":[1],"lockC":[],"oneR":{},"oneC":{"0":-1},"portals":{},"par":7,"limit":12,"title":"The First Rail","hint":"LDDRDDR"},{"n":5,"start":3,"shards":[6,2,1],"exit":18,"walls":[24,4],"chapter":2,"ordered":false,"lockR":[4],"lockC":[],"oneR":{},"oneC":{"2":-1},"portals":{},"par":7,"limit":12,"title":"Frosted Tracks","hint":"LLDRRDD"},{"n":5,"start":6,"shards":[7,0,8],"exit":2,"walls":[9,19,11,15],"chapter":2,"ordered":false,"lockR":[],"lockC":[],"oneR":{"2":1},"oneC":{"1":-1},"portals":{},"par":7,"limit":12,"title":"A One-Way Wish","hint":"ULLLDLU"},{"n":5,"start":1,"shards":[9,14,8],"exit":17,"walls":[15,4,24],"chapter":2,"ordered":false,"lockR":[],"lockC":[],"oneR":{},"oneC":{"1":1,"4":1},"portals":{},"par":8,"limit":13,"title":"Frozen Turn","hint":"RRDRDDLL"},{"n":5,"start":22,"shards":[10,20,14],"exit":19,"walls":[9,24,13],"chapter":2,"ordered":false,"lockR":[],"lockC":[],"oneR":{"1":1},"oneC":{},"portals":{},"par":6,"limit":11,"title":"Against the Current","hint":"LLUULD"},{"n":5,"start":4,"shards":[8,15,20],"exit":9,"walls":[23,18,16],"chapter":2,"ordered":false,"lockR":[2],"lockC":[],"oneR":{},"oneC":{"3":1},"portals":{},"par":8,"limit":13,"title":"An Icy Shortcut","hint":"URUUULLR"},{"n":5,"start":7,"shards":[22,13,11],"exit":3,"walls":[8,4,15],"chapter":2,"ordered":false,"lockR":[3],"lockC":[0],"oneR":{},"oneC":{"1":-1},"portals":{},"par":9,"limit":14,"title":"The Locked Lane","hint":"DRLLRDDRD"},{"n":5,"start":11,"shards":[8,23,5],"exit":19,"walls":[13,14],"chapter":2,"ordered":false,"lockR":[4],"lockC":[2],"oneR":{},"oneC":{"3":-1},"portals":{},"par":8,"limit":13,"title":"Cold Crossing","hint":"ULLLUUUR"},{"n":5,"start":20,"shards":[10,15,23],"exit":3,"walls":[7,13,14,8],"chapter":2,"ordered":false,"lockR":[],"lockC":[0],"oneR":{"4":1},"oneC":{},"portals":{},"par":11,"limit":16,"title":"Slipstream","hint":"RUULRDLLLDD"},{"n":5,"start":12,"shards":[3,15,4],"exit":0,"walls":[22,18],"chapter":2,"ordered":false,"lockR":[],"lockC":[1],"oneR":{"0":-1},"oneC":{},"portals":{},"par":10,"limit":15,"title":"Snowbound Steps","hint":"DLLDDLLLLL"},{"n":5,"start":21,"shards":[9,17,4],"exit":20,"walls":[18,8,7,16],"chapter":2,"ordered":false,"lockR":[1],"lockC":[],"oneR":{"1":-1},"oneC":{"2":1},"portals":{},"par":11,"limit":16,"title":"The Wrong Way","hint":"DLLDDLLDDLL"},{"n":5,"start":10,"shards":[17,3,13],"exit":11,"walls":[23,6,2,8],"chapter":2,"ordered":false,"lockR":[3],"lockC":[],"oneR":{},"oneC":{"4":1},"portals":{},"par":12,"limit":17,"title":"Across the Ice","hint":"UULLRDDLLDUL"},{"n":5,"start":10,"shards":[8,17,3],"exit":21,"walls":[1,22],"chapter":2,"ordered":false,"lockR":[2],"lockC":[3],"oneR":{},"oneC":{"3":-1,"4":1},"portals":{},"par":12,"limit":17,"title":"The Long Thaw","hint":"UULLRDLLDDLD"},{"n":5,"start":10,"shards":[2,19,21],"exit":18,"walls":[12,11,24,6],"chapter":2,"ordered":false,"lockR":[3],"lockC":[2],"oneR":{"1":-1,"3":-1},"oneC":{},"portals":{},"par":12,"limit":17,"title":"Northern Lights","hint":"LDUUULLLURRU"},{"n":5,"start":21,"shards":[16,23,9],"exit":22,"walls":[11,17,10,12],"chapter":2,"ordered":false,"lockR":[],"lockC":[4],"oneR":{"2":-1},"oneC":{"3":1},"portals":{},"par":11,"limit":16,"title":"The Last Switch","hint":"UDRRDDRLLUU"},{"n":5,"start":9,"shards":[20,4,2],"exit":1,"walls":[10,0],"chapter":2,"ordered":false,"lockR":[0],"lockC":[3],"oneR":{"4":1},"oneC":{"4":1},"portals":{},"par":14,"limit":19,"title":"Railrunner","hint":"DDDDDLLUURRRRD"},{"n":5,"start":12,"shards":[11,10,0],"exit":3,"walls":[20,4,22],"chapter":3,"ordered":true,"lockR":[4],"lockC":[2],"oneR":{},"oneC":{"3":-1},"portals":{},"par":7,"limit":12,"title":"One, Then Two","hint":"LLUURRR"},{"n":5,"start":21,"shards":[19,14,5],"exit":10,"walls":[24,2,0,20],"chapter":3,"ordered":true,"lockR":[],"lockC":[2],"oneR":{"1":1},"oneC":{"3":1},"portals":{},"par":7,"limit":12,"title":"The Golden Order","hint":"ULLUURD"},{"n":5,"start":4,"shards":[3,19,16],"exit":10,"walls":[18,9,20],"chapter":3,"ordered":true,"lockR":[],"lockC":[3],"oneR":{"1":1},"oneC":{},"portals":{},"par":8,"limit":13,"title":"Three Little Lights","hint":"LRUURRUL"},{"n":5,"start":4,"shards":[15,20,14],"exit":8,"walls":[9,5,2,6],"chapter":3,"ordered":true,"lockR":[],"lockC":[1],"oneR":{"4":-1},"oneC":{},"portals":{},"par":9,"limit":14,"title":"First Things First","hint":"UURDUULLU"},{"n":5,"start":14,"shards":[13,18,22],"exit":3,"walls":[10,8,6,24],"chapter":3,"ordered":true,"lockR":[],"lockC":[],"oneR":{"0":1,"3":-1},"oneC":{},"portals":{},"par":6,"limit":11,"title":"Counting Stars","hint":"LDDLRD"},{"n":5,"start":2,"shards":[24,22,1],"exit":6,"walls":[5,17,19,23,14],"chapter":3,"ordered":true,"lockR":[],"lockC":[],"oneR":{"4":-1},"oneC":{},"portals":{},"par":10,"limit":15,"title":"The Clever Sequence","hint":"RRUDLLUDLD"},{"n":5,"start":6,"shards":[17,14,15],"exit":21,"walls":[16,10,0],"chapter":3,"ordered":true,"lockR":[2],"lockC":[3],"oneR":{"2":1},"oneC":{},"portals":{},"par":10,"limit":15,"title":"Numbered Paths","hint":"RDDRRUDRDR"},{"n":5,"start":3,"shards":[0,20,18],"exit":4,"walls":[22,24,11],"chapter":3,"ordered":true,"lockR":[1],"lockC":[],"oneR":{"0":-1},"oneC":{},"portals":{},"par":11,"limit":16,"title":"A Different Order","hint":"LLLUULLURUU"},{"n":5,"start":1,"shards":[23,24,10],"exit":6,"walls":[7,8,15],"chapter":3,"ordered":true,"lockR":[],"lockC":[1],"oneR":{},"oneC":{"1":1,"4":-1},"portals":{},"par":9,"limit":14,"title":"Three in a Row","hint":"RURRUURUR"},{"n":5,"start":3,"shards":[7,18,9],"exit":8,"walls":[12,4,20,15],"chapter":3,"ordered":true,"lockR":[],"lockC":[],"oneR":{},"oneC":{"1":-1},"portals":{},"par":9,"limit":14,"title":"The Missing First","hint":"DLRDDUURL"},{"n":5,"start":2,"shards":[12,23,22],"exit":9,"walls":[11,1,6],"chapter":3,"ordered":true,"lockR":[],"lockC":[],"oneR":{},"oneC":{"1":-1},"portals":{},"par":10,"limit":15,"title":"A Three-Step Dance","hint":"DDRDDLRRDD"},{"n":5,"start":22,"shards":[14,7,11],"exit":15,"walls":[9,17,20],"chapter":3,"ordered":true,"lockR":[3],"lockC":[1],"oneR":{"0":1},"oneC":{"1":1},"portals":{},"par":11,"limit":16,"title":"Lights in Line","hint":"RUURLULDLLD"},{"n":5,"start":24,"shards":[9,16,10],"exit":21,"walls":[11,20,3,6],"chapter":3,"ordered":true,"lockR":[],"lockC":[1],"oneR":{"1":-1},"oneC":{"1":1},"portals":{},"par":13,"limit":18,"title":"Out of Sequence","hint":"DDDRDRLUDRRDL"},{"n":5,"start":14,"shards":[11,12,9],"exit":6,"walls":[22,10,13,19],"chapter":3,"ordered":true,"lockR":[],"lockC":[],"oneR":{"0":-1,"1":-1},"oneC":{},"portals":{},"par":13,"limit":18,"title":"Careful Counting","hint":"ULLDLRULLLLLL"},{"n":5,"start":1,"shards":[16,23,4],"exit":22,"walls":[0,7,3,12],"chapter":3,"ordered":true,"lockR":[1],"lockC":[1],"oneR":{"1":1,"3":-1},"oneC":{},"portals":{},"par":13,"limit":18,"title":"The Final Number","hint":"RUULLDLLRDULL"},{"n":5,"start":0,"shards":[18,9,5],"exit":24,"walls":[7,8,2,20],"chapter":3,"ordered":true,"lockR":[1],"lockC":[2],"oneR":{"0":-1},"oneC":{},"portals":{},"par":13,"limit":18,"title":"Order from Chaos","hint":"LUULURUDRUULU"},{"n":6,"start":35,"shards":[10,22,23],"exit":11,"walls":[20,15,7,14,26,27],"chapter":4,"ordered":true,"lockR":[0],"lockC":[3],"oneR":{"4":-1},"oneC":{},"portals":{"24":32,"32":24},"par":8,"limit":14,"title":"Through the Ring","hint":"DDLDDRUU"},{"n":6,"start":19,"shards":[8,15,10],"exit":7,"walls":[0,35,5,12,25,21],"chapter":4,"ordered":true,"lockR":[3],"lockC":[],"oneR":{"4":1},"oneC":{},"portals":{"6":11,"11":6},"par":9,"limit":15,"title":"Twinning Moons","hint":"UURRDURRR"},{"n":6,"start":23,"shards":[29,19,20],"exit":31,"walls":[35,9,12,0,16,8],"chapter":4,"ordered":true,"lockR":[],"lockC":[1],"oneR":{},"oneC":{"3":1,"4":1},"portals":{"2":14,"14":2},"par":8,"limit":14,"title":"The Far Side","hint":"DURRRUUL"},{"n":6,"start":29,"shards":[16,17,13],"exit":32,"walls":[7,35,11,2,15,33],"chapter":4,"ordered":true,"lockR":[4],"lockC":[0],"oneR":{},"oneC":{"4":1},"portals":{"1":24,"24":1},"par":10,"limit":16,"title":"Across the Night","hint":"UULRRRRDDD"},{"n":6,"start":15,"shards":[32,30,0],"exit":29,"walls":[21,17,22,33,18],"chapter":4,"ordered":true,"lockR":[],"lockC":[3],"oneR":{"3":1},"oneC":{},"portals":{"9":34,"34":9},"par":10,"limit":16,"title":"Midnight Mirror","hint":"LUUULLDUUL"},{"n":6,"start":30,"shards":[5,3,7],"exit":19,"walls":[14,27,21,10,24,11],"chapter":4,"ordered":true,"lockR":[0],"lockC":[],"oneR":{},"oneC":{"0":-1,"1":1},"portals":{"29":33,"33":29},"par":10,"limit":16,"title":"Purple Passage","hint":"LDUUDDLLDD"},{"n":6,"start":13,"shards":[19,9,8],"exit":18,"walls":[26,0,22,6,14,1],"chapter":4,"ordered":true,"lockR":[2],"lockC":[2],"oneR":{"2":-1},"oneC":{},"portals":{"21":24,"24":21},"par":10,"limit":16,"title":"A Fold in Space","hint":"DUURRLRDDU"},{"n":6,"start":10,"shards":[20,27,18],"exit":5,"walls":[3,28,12,14,7],"chapter":4,"ordered":true,"lockR":[4],"lockC":[1],"oneR":{"0":-1},"oneC":{},"portals":{"16":19,"19":16},"par":12,"limit":18,"title":"The Hidden Pair","hint":"DRRDUURLRURU"},{"n":6,"start":30,"shards":[31,34,16],"exit":5,"walls":[13,17,10,24,15],"chapter":4,"ordered":true,"lockR":[],"lockC":[3],"oneR":{},"oneC":{"0":1},"portals":{"0":14,"14":0},"par":12,"limit":18,"title":"Orbit’s Secret","hint":"RRRRUUUDRDDD"},{"n":6,"start":17,"shards":[19,7,28],"exit":27,"walls":[33,0,1,16,10,18,22],"chapter":4,"ordered":true,"lockR":[1],"lockC":[],"oneR":{"0":1,"4":-1},"oneC":{},"portals":{"3":15,"15":3},"par":12,"limit":18,"title":"Echoing Light","hint":"RRDUUDRRRUUL"},{"n":6,"start":20,"shards":[4,11,15],"exit":16,"walls":[28,23,7,35,13,27],"chapter":4,"ordered":true,"lockR":[1],"lockC":[],"oneR":{"3":-1},"oneC":{},"portals":{"2":32,"32":2},"par":10,"limit":16,"title":"Second Sight","hint":"DDRRRDDLLR"},{"n":6,"start":12,"shards":[24,13,27],"exit":34,"walls":[16,33,18,6,8],"chapter":4,"ordered":true,"lockR":[1],"lockC":[],"oneR":{"1":-1},"oneC":{},"portals":{"22":23,"23":22},"par":13,"limit":19,"title":"Under Two Moons","hint":"RDDLRUURRDDRD"},{"n":6,"start":5,"shards":[32,9,21],"exit":18,"walls":[11,30,4,28,27],"chapter":4,"ordered":true,"lockR":[],"lockC":[1],"oneR":{},"oneC":{"2":1},"portals":{"19":25,"25":19},"par":12,"limit":18,"title":"A Curious Crossing","hint":"ULLLRDDDDRRR"},{"n":6,"start":34,"shards":[22,6,32],"exit":25,"walls":[12,11,0,35,33],"chapter":4,"ordered":true,"lockR":[5],"lockC":[],"oneR":{},"oneC":{"0":-1},"portals":{"8":19,"19":8},"par":13,"limit":19,"title":"Between Worlds","hint":"UURRRLLRURUUL"},{"n":6,"start":35,"shards":[13,23,12],"exit":9,"walls":[22,6,3,11,7,32],"chapter":4,"ordered":true,"lockR":[],"lockC":[3],"oneR":{"0":1},"oneC":{"3":1},"portals":{"27":33,"33":27},"par":14,"limit":20,"title":"Into the Glow","hint":"UUURRDLLURRRUR"},{"n":6,"start":27,"shards":[30,25,10],"exit":13,"walls":[34,16,24,9,28,14,11],"chapter":4,"ordered":true,"lockR":[2],"lockC":[],"oneR":{"2":1},"oneC":{},"portals":{"1":33,"33":1},"par":15,"limit":21,"title":"The Last Spark","hint":"DULRUDDDRDULUDD"}];
+const CHAPTERS=[{name:'First Light',desc:'Take your first steps',symbol:'✦',tone:'#ffe4a3',rule:'Swipe or tap an arrow. Collect every gold spark, then reach the door. Opposite edges connect.' },{name:'Stone Garden',desc:'Navigate around the old stones',symbol:'◆',tone:'#a7c0c5',rule:'Stones never move. You cannot slide your spark into a stone. Find the open paths.'},{name:'Frozen Rails',desc:'Watch the rails',symbol:'➜',tone:'#9de8db',rule:'Follow the arrows. ↔× blocks left and right. ↕× blocks up and down.'},{name:'In the Right Order',desc:'Catch each numbered glow in turn',symbol:'Ⅲ',tone:'#f4c49b',rule:'Now glows have numbers. Catch them in order (1, 2, 3) before entering the doorway.'},{name:'Moonshift',desc:'Mystery portals change the route',symbol:'◎',tone:'#ddaefa',rule:'Purple rings are portals! Land on one to jump to its twin. Glows still must be collected in order.'}];
+
+/* All character art is deterministic local vector drawing, not third-party assets. */
+const WORLD_STARS=[0,24,52,84,120];
+const CHARACTERS=[
+ {id:'glowbud',name:'Glowbud',about:'A happy little sprout.',unlocked:'Your first friend'},
+ {id:'bloop',name:'Bloop',about:'A bubbly explorer.',unlocked:'Open World 2'},
+ {id:'pebble',name:'Pebble',about:'A brave stone buddy.',unlocked:'Open World 3'},
+ {id:'nova',name:'Nova',about:'A curious star cat.',unlocked:'Open World 4'},
+ {id:'glint',name:'Glint',about:'A bright crystal friend.',unlocked:'Open World 5'},
+ {id:'starbean',name:'Starbean',about:'The golden final friend.',unlocked:'Finish all 80 puzzles'},
+ {id:'pip',name:'Pip',about:'A very tiny robot.',unlocked:'Earn 180 stars'}
+];
+const characterEyes='<ellipse cx="40" cy="55" rx="3.8" ry="5" fill="#24354a"/><ellipse cx="61" cy="55" rx="3.8" ry="5" fill="#24354a"/><circle cx="41" cy="53" r="1.2" fill="#fff"/><circle cx="62" cy="53" r="1.2" fill="#fff"/>';
+const characterSmile='<path d="M45 66 Q51 71 56 65" stroke="#91565d" stroke-width="3" stroke-linecap="round" fill="none"/>';
+const characterCheeks='<ellipse cx="30" cy="64" rx="6" ry="3.6" fill="#ff899f" opacity=".48"/><ellipse cx="70" cy="64" rx="6" ry="3.6" fill="#ff899f" opacity=".48"/>';
+const CHARACTER_ART={
+ glowbud:"<g stroke-linecap=\"round\" stroke-linejoin=\"round\">\n <path d=\"M50 41Q50 23 55 16\" stroke=\"#234638\" stroke-width=\"6\" fill=\"none\"/>\n <path d=\"M51 25Q47 3 15 10Q16 33 51 25\" fill=\"#8fcf5d\" stroke=\"#143d39\" stroke-width=\"2.7\"/>\n <path d=\"M50 25Q58 -1 84 6Q80 30 50 25\" fill=\"#b3e164\" stroke=\"#143d39\" stroke-width=\"2.7\"/>\n <path d=\"M50 36Q52 16 72 12M50 26Q41 17 26 15\" fill=\"none\" stroke=\"#4d9448\" stroke-width=\"2.6\"/>\n <path d=\"M21 74Q10 85 18 92Q25 98 38 89L67 89Q82 97 85 89Q88 83 77 75\" fill=\"#e4753e\" stroke=\"#352e38\" stroke-width=\"3\"/>\n <path d=\"M18 47Q34 41 45 30Q49 26 55 30Q65 40 80 41Q90 42 86 52Q96 58 92 67Q89 74 82 74Q77 93 44 91Q14 89 13 73Q-2 65 11 53Q8 46 18 47Z\" fill=\"#fa8b48\" stroke=\"#352e38\" stroke-width=\"3.2\"/>\n <path d=\"M15 54Q16 46 23 47Q39 42 50 31Q63 42 77 43Q84 43 82 50Q71 51 65 50Q46 39 23 56Z\" fill=\"#ffb747\"/>\n <path d=\"M17 66C20 45 39 48 51 39C62 48 81 43 84 63C86 81 71 88 51 88C31 88 15 82 17 66\" fill=\"#ffdb85\"/>\n <path d=\"M22 64Q24 53 35 53\" fill=\"none\" stroke=\"#fff1b0\" stroke-width=\"3.4\"/>\n <g fill=\"#352e38\" class=\"sprout-eyes\"><ellipse cx=\"36\" cy=\"62\" rx=\"3.6\" ry=\"5.9\"/><ellipse cx=\"64\" cy=\"60\" rx=\"3.6\" ry=\"5.9\"/></g>\n <path d=\"M45 67Q50 73 55 66\" fill=\"none\" stroke=\"#352e38\" stroke-width=\"3\"/>\n <path d=\"M24 71l6-1M71 68l6-1\" stroke=\"#fa885d\" stroke-width=\"4.5\"/>\n <path d=\"M15 71Q17 77 25 76M82 68Q80 74 73 74\" fill=\"none\" stroke=\"#f6a34d\" stroke-width=\"3.8\"/>\n</g>",
+ bloop:'<path d="M50 14 C72 29 81 49 79 68 Q80 82 70 80 Q62 88 53 80 Q44 88 36 80 Q27 86 21 77 C15 52 27 28 50 14Z" fill="#42cafa"/><path d="M35 27 Q49 21 61 29" stroke="#c5ffff" stroke-width="5" opacity=".65" fill="none" stroke-linecap="round"/>'+characterEyes+characterSmile+characterCheeks,
+ pebble:'<path d="M23 42 L37 24 L66 20 L80 42 L77 72 L58 83 L33 79 L20 61Z" fill="#879d9e"/><path d="M23 42 L37 24 L66 20 L54 42Z" fill="#d5d6c5" opacity=".64"/><path d="M55 24 Q57 15 68 12 Q67 23 60 29Z" fill="#87d77a"/><path d="M42 26 Q36 14 30 13 Q30 23 43 33Z" fill="#a8d68d"/>'+characterEyes+characterSmile,
+ nova:'<path d="M20 43 L22 16 L42 31 Q50 28 59 31 L79 14 L80 48 Q88 76 63 82 L37 82 Q13 75 20 43Z" fill="#a36ce4"/><path d="M24 22 L36 35 L27 39Z M74 22 L63 35 L73 39Z" fill="#ffb1de"/><ellipse cx="39" cy="56" rx="5" ry="7" fill="#80eeff"/><ellipse cx="63" cy="56" rx="5" ry="7" fill="#80eeff"/><path d="M47 65 L53 65 L50 69Z" fill="#ffcfdf"/><path d="M43 71 Q50 75 57 71" fill="none" stroke="#44345f" stroke-width="2.5"/><path d="M50 30 l3 6 6 1 -6 4 -2 6 -3 -6 -6 -2 6 -2Z" fill="#ffe9a1"/>',
+ glint:'<path d="M50 9 L79 39 L73 69 L50 88 L22 70 L19 39Z" fill="#bc75ef"/><path d="M50 9 L50 88 L79 39Z" fill="#d5a6f9" opacity=".56"/><path d="M50 9 L19 39 L50 47 L79 39Z" fill="#f3c9fb" opacity=".48"/>'+characterEyes+characterSmile,
+ starbean:'<path d="M50 9 L64 33 L90 38 L71 58 L74 83 L50 72 L25 83 L29 58 L10 38 L37 33Z" fill="#ffce5b"/><path d="M50 13 L61 37 L81 40" stroke="#fff5b5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>'+characterEyes+characterSmile+characterCheeks,
+ pip:'<path d="M50 11 V27" stroke="#e1c591" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="10" r="7" fill="#ffdf7d"/><rect x="16" y="28" width="68" height="54" rx="22" fill="#c3ecf1"/><rect x="26" y="36" width="48" height="37" rx="13" fill="#1d4058"/><ellipse cx="40" cy="54" rx="5" ry="7" fill="#6bebed"/><ellipse cx="61" cy="54" rx="5" ry="7" fill="#6bebed"/><path d="M45 64 Q51 69 57 64" fill="none" stroke="#6bebed" stroke-width="2.3"/><circle cx="15" cy="55" r="8" fill="#ffb06e"/><circle cx="85" cy="55" r="8" fill="#ffb06e"/>'
+};
+function spriteMarkup(id){return '<svg class="character-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+(CHARACTER_ART[id]||CHARACTER_ART.glowbud)+'</svg>';}
+function totalStars(){return Object.values(player().completed||{}).reduce((sum,value)=>sum+Math.max(0,Math.min(3,Number(value)||0)),0);}
+function allPriorSolved(world){for(let i=0;i<world*16;i++)if(!player().completed[i])return false;return true;}
+function worldReady(world){
+ if(world===0)return true;
+ if(Number.isInteger(player().legacyCeiling)&&player().legacyCeiling>=world*16)return true;
+ return allPriorSolved(world)&&totalStars()>=WORLD_STARS[world];
+}
+function canStartLevel(index){
+ if(!Number.isInteger(index)||index<0||index>=LEVELS.length)return false;
+ const p=player();
+ if(p.completed[index]||(Number.isInteger(p.legacyCeiling)&&index<=p.legacyCeiling))return true;
+ return (index===0||!!p.completed[index-1])&&worldReady(Math.floor(index/16));
+}
+function nextUnplayed(){
+ for(let i=0;i<LEVELS.length;i++)if(!player().completed[i]&&canStartLevel(i))return i;
+ const low=Object.entries(player().completed).filter(([i,stars])=>Number(i)<80&&Number(stars)<3&&canStartLevel(Number(i))).sort((a,b)=>Number(a[1])-Number(b[1])||Number(a[0])-Number(b[0]));
+ return low.length?Number(low[0][0]):79;
+}
+function selectedCharacter(){const wanted=player().selectedCharacter||'glowbud';return characterUnlocked(wanted)?wanted:'glowbud';}
+function characterUnlocked(id){
+ const p=player(),stars=totalStars();
+ switch(id){
+  case 'glowbud':return true;
+  case 'bloop':return worldReady(1);
+  case 'pebble':return worldReady(2);
+  case 'nova':return worldReady(3);
+  case 'glint':return worldReady(4);
+  case 'starbean':return Object.keys(p.completed).filter(k=>Number(k)>=0&&Number(k)<80).length===80;
+  case 'pip':return stars>=180;
+  default:return false;
+ }
+}
+function unlockedCharacters(){return CHARACTERS.filter(c=>characterUnlocked(c.id));}
+function characterById(id){return CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];}
+function lockedWorldText(world){
+ const missing=Math.max(0,world*16-Object.keys(player().completed).filter(k=>Number(k)>=0&&Number(k)<world*16).length);
+ const need=Math.max(0,WORLD_STARS[world]-totalStars());
+ if(missing&&need)return 'Finish '+missing+' earlier puzzles and earn '+need+' more stars';
+ if(missing)return 'Finish '+missing+' earlier puzzles to open this world';
+ if(need)return 'Earn '+need+' more stars to open this world';
+ return 'This world is ready to explore';
+}
+function blockedLevelText(index){
+ const world=Math.floor(index/16);
+ if(!worldReady(world))return lockedWorldText(world);
+ return 'Complete Puzzle '+index+' first to unlock Puzzle '+(index+1);
+}
+function chooseCharacter(id){
+ if(!characterUnlocked(id)){toast(characterById(id).unlocked);return;}
+ player().selectedCharacter=id;persist();closeModal();paintHome();if(view==='game')renderGame();toast(characterById(id).name+' is ready to play!');
+}
+function showCharacters(){
+ modalType='characters';
+ const items=CHARACTERS.map(c=>{
+  const unlocked=characterUnlocked(c.id),chosen=selectedCharacter()===c.id;
+  return '<button type="button" class="character-card '+(unlocked?'':'locked ')+(chosen?'selected':'')+'" data-character="'+c.id+'" aria-label="'+c.name+', '+(unlocked?'unlocked':'locked: '+c.unlocked)+'"><span class="character-art">'+spriteMarkup(c.id)+'</span><b>'+c.name+'</b><small>'+(unlocked?(chosen?'Currently playing':c.about):'Unlock: '+c.unlocked)+'</small></button>';
+ }).join('');
+ $('modalLayer').innerHTML='<div class="modal character-modal" role="dialog" aria-modal="true" aria-label="Choose your companion"><div class="eyebrow">FRIENDS FOR THE JOURNEY</div><h2>Meet the little crew</h2><p>Collect stars and finish worlds to find new friends. They all play the same way.</p><div class="character-closet">'+items+'</div><div class="buttons"><button class="secondary" id="closeCharacters">Back to the game</button></div></div>';
+ $('modalLayer').classList.remove('hidden');
+ $('closeCharacters').onclick=closeModal;
+ $('modalLayer').querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{const id=b.dataset.character;if(!characterUnlocked(id)){toast(characterById(id).unlocked);return;}chooseCharacter(id);});
+}
+
+const DIRS={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]};
+
+function nextState(l,st,dir){const [dx,dy]=DIRS[dir],n=l.n,x=st.pos%n,y=Math.floor(st.pos/n),line=dx?y:x;const locked=dx?l.lockR.includes(line):l.lockC.includes(line);if(locked)return null;const ow=dx?l.oneR[String(line)]:l.oneC[String(line)];if(ow && ((dx||dy)!==ow))return null;let to=((y+dy+n)%n)*n+(x+dx+n)%n;if(l.walls.includes(to))return null;if(Object.prototype.hasOwnProperty.call(l.portals,String(to)))to=Number(l.portals[to]);let mask=st.mask;const i=l.shards.indexOf(to);if(i>=0&&(!l.ordered||mask===(1<<i)-1))mask|=(1<<i);return{pos:to,mask};}
+function solveFrom(l,st){const target=(1<<l.shards.length)-1;if(st.pos===l.exit&&st.mask===target)return [];const seen=new Set([st.pos+':'+st.mask]),queue=[{st,path:''}];for(let qi=0;qi<queue.length;qi++){const q=queue[qi];for(const dir of 'URDL'){let ns=nextState(l,q.st,dir);if(!ns)continue;let key=ns.pos+':'+ns.mask;if(seen.has(key))continue;let path=q.path+dir;if(ns.pos===l.exit&&ns.mask===target)return path.split('');seen.add(key);queue.push({st:ns,path});}}return null;}
+function blockedMessage(l,st,dir){const [dx,dy]=DIRS[dir],n=l.n,x=st.pos%n,y=Math.floor(st.pos/n),line=dx?y:x;if((dx?l.lockR:l.lockC).includes(line))return 'This line is frozen. Try a different direction.';const ow=dx?l.oneR[String(line)]:l.oneC[String(line)];if(ow&&((dx||dy)!==ow))return 'The one-way rail points the other way.';const to=((y+dy+n)%n)*n+(x+dx+n)%n;if(l.walls.includes(to))return 'A stone blocks that square. Go around it!';return 'That move is blocked.';}
+
+function storeAttempt() {
+  if (current===null || !game) return;
+  player()[dailyKey?'dailyResume':'resume']={
+    index:current,dailyKey,...game,history:history.map(state=>({...state}))
+  };
+  persist();
+}
+function usableAttempt(a) {
+  if (!a || !inRange(a.index,LEVELS.length) || !Array.isArray(a.history) ||
+      a.history.length!==a.moves || (a.dailyKey!=null && !isoDay(a.dailyKey))) return false;
+  const l=LEVELS[a.index], target=(1<<l.shards.length)-1;
+  if (a.moves>l.limit) return false;
+  let prev=null;
+  for (const [i,state] of [...a.history,a].entries()) {
+    if (!state || state.moves!==i || (state.pos===l.exit && state.mask===target)) return false;
+    if (!prev) {
+      if (state.pos!==l.start || state.mask!==0) return false;
+    } else if (!Object.keys(DIRS).some(d=>{
+      const next=nextState(l,prev,d);
+      return next && next.pos===state.pos && next.mask===state.mask;
+    })) return false;
+    prev=state;
+  }
+  return true;
+}
+function resumeAttempt(a=player().resume) {
+  if (!usableAttempt(a) || !canStartLevel(a.index)) return false;
+  const l=LEVELS[a.index];
+  current=a.index; dailyKey=a.dailyKey||null; chosenChapter=l.chapter;
+  game={pos:a.pos,mask:a.mask,moves:a.moves};
+  history=a.history.map(x=>({...x}));
+  hintDir=null;edgeTransition=null;guideExpanded=false;
+  show('game');renderGame();
+  if (game.moves===l.limit) lose();
+  else toast('Picked up right where you left off.');
+  return true;
+}
+function playDaily() {
+  const p=player(),day=dateKey();
+  if (p.dailyResume?.dailyKey===day && resumeAttempt(p.dailyResume)) return;
+  if (p.dailyPick?.day!==day || !canStartLevel(p.dailyPick.index))
+    p.dailyPick={day,index:dailyIndex()};
+  startLevel(p.dailyPick.index,true);
+}
+
+const STORAGE='loopsprig.saves.v1';
+const isoDay = key => typeof key === 'string' && /^\d{4}-\d\d-\d\d$/.test(key) &&
+  Number.isFinite(Date.parse(key)) && new Date(key).toISOString().startsWith(key);
+const inRange = (n,max) => Number.isInteger(n) && n>=0 && n<max;
+function validProfile(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
+  const validScores=(obj,keyOK)=>obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.entries(obj).every(([k,v])=>keyOK(k)&&[1,2,3].includes(v));
+  return validScores(p.completed,k=>String(+k)===k && inRange(+k,80)) &&
+    validScores(p.daily||{},isoDay);
+}
+function decodeSave(text) {
+  try {
+    const s=JSON.parse(text);
+    if (s.version!==1 || !inRange(s.active,3) || !Array.isArray(s.players) ||
+        s.players.length!==3 || !s.players.every(validProfile)) return null;
+    for (const p of s.players) {
+      p.daily ||= {};
+      if (!Number.isInteger(p.legacyCeiling) || !inRange(p.legacyCeiling,80)) p.legacyCeiling=-1;
+      p.guideSeen=Array.isArray(p.guideSeen)?p.guideSeen.filter(x=>inRange(x,5)):[];
+      if (!p.dailyPick || !isoDay(p.dailyPick.day) || !inRange(p.dailyPick.index,80)) p.dailyPick=null;
+      if (p.resume?.dailyKey && !p.dailyResume) {p.dailyResume=p.resume; p.resume=null;}
+      for (const key of ['resume','dailyResume']) {
+        if (!usableAttempt(p[key]) || Boolean(p[key].dailyKey)!==(key==='dailyResume')) p[key]=null;
+      }
+    }
+    for (const key of ['sound','vibe']) s[key]=s[key]!==false;
+    s.revision=Number.isSafeInteger(s.revision)&&s.revision>=0?s.revision:0;
+    return s;
+  } catch {return null;}
+}
+function loadSave() {
+  const candidates=[...(window.nativeSnapshots||[])];
+  for (const key of [STORAGE, STORAGE+'.backup']) {
+    try {candidates.push(localStorage.getItem(key));} catch {}
+  }
+  return candidates.map(decodeSave).filter(Boolean).sort((a,b)=>b.revision-a.revision)[0] ||
+    {version:1,revision:0,active:0,sound:true,vibe:true,players:Array.from({length:3},()=>({completed:{},daily:{}}))};
+}
+function nativePost(kind,value) {
+  const handler=window.webkit?.messageHandlers?.game;
+  if (!handler) return false;
+  try {handler.postMessage({kind,value}); return true;} catch {return false;}
+}
+function persist(reset=false) {
+  save.revision++;
+  const snapshot=JSON.stringify(save);
+  let stored=nativePost(reset?'reset':'save',snapshot);
+  try {
+    const old=localStorage.getItem(STORAGE);
+    if (reset || !decodeSave(old)) localStorage.setItem(STORAGE+'.backup',snapshot);
+    else localStorage.setItem(STORAGE+'.backup',old);
+    localStorage.setItem(STORAGE,snapshot);
+    stored=true;
+  } catch {}
+  if (!stored) toast('Could not save. Check your available storage.');
+}
+let save;
+
+function blip(kind='tap') {
+  if (save.vibe && kind!=='tap' && !nativePost('haptic',kind)) navigator.vibrate?.(kind==='win'?[18,35,24]:10);
+  if (!save.sound) return;
+  try {
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if (!AC) return;
+    if (!soundCtx || soundCtx.state==='closed') soundCtx=new AC();
+    if (soundCtx.state!=='running') soundCtx.resume().catch(()=>{});
+    const notes={win:[392,494,587,784,988],bad:[164,130],gem:[659,988],portal:[440,659,880],hop:[392,523],tap:[330]};
+    const t=soundCtx.currentTime;
+    (notes[kind]||notes.tap).forEach((freq,i)=>{
+      const start=t+i*.078,duration=kind==='tap'?.085:kind==='bad'?.12:.31;
+      const o=soundCtx.createOscillator(),g=soundCtx.createGain();
+      o.type=kind==='bad'?'triangle':'sine';
+      o.frequency.setValueAtTime(freq,start);
+      o.frequency.exponentialRampToValueAtTime(freq*(kind==='bad'?.85:1.01),start+duration);
+      g.gain.setValueAtTime(.0001,start);
+      g.gain.exponentialRampToValueAtTime(kind==='tap'?.022:.054,start+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,start+duration);
+      o.connect(g);g.connect(soundCtx.destination);o.start(start);o.stop(start+duration+.02);
+    });
+  } catch {}
+}
+function describeTile(l,i) {
+  const row=Math.floor(i/l.n), col=i%l.n, g=l.shards.indexOf(i);
+  const labels=['Row '+(row+1)+', column '+(col+1)];
+  if (i===game.pos) labels.push(characterById(selectedCharacter()).name);
+  if (l.walls.includes(i)) return labels.concat('Stone').join(', ');
+  if (g>=0) labels.push('Glow '+(g+1)+(game.mask&(1<<g)?' collected':''));
+  if (i===l.exit) labels.push(game.mask===(1<<l.shards.length)-1?'Open door':'Closed door');
+  if (i in l.portals) {
+    const dest=l.portals[i];
+    labels.push('Portal to row '+(1+Math.floor(dest/l.n))+', column '+(dest%l.n+1));
+  }
+  if (l.lockR.includes(row)) labels.push('Horizontal movement frozen');
+  else if (l.oneR[row]) labels.push(l.oneR[row]>0?'Right only':'Left only');
+  if (l.lockC.includes(col)) labels.push('Vertical movement frozen');
+  else if (l.oneC[col]) labels.push(l.oneC[col]>0?'Down only':'Up only');
+  return labels.join(', ');
+}
+function railMarks(l,row,col) {
+  const h=l.lockR.includes(row)?'↔×':l.oneR[row]===1?'→':l.oneR[row]===-1?'←':'';
+  const v=l.lockC.includes(col)?'↕×':l.oneC[col]===1?'↓':l.oneC[col]===-1?'↑':'';
+  return '<span aria-hidden="true" class="rail">'+h+v+'</span>';
+}
+function animateStep(l,oldPos,landing,collected,wrapped) {
+  if (save.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const avatar=$('board').querySelector('.avatar');
+  if (!avatar?.animate) return;
+  const dx=oldPos%l.n-game.pos%l.n,dy=Math.floor(oldPos/l.n)-Math.floor(game.pos/l.n);
+  const warp=wrapped||landing!==game.pos;
+  const from=warp?'scale(.4) rotate(-15deg)':'translate('+dx*150+'%,'+dy*150+'%)';
+  avatar.animate([{transform:from,opacity:warp?.2:1},{transform:'scale('+(collected?1.16:1.04)+')',offset:.76},{transform:'none'}],
+    {duration:warp?215:145,easing:'ease-out'});
+}
+
+save=loadSave();if(typeof save.reduceMotion!=='boolean')save.reduceMotion=false;for(const p of save.players){if(p.progressionMigrated!==true){const prior=Object.keys(p.completed||{}).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<80);if(Number.isInteger(p.resume?.index)&&p.resume.index>=0&&p.resume.index<80)prior.push(p.resume.index);p.legacyCeiling=prior.length?Math.max(...prior):-1;p.progressionMigrated=true;}if(!CHARACTERS.some(c=>c.id===p.selectedCharacter))p.selectedCharacter='glowbud';}let player=()=>save.players[save.active];const GAME_VERSION='1.0.1';
+let view='home',chosenChapter=0,current=null,game=null,history=[],dailyKey=null,modalType=null,hintDir=null,soundCtx=null,lastScreen='home',flashIds=[],edgeTransition=null,guideExpanded=false;
+const $=id=>document.getElementById(id);const screens=['home','chapters','levels','game','settings'];
+function paintMotion(){document.documentElement.classList.toggle('less-motion',!!save.reduceMotion);}
+function show(screen){if(screen!=='game'){disarmRetry();clearGameNotice();}view=screen;for(const id of screens)$(id).classList.toggle('hidden',id!==screen);if(screen==='home')paintHome();if(screen==='chapters')paintChapters();if(screen==='levels')paintLevels();if(screen==='settings')paintSettings();if(screen==='game')queueFitGame();}
+function clearGameNotice(){const el=$('gameFeedback');if(!el)return;clearTimeout(clearGameNotice.timer);if(!el.classList.contains('hidden'))el.classList.add('hidden');}
+function showGameNotice(msg){const el=$('gameFeedback');if(!el)return;el.textContent=msg;el.classList.remove('hidden');clearTimeout(clearGameNotice.timer);clearGameNotice.timer=setTimeout(clearGameNotice,2900);}
+function toast(msg){if(view==='game'&&!modalType){showGameNotice(msg);return;}const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),2100);}
+function paintGuide(){if(current===null)return;const seen=Array.isArray(player().guideSeen)?player().guideSeen:[];const visible=guideExpanded||!seen.includes(LEVELS[current].chapter);$('gameGuide').classList.toggle('hidden',!visible);}
+function dismissGameGuide(){if(current===null)return;const world=LEVELS[current].chapter;const seen=Array.isArray(player().guideSeen)?player().guideSeen:[];if(!seen.includes(world)){player().guideSeen=[...seen,world];persist();}guideExpanded=false;paintGuide();queueFitGame();}
+function reopenGameGuide(){if(view!=='game')return;guideExpanded=true;paintGuide();queueFitGame();}
+function playerTotal(){return Object.keys(player().completed).length;}
+function medalSum(){return Object.values(player().completed).reduce((s,x)=>s+Number(x||0),0);}
+function paintHome(){
+ $('clearedStat').textContent=playerTotal();$('medalStat').textContent=medalSum();
+ const target=nextUnplayed(),attempt=player().resume,resumable=usableAttempt(attempt)&&canStartLevel(attempt.index);
+ const today=dateKey(),dailyStars=player().daily[today]||0;
+ $('dailyBtn').textContent=(player().dailyResume?.dailyKey===today?'Resume daily':dailyStars?'Replay daily':'Daily')+'  '+(dailyStars?'★'.repeat(dailyStars):'✧');
+ $('continueBtn').textContent=resumable?'Resume puzzle '+(attempt.index+1)+' →':playerTotal()===80?'Replay your adventure →':(player().completed[target]?'Earn more stars · Puzzle '+(target+1)+' →':playerTotal()?'Continue · Puzzle '+(target+1)+' →':'Play puzzle 1 →');
+ $('heroCharacter').innerHTML=CHARACTER_ART[selectedCharacter()];
+ $('closetCount').textContent=unlockedCharacters().length+' / '+CHARACTERS.length;
+ $('profiles').innerHTML=[0,1,2].map(i=>'<button class="profile '+(i===save.active?'active':'')+'" data-profile="'+i+'" aria-pressed="'+(i===save.active)+'">Player '+(i+1)+(Object.keys(save.players[i].completed).length?' · '+Object.keys(save.players[i].completed).length:'')+'</button>').join('');
+ document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{save.active=Number(b.dataset.profile);persist();paintHome();blip();});
+}
+function paintChapters(){
+ const stars=totalStars();$('worldProgress').textContent=stars+' / 240 stars collected · Finish levels to open more worlds and friends.';
+ $('chapterList').innerHTML=CHAPTERS.map((c,i)=>{
+  const done=Object.keys(player().completed).filter(n=>Math.floor(Number(n)/16)===i).length;
+  const ready=worldReady(i),status=ready?done+'/16 ›':'◈ '+WORLD_STARS[i]+' stars';
+  return '<button class="chapter '+(ready?'':'is-locked')+'" data-chapter="'+i+'"><span class="symbol" style="color:'+c.tone+'">'+c.symbol+'</span><span><b>'+c.name+'</b><small>'+(ready?c.desc:lockedWorldText(i))+'</small></span><strong class="'+(ready?'':'chapter-lock')+'">'+status+'</strong></button>';
+ }).join('');
+ document.querySelectorAll('.chapter').forEach(b=>b.onclick=()=>{chosenChapter=Number(b.dataset.chapter);show('levels');blip();});
+}
+function paintLevels(){
+ const c=CHAPTERS[chosenChapter],ready=worldReady(chosenChapter);
+ $('levelChapterTitle').textContent=c.name;$('levelChapterDesc').textContent=c.desc;
+ $('levelGate').textContent=ready?'Complete each puzzle to open the next. Improve your stars to unlock more worlds.':lockedWorldText(chosenChapter)+'.';
+ $('chapterChips').innerHTML=CHAPTERS.map((w,i)=>'<button class="chapter-chip '+(chosenChapter===i?'selected':'')+'" data-chip="'+i+'">'+(worldReady(i)?'':'◈ ')+(i+1)+'. '+w.name+'</button>').join('');
+ $('levelGrid').innerHTML=Array.from({length:16},(_,i)=>{
+  const index=chosenChapter*16+i,stars=player().completed[index]||0,allowed=canStartLevel(index);
+  return '<button class="level-tile '+(allowed?'':'is-locked')+'" data-level="'+index+'" aria-label="Puzzle '+(index+1)+', '+(allowed?(stars?'completed with '+stars+' stars':'ready to play'):'locked')+'">'+(allowed?index+1:'◇')+'<small>'+(allowed?(stars?'★'.repeat(stars)+'☆'.repeat(3-stars):'○ ○ ○'):'LOCKED')+'</small></button>';
+ }).join('');
+ document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{chosenChapter=Number(b.dataset.chip);paintLevels();blip();});
+ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const index=Number(b.dataset.level);if(!canStartLevel(index)){toast(blockedLevelText(index));return;}startLevel(index,false);});
+}
+function dateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function dailyIndex(){let s=dateKey(),v=0;for(let i=0;i<s.length;i++)v=(v*31+s.charCodeAt(i))>>>0;const available=LEVELS.map((_,i)=>i).filter(canStartLevel);return available[v%available.length]??0;}
+function startLevel(index,isDaily){if(!canStartLevel(index)){toast(blockedLevelText(index));return;}disarmRetry();guideExpanded=false;clearGameNotice();current=index;dailyKey=isDaily?dateKey():null;let l=LEVELS[index];game={pos:l.start,mask:0,moves:0};history=[];hintDir=null;edgeTransition=null;chosenChapter=l.chapter;storeAttempt();show('game');renderGame();blip();if(index===2&&!player().wrapExplained)showWrapGuide();}
+function showHowTo(){modalType='howto';$('modalLayer').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="How to play"><div class="eyebrow">A LITTLE GUIDE</div><h2>Meet your little spark</h2><p><b>1.</b> Swipe on the board or tap an arrow to move <b>one square</b>.<br><b>2.</b> Gather every golden glow. The doorway opens when you have them all.<br><b>3.</b> Reach the doorway before you run out of moves. Match the perfect path for 3 stars, use up to 2 extra moves for 2 stars, or finish within the limit for 1.<br><b>4.</b> Edges are connected! Move off one edge to pop out on the opposite side.</p><div class="wrap-note">Hint suggests your next best move. Complete puzzles in order and earn stars to unlock new worlds and friends. There is no timer.</div><div class="buttons"><button class="primary" id="howToClose">Let's play →</button></div></div>`;openDialog();$('howToClose').onclick=closeModal;}
+function showWrapGuide(){if(view!=='game')return;modalType='wrap';$('modalLayer').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="How edge hops work"><div class="eyebrow">NEW MOVE · EDGE HOPS</div><h2>The board is a loop!</h2><p>Go <b>DOWN off the bottom</b> and you appear at the <b>TOP of the same column</b>. Left connects to right too. Each hop counts as just <b>one move</b>.</p><div class="wrap-demo" aria-label="Move down from bottom to top"><div class="wrap-step"><span>AT BOTTOM</span><div class="wrap-cell"><span class="wrap-spark">✦</span></div><span>STEP DOWN ↓</span></div><span class="wrap-arrow" aria-hidden="true">↝</span><div class="wrap-step"><span>APPEAR AT TOP</span><div class="wrap-cell"><span class="wrap-spark">✦</span></div><span>SAME COLUMN</span></div></div><div class="wrap-note">You still have to collect <b>every golden glow</b> before entering the doorway, even on a perfect route.</div><div class="buttons"><button class="primary" id="wrapUnderstood">Got it! Let's play →</button></div></div>`;openDialog();$('wrapUnderstood').onclick=()=>{player().wrapExplained=true;persist();closeModal();};}
+function move(dir){if(view!=='game'||modalType||!DIRS[dir]||game.moves>=LEVELS[current].limit)return;disarmRetry();clearGameNotice();const l=LEVELS[current],next=nextState(l,game,dir);if(!next){hintDir=null;document.querySelectorAll('.arrow.hint').forEach(b=>b.classList.remove('hint'));blip('bad');toast(blockedMessage(l,game,dir));badCell();return;}const oldMask=game.mask,oldPos=game.pos,n=l.n,[dx,dy]=DIRS[dir],x=oldPos%n,y=Math.floor(oldPos/n),wrapped=(x+dx<0||x+dx>=n||y+dy<0||y+dy>=n),landing=((y+dy+n)%n)*n+(x+dx+n)%n;edgeTransition=wrapped?{from:oldPos,to:landing}:null;history.push({...game});game={...next,moves:game.moves+1};hintDir=null;if (!(game.pos===l.exit && game.mask===(1<<l.shards.length)-1)) blip(game.mask!==oldMask?'gem':landing!==game.pos?'portal':wrapped?'hop':'tap');flashIds=[];const line=(dir==='L'||dir==='R')?Math.floor(history[history.length-1].pos/l.n):history[history.length-1].pos%l.n;for(let i=0;i<l.n;i++)flashIds.push((dir==='L'||dir==='R')?line*l.n+i:i*l.n+line);const solved=game.pos===l.exit && game.mask===(1<<l.shards.length)-1;
+ if (!solved) storeAttempt();
+ renderGame();animateStep(l,oldPos,landing,game.mask!==oldMask,wrapped);
+ if (landing!==game.pos) toast('Portal hop! Look for your new position.');
+ else if (wrapped) toast(({U:'Edge hop! Top → bottom',D:'Edge hop! Bottom → top',L:'Edge hop! Left → right',R:'Edge hop! Right → left'})[dir]);if(game.pos===l.exit&&game.mask===(1<<l.shards.length)-1){win();return;}if(game.pos===l.exit&&game.mask!==(1<<l.shards.length)-1)toast('The doorway opens after you collect every glow.');if(game.moves>=l.limit){lose();return;}}
+function badCell(){let cells=$('board').children;const node=cells[game.pos];if(node){node.classList.remove('bad');void node.offsetWidth;node.classList.add('bad');}}
+function renderGame(){const l=LEVELS[current],n=l.n;const world=CHAPTERS[l.chapter];document.querySelector('.puzzle-shell').className='puzzle-shell world-'+l.chapter;$('worldLabel').textContent=`WORLD ${l.chapter+1} • PUZZLE ${current+1}${dailyKey?' • DAILY':''}`;$('levelTitle').textContent=l.title;$('levelSubtitle').textContent=`${l.shards.length} glow${l.shards.length!==1?'s':''} · ${n}×${n} board`;$('guideText').textContent=(current===2?'NEW: Go off an edge to appear opposite! Perfect paths collect every glow.':world.rule);paintGuide();$('movesUsed').textContent=game.moves;$('parNum').textContent=l.par;$('budgetNum').textContent=l.limit;$('leftNum').textContent=Math.max(0,l.limit-game.moves);$('undoBtn').disabled=history.length===0;
+ const cells=[];for(let i=0;i<n*n;i++){let wall=l.walls.includes(i),shard=l.shards.indexOf(i),isExit=i===l.exit,portal=Object.prototype.hasOwnProperty.call(l.portals,String(i)),isPlayer=i===game.pos;let y=Math.floor(i/n),x=i%n;let content=wall?'<span class="rock" aria-hidden="true"></span>':(portal?'<span class="portal-ring" aria-hidden="true"></span>':'')+(isExit?`<span class="exit-mark ${game.mask===(1<<l.shards.length)-1?'':'closed'}" aria-hidden="true"></span>`:'')+(shard>=0?`<span class="gem ${game.mask&(1<<shard)?'gone':''}" aria-hidden="true"></span>${l.ordered?`<span class="gem-order">${shard+1}</span>`:''}`:'')+(isPlayer?'<span class="avatar" aria-hidden="true">'+spriteMarkup(selectedCharacter())+'</span>':'');cells.push(`<div role="img" class="tile ${wall?'wall':''} ${shard>=0?'shard':''} ${isPlayer?'track':''} ${flashIds.includes(i)?'flash':''} ${edgeTransition?.from===i?'wrap-from':''} ${edgeTransition?.to===i?'wrap-to':''}" data-index="${i}" aria-label="${describeTile(l,i)}">${content}${wall?'':railMarks(l,y,x)}</div>`);}const board=$('board');board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;board.innerHTML=cells.join('');
+ $('narration').textContent=describeTile(l,game.pos)+'. '+l.shards.filter((_,i)=>!(game.mask&(1<<i))).length+' glows left. '+(l.limit-game.moves)+' moves left.';
+ $('collectBar').innerHTML=l.shards.map((_,i)=>`<span class="orb ${game.mask&(1<<i)?'got':''}" aria-label="Glow ${i+1} ${game.mask&(1<<i)?'collected':'not collected'}">✦</span>`).join('');document.querySelectorAll('.arrow[data-dir]').forEach(b=>b.classList.toggle('hint',b.dataset.dir===hintDir));flashIds=[];edgeTransition=null;requestAnimationFrame(fitGameLayout);}
+function undo(){disarmRetry();if(!history.length||modalType)return;clearGameNotice();game=history.pop();hintDir=null;edgeTransition=null;storeAttempt();renderGame();blip();}
+let retryArmedUntil=0,retryArmTimer=null;
+function disarmRetry(){retryArmedUntil=0;clearTimeout(retryArmTimer);retryArmTimer=null;const b=$('restartBtn');if(b){b.classList.remove('retry-armed');b.innerHTML='↻ &nbsp; Retry';b.setAttribute('aria-label','Retry puzzle');}}
+function requestRetry(){if(view!=='game'||current===null||modalType)return;if(!game||game.moves===0){restart();return;}if(retryArmedUntil>Date.now()){restart();return;}retryArmedUntil=Date.now()+1800;const b=$('restartBtn');b.classList.add('retry-armed');b.innerHTML='↻ &nbsp; Again?';b.setAttribute('aria-label','Tap again to restart puzzle');clearTimeout(retryArmTimer);retryArmTimer=setTimeout(disarmRetry,1800);}
+function restart(){disarmRetry();clearGameNotice();if(current===null)return;game={pos:LEVELS[current].start,mask:0,moves:0};history=[];hintDir=null;edgeTransition=null;modalType=null;closeModal();storeAttempt();renderGame();blip();}
+function hint(){disarmRetry();if(view!=='game'||modalType)return;let l=LEVELS[current],seq=solveFrom(l,game);if(seq===null){toast('This route is trapped. Try undo or retry.');return;}if(seq.length>l.limit-game.moves){toast('Not enough moves left. Try undo or retry.');return;}if(!seq.length){toast('You have solved the path!');return;}hintDir=seq[0];edgeTransition=null;renderGame();toast('Try sliding '+{U:'UP',R:'RIGHT',D:'DOWN',L:'LEFT'}[hintDir]+' ✧');}
+function win(){
+ const l=LEVELS[current],stars=game.moves<=l.par?3:game.moves<=l.par+2?2:1;
+ const previousUnlocks=new Set(unlockedCharacters().map(c=>c.id)),old=player().completed[current]||0;
+ player().completed[current]=Math.max(old,stars);player()[dailyKey?'dailyResume':'resume']=null;
+ if(dailyKey)player().daily[dailyKey]=Math.max(player().daily[dailyKey]||0,stars);
+ persist();blip('win');
+ const newlyUnlocked=unlockedCharacters().filter(c=>!previousUnlocks.has(c.id));
+ const title=playerTotal()===80&&!old?'All 80 solved!':game.moves<=l.par?'Perfectly played!':'Beautifully done!';
+ const next=current+1,nextReady=next<80&&canStartLevel(next);
+ const blocked=next<80&&!nextReady,finished=playerTotal()===80;
+ const actionLabel=dailyKey?'Back to home →':finished?'Play again →':blocked?'Improve your stars →':'Next puzzle →';
+ const unlockMessage=newlyUnlocked.length?'<div class="wrap-note">New friend unlocked: <b>'+newlyUnlocked.map(c=>c.name).join(' + ')+'</b>!</div>':'';
+ const gateMessage=blocked?'<div class="wrap-note">'+blockedLevelText(next)+'. Replay earlier puzzles to earn more stars.</div>':'';
+ modalType='win';
+ $('modalLayer').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="Puzzle complete"><div class="big-icon">✦</div><div class="eyebrow">PUZZLE '+(current+1)+' COMPLETE</div><h2>'+title+'</h2><p>'+game.moves+' moves used · perfect path '+l.par+' moves.<br>'+(old<stars?'New personal best!':'Every move made a difference.')+'</p><div class="medals" role="img" aria-label="'+stars+' of 3 stars">'+[1,2,3].map(i=>'<span class="'+(i<=stars?'earned':'')+'">★</span>').join('')+'</div>'+unlockMessage+gateMessage+'<div class="buttons"><button class="primary" id="modalNext">'+actionLabel+'</button>'+(newlyUnlocked.length?'<button class="secondary" id="modalCharacters">Meet your new friend</button>':'')+'<button class="secondary" id="modalReplay">Replay this puzzle</button><button class="secondary" id="modalLevels">Choose a level</button></div></div>';
+ openDialog();
+ $('modalNext').onclick=()=>{closeModal();if(dailyKey)show(sandbox?'chapters':'home');else startLevel(finished?nextUnplayed():nextReady?next:nextUnplayed(),false)};
+ if(newlyUnlocked.length)$('modalCharacters').onclick=()=>{closeModal();show(sandbox?'chapters':'home');showCharacters()};
+ $('modalReplay').onclick=()=>{closeModal();restart()};
+ $('modalLevels').onclick=()=>{closeModal();show('levels')};
+}
+function lose(){modalType='loss';blip('bad');$('modalLayer').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="No moves left"><div class="big-icon">☾</div><div class="eyebrow">A NEW IDEA IS ALL YOU NEED</div><h2>One more try?</h2><p>You've used all ${LEVELS[current].limit} moves. There is always a solution. Try a different path!</p><div class="buttons"><button class="primary" id="modalRetry">Try again ↻</button><button class="secondary" id="modalUndo">Undo a move</button><button class="secondary" id="modalLevels">Choose a level</button></div></div>`;openDialog();$('modalRetry').onclick=()=>{closeModal();restart()};$('modalUndo').onclick=()=>{closeModal();undo()};$('modalLevels').onclick=()=>{closeModal();show('levels')};}
+function confirmReset(){modalType='confirm';$('modalLayer').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Reset progress"><div class="big-icon">↻</div><h2>Start fresh?</h2><p>This erases puzzle stars for Player ${save.active+1} on this device. Other players' progress will be kept.</p><div class="buttons"><button class="primary" id="yesReset">Yes, reset Player ${save.active+1}</button><button class="secondary" id="noReset">Keep my progress</button></div></div>`;openDialog();$('yesReset').onclick=()=>{save.players[save.active]={completed:{},daily:{},resume:null,wrapExplained:false,selectedCharacter:'glowbud',legacyCeiling:-1,progressionMigrated:true,guideSeen:[]};persist(true);closeModal();show('home');toast('Player progress reset.')};$('noReset').onclick=closeModal;}
+function paintSettings(){paintMotion();for(const [id,v] of [['soundToggle',save.sound],['vibeToggle',save.vibe],['motionToggle',save.reduceMotion]]){$(id).classList.toggle('on',v);$(id).setAttribute('aria-pressed',String(v));}paintSound();}
+function paintSound(){$('soundBtn').setAttribute('aria-pressed',String(save.sound));$('soundBtn').innerHTML=save.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#c4f1df" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8c2 2 2 6 0 8"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#c4f1df" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';}
+// Fit the whole puzzle and its controls into the *visible* viewport, including Safari bars.
+let fitQueued=false,fitSettledTimer=null;
+function fitGameLayout(){
+ if(view!=='game'||!$('game')||$('game').classList.contains('hidden'))return;
+ const screen=$('game'),shell=screen.querySelector('.puzzle-shell');if(!shell)return;
+ const fixed=[...screen.children].filter(x=>x!==shell).reduce((sum,node)=>{
+  const css=getComputedStyle(node);const top=node.id==='feedbackSlot'?0:(Number.parseFloat(css.marginTop)||0);return sum+node.getBoundingClientRect().height+top+(Number.parseFloat(css.marginBottom)||0);
+ },0);
+ const landscape=matchMedia('(orientation:landscape) and (max-height:500px) and (max-width:1000px)').matches;
+ const gridCols=landscape?getComputedStyle(screen).gridTemplateColumns.split(' ').map(parseFloat):[];
+ const room=landscape?Math.min(screen.clientHeight-8,gridCols[1]||screen.clientWidth):Math.max(0,screen.clientHeight-fixed-5);
+ const width=Math.max(0,Math.min(screen.clientWidth,room));
+ shell.style.setProperty('--puzzle-width',width+'px');
+}
+function queueFitGame(){clearTimeout(fitSettledTimer);fitSettledTimer=setTimeout(fitGameLayout,220);if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitGameLayout();});}
+window.addEventListener('resize',queueFitGame,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',queueFitGame,{passive:true});
+window.addEventListener('orientationchange',queueFitGame,{passive:true});
+$('wrapHelp').onclick=showWrapGuide;$('dismissGuide').onclick=dismissGameGuide;$('reopenGuide').onclick=reopenGameGuide;$('homeBrand').onclick=()=>{closeModal();show('home')};$('continueBtn').onclick=()=>{if(resumeAttempt())return;startLevel(nextUnplayed(),false)};$('dailyBtn').onclick=playDaily;$('browseBtn').onclick=()=>show('chapters');$('closetBtn').onclick=showCharacters;$('chooseCharacter').onclick=showCharacters;$('backChapters').onclick=()=>show('chapters');$('exitGame').onclick=()=>show('levels');$('levelBtn').onclick=()=>show('levels');$('undoBtn').onclick=undo;$('hintBtn').onclick=hint;$('restartBtn').onclick=requestRetry;document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.dir)));
+$('settingsBtn').onclick=()=>{lastScreen=view;show('settings')};$('howToPlay').onclick=showHowTo;$('motionToggle').onclick=()=>{save.reduceMotion=!save.reduceMotion;persist();paintSettings();};$('settingsBack').onclick=()=>{show(lastScreen==='settings'?'home':lastScreen);if(view==='game')renderGame();};$('soundBtn').onclick=()=>{save.sound=!save.sound;persist();paintSound();if(save.sound)blip();else soundCtx?.suspend().catch(()=>{});};$('soundToggle').onclick=()=>{save.sound=!save.sound;persist();paintSettings();if(save.sound)blip();else soundCtx?.suspend().catch(()=>{});};$('vibeToggle').onclick=()=>{save.vibe=!save.vibe;persist();paintSettings();};$('resetProfile').onclick=confirmReset;
+
+$('privacyBtn').onclick=()=>{
+  modalType='privacy';
+  $('modalLayer').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Privacy">
+    <h2>Your game, on your device</h2>
+    <p>Loopsprig saves puzzle progress, daily results, settings and your chosen companion locally. There are no accounts, ads, trackers or analytics. The game sends no gameplay information to TYGR.</p>
+    <p>Reset a player in Settings to erase their progress. Clearing website data can erase saves. GitHub Pages receives normal web requests while loading or updating this playtest.</p>
+    <button id="privacyClose" class="primary">Done</button></div>`;
+  openDialog();
+  $('privacyClose').onclick=closeModal;
+};
+
+let priorFocus=null;
+function openDialog() {
+  priorFocus=document.activeElement;
+  $('app').inert=true;
+  $('modalLayer').classList.remove('hidden');
+  const panel=$('modalLayer').querySelector('[role=dialog]');
+  if (panel) {panel.tabIndex=-1;panel.focus({preventScroll:true});}
+}
+function closeModal() {
+  modalType=null;
+  $('modalLayer').classList.add('hidden');
+  $('modalLayer').innerHTML='';
+  $('app').inert=false;
+  priorFocus?.focus?.({preventScroll:true});
+  priorFocus=null;
+}
+function onSleep() {
+  touch=null;
+  disarmRetry();
+  if (soundCtx?.state==='running') soundCtx.suspend().catch(()=>{});
+}
+function onWake() {
+  touch=null;
+  if (view==='home') paintHome();
+  if (view==='game') queueFitGame();
+  if (save.sound && soundCtx) soundCtx.resume().catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>document.hidden?onSleep():onWake());
+window.addEventListener('pagehide',onSleep);
+window.addEventListener('pageshow',onWake);
+window.addEventListener('blur',()=>{touch=null;disarmRetry();});
+window.gameVisibility=active=>active?onWake():onSleep();
+let touch=null;
+const board=$('board');
+board.addEventListener('pointerdown',e=>{
+  if (view!=='game'||modalType||e.isPrimary===false) return;
+  touch={x:e.clientX,y:e.clientY,id:e.pointerId};
+  try {board.setPointerCapture(e.pointerId);} catch {}
+});
+board.addEventListener('pointerup',e=>{
+  if (!touch||view!=='game'||touch.id!==e.pointerId) return;
+  const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+  touch=null;
+  if (Math.max(Math.abs(dx),Math.abs(dy))<22) return;
+  move(Math.abs(dx)>Math.abs(dy)?dx>0?'R':'L':dy>0?'D':'U');
+});
+board.addEventListener('pointercancel',()=>touch=null);
+document.addEventListener('keydown',e=>{
+  if (modalType) {
+    if (e.key==='Escape') {
+      if (modalType==='loss') $('modalUndo').click();
+      else if (modalType==='win') $('modalLevels').click();
+      else closeModal();
+    }
+    return;
+  }
+  if (view!=='game'||e.repeat) return;
+  const d={ArrowUp:'U',ArrowRight:'R',ArrowDown:'D',ArrowLeft:'L'}[e.key];
+  if (d) {e.preventDefault();move(d);}
+  if (e.key==='Backspace') {e.preventDefault();undo();}
+});
+
+$('versionTag').textContent='v'+GAME_VERSION;paintMotion();paintSound();show('home');
+
+// Only the Safari build registers a worker. Updates never force a reload mid-puzzle.
+const offlineLabel=$('offlineLabel');
+const updateButton=$('webUpdate');
+const webWorker=navigator.serviceWorker;
+async function showOfflineStatus() {
+  try {
+    const cacheKeys=await caches.keys();
+    const key=cacheKeys.find(k=>k.startsWith('loopsprig-safari-'));
+    if (!key) return;
+    const cache=await caches.open(key);
+    if (!await cache.match(new URL('index.html',location.href).href)) return;
+    const fresh=key==='loopsprig-safari-'+document.documentElement.dataset.build;
+    offlineLabel.textContent=fresh?'✓ Ready offline':'Update ready · Open Settings';
+    updateButton.textContent=fresh?'Check for updates':'Use new version';
+    updateButton.dataset.ready=String(!fresh);
+  } catch {offlineLabel.textContent='Open online to prepare offline play';}
+}
+async function prepareOffline(manual=false) {
+  if (!webWorker) {offlineLabel.textContent='Offline storage unavailable';return;}
+  try {
+    const reg=await webWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    if(manual) {
+      await reg.update();
+      toast('Checked for updates. New builds appear here when ready.');
+    }
+    await webWorker.ready;
+    await showOfflineStatus();
+  } catch {
+    await showOfflineStatus();
+    if(manual)toast('Connect to the internet to check for updates.');
+  }
+}
+webWorker?.addEventListener('controllerchange',showOfflineStatus);
+updateButton.onclick=()=>{
+  if(updateButton.dataset.ready==='true')location.reload();
+  else prepareOffline(true);
+};
+window.addEventListener('online',()=>prepareOffline());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)prepareOffline();});
+prepareOffline();
+setTimeout(()=>{if(offlineLabel.textContent==='Preparing offline play…')offlineLabel.textContent='Offline copy pending · Reopen online';},12000);
+
+// A sandbox for testing any puzzle. Never writes to the three regular profiles.
+const standardPlayer=player;
+let sandbox=null;
+player=()=>sandbox||standardPlayer();
+$('practice').onclick=()=>{
+  if(sandbox) {sandbox=null;current=null;lastScreen='home';show('home');}
+  else {
+    sandbox={completed:{},daily:{},legacyCeiling:79,selectedCharacter:selectedCharacter(),guideSeen:[]};
+    lastScreen='home';show('chapters');
+  }
+  document.documentElement.classList.toggle('practice',!!sandbox);
+  $('practice').textContent=sandbox?'Exit practice mode':'Practice any puzzle';
+  $('practiceBar').hidden=!sandbox;
+};
+$('endPractice').onclick=()=>$('practice').click();
+$('homeBrand').onclick=()=>{closeModal();show(sandbox?'chapters':'home');};
+</script></body></html>
