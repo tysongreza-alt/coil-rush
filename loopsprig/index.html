@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en" data-build="a434a3f7dea9"><head><meta charset="utf-8">
+<html lang="en" data-build="ae90b826cba2"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4S52wHkVk82RCrpdnw2dCnjcc7cAGCda3Rtt7JUuVCQ='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S+GokOnqmz9y0ZZ0rNnDovEStTpXkiMIkiXNtETfiww='; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#102937"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Loopsprig"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -703,9 +703,48 @@ body:before{display:none}
  .practice #game .level-header {min-height:40px}
  .practice #game .score-pill {padding:3px 4px}
 }
+/* Rounded gear, same centered 44pt hit area as sound. */
+.top-actions .circle-btn{width:44px;height:44px;padding:0;flex:none;line-height:1}
+#settingsBtn svg,#soundBtn svg{width:23px;height:23px;display:block;flex:none}
+#soundBtn svg{stroke-width:2.35}
+.friend-gallery{padding:20px 14px 15px;overscroll-behavior:contain}
+.friend-gallery h2{margin:6px 0 4px;font-size:26px;letter-spacing:-.035em}
+.friend-gallery #friendAbout{margin:0;font-size:13px;line-height:1.35;color:#c6ded8}
+#friendInfo{margin:8px auto 4px;color:#ffda86;font-size:13px;font-weight:800}
+.friend-stage{margin:14px 0 0;position:relative;display:grid;place-items:center;border-radius:19px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#2f5f68 0 29%,transparent 29.4%),radial-gradient(circle at 50% 60%,#234954 0 44%,#193444 44.5%)}
+.friend-stage:before,.friend-stage:after{position:absolute;content:"✦";color:#ffda86;font-size:24px;left:13%;top:24%;text-shadow:-10px 48px 0 #9fd6cc}
+.friend-stage:after{left:auto;right:12%;top:45%;font-size:19px;text-shadow:-14px -38px 0 #9fd6cc}
+#friendPortrait{display:block;position:relative;height:clamp(105px,20dvh,177px);aspect-ratio:1;margin:6px 0 9px}
+#friendPortrait:before{content:"";position:absolute;inset:87% 12% 0;background:#0e2934;border-radius:50%}
+#friendPortrait svg{position:relative;animation:hello .32s ease-out both}
+#friendPortrait .sprout-eyes{animation:blink 5.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hello{0%{transform:translateY(4px) scale(.85)}60%{transform:translateY(-4px) scale(1.03)}100%{transform:none}}
+.friend-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:17px 0}
+.friend-tile{background:#1e4352;border:1px solid #416672;color:#fff1d5;flex:0 0 calc(25% - 6px);display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:750;padding:5px 0 7px;gap:5px;border-radius:15px}
+.friend-art{display:block;width:min(90%,70px);aspect-ratio:1}
+.friend-tile[aria-pressed=true]{color:#ffe298;background:#2c565c;border-color:#ffce67;box-shadow:inset 0 0 0 1px #ffce67}
+.friend-actions{display:flex;align-items:stretch;justify-content:center;gap:10px}
+.friend-actions button{min-height:46px;padding:10px 14px}
+#chooseFriend{flex:1;font-size:15px;width:auto}
+#closeCharacters{min-width:25%}
+#chooseFriend[hidden]+#closeCharacters{width:100%}
+.reward-art{display:flex;justify-content:center;gap:5px;margin-bottom:12px}
+.reward-art svg{width:86px;height:86px;animation:hello .4s ease-out}
+@media (max-height:680px){
+ .friend-gallery{padding:12px}
+ .friend-stage{margin-top:7px}
+ .friend-tiles{margin:10px 0}
+ .friend-art{width:min(83%,54px)}
+ .friend-tile{gap:3px;font-size:11px;padding:4px 0}
+}
+@media (max-width:360px){.friend-tile{font-size:10px}}
+.chapter .symbol{overflow:hidden;border-radius:14px}
+.chapter .symbol svg{width:100%;height:100%}
+.chapter.is-locked .symbol{filter:none}
+.world-stone{width:88%;height:88%;display:block;pointer-events:none}
 </style></head>
 <body><div id="app">
- <header class="topbar"><button class="brand" id="homeBrand" aria-label="Back to main menu"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#bdde81" d="M16 22Q-1 20 2 8Q17 7 16 22M16 22Q15 4 30 3Q32 20 16 22"/><path d="M16 27V18" stroke="#bdde81" stroke-width="3" stroke-linecap="round"/></svg></span><span><small>TYGR · <span id="versionTag">v1.0</span></small>LOOPSPRIG</span></button><div class="top-actions"><button class="circle-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound"></button><button class="circle-btn" id="settingsBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#c4f1df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .4 1.9l-1.9 1.9a1.7 1.7 0 0 0-1.9-.4 1.7 1.7 0 0 0-1.1 1.6h-2.8a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-1.9-1.9a1.7 1.7 0 0 0 .4-1.9A1.7 1.7 0 0 0 5.9 14H3.5v-2.8h2.4a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l1.9-1.9a1.7 1.7 0 0 0 1.9.4A1.7 1.7 0 0 0 12 5.1V2.7h2.8v2.4a1.7 1.7 0 0 0 1.1 1.6 1.7 1.7 0 0 0 1.9-.4l1.9 1.9a1.7 1.7 0 0 0-.4 1.9 1.7 1.7 0 0 0 1.6 1.1h1.6V14h-1.6a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div></header>
+ <header class="topbar"><button class="brand" id="homeBrand" aria-label="Back to main menu"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#bdde81" d="M16 22Q-1 20 2 8Q17 7 16 22M16 22Q15 4 30 3Q32 20 16 22"/><path d="M16 27V18" stroke="#bdde81" stroke-width="3" stroke-linecap="round"/></svg></span><span><small>TYGR · <span id="versionTag">v1.0</span></small>LOOPSPRIG</span></button><div class="top-actions"><button class="circle-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle sound"></button><button class="circle-btn" id="settingsBtn" aria-label="Settings" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="#c4f1df"><path fill-rule="evenodd" d="M10.040 4.141L10.255 2.103Q10.295 1.234 11.050 1.141L12.950 1.141Q13.705 1.234 13.745 2.103L13.960 4.141A8.1 8.1 0 0 1 16.172 5.057L17.764 3.768Q18.407 3.182 19.006 3.650L20.350 4.994Q20.818 5.593 20.232 6.236L18.943 7.828A8.1 8.1 0 0 1 19.859 10.040L21.897 10.255Q22.766 10.295 22.859 11.050L22.859 12.950Q22.766 13.705 21.897 13.745L19.859 13.960A8.1 8.1 0 0 1 18.943 16.172L20.232 17.764Q20.818 18.407 20.350 19.006L19.006 20.350Q18.407 20.818 17.764 20.232L16.172 18.943A8.1 8.1 0 0 1 13.960 19.859L13.745 21.897Q13.705 22.766 12.950 22.859L11.050 22.859Q10.295 22.766 10.255 21.897L10.040 19.859A8.1 8.1 0 0 1 7.828 18.943L6.236 20.232Q5.593 20.818 4.994 20.350L3.650 19.006Q3.182 18.407 3.768 17.764L5.057 16.172A8.1 8.1 0 0 1 4.141 13.960L2.103 13.745Q1.234 13.705 1.141 12.950L1.141 11.050Q1.234 10.295 2.103 10.255L4.141 10.040A8.1 8.1 0 0 1 5.057 7.828L3.768 6.236Q3.182 5.593 3.650 4.994L4.994 3.650Q5.593 3.182 6.236 3.768L7.828 5.057A8.1 8.1 0 0 1 10.040 4.141Z M12 7.95a4.05 4.05 0 1 0 0 8.1a4.05 4.05 0 1 0 0-8.1Z"/></svg></button></div></header>
  <div id="practiceBar" hidden>Practice · No scores saved <button id="endPractice">Exit</button></div><section id="home" class="screen">
   <div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 226" width="360" height="226" role="img" aria-label="Loopsprig">
  <rect width="360" height="226" fill="#19374b"/>
@@ -771,7 +810,7 @@ body:before{display:none}
  <section id="settings" class="screen hidden"><div class="screen-heading"><span class="eyebrow">Make yourself at home</span><h1>Settings</h1></div><div class="settings-panel"><button class="setting-row character-setting" id="chooseCharacter" type="button"><span><strong>Choose a companion</strong><span class="small">Meet the characters you have unlocked</span></span><span>✦</span></button><div class="setting-row"><div><strong>Sound effects</strong><div class="small">Original, gentle little sounds</div></div><button id="soundToggle" class="switch on" aria-label="Toggle sound effects" aria-pressed="true"></button></div><div class="setting-row hidden"><div><strong>Haptics</strong><div class="small">Where supported by your device</div></div><button id="vibeToggle" class="switch on" aria-label="Toggle vibration" aria-pressed="true"></button></div>  <div class="setting-row"><div><strong>Reduce motion</strong><div class="small">Turn off extra effects if motion feels distracting</div></div><button class="switch" id="motionToggle" aria-label="Reduce motion" aria-pressed="false"></button></div>
   <button class="setting-row" id="howToPlay" type="button"><span><strong>How to play</strong><div class="small">Collect glows, find the exit, and learn edge hops</div></span><span aria-hidden="true" class="update-arrow">?</span></button>
   <button class="setting-row" id="privacyBtn"><span><strong>Privacy</strong><span class="small">How your progress is stored</span></span><span aria-hidden="true">›</span></button>
-  <button id="practice" class="setting-row">Practice any puzzle</button><button id="webUpdate" class="setting-row">Check for updates</button><button class="setting-row" id="resetProfile"><span><strong>Reset current player's progress</strong><div class="small">Other profiles stay untouched</div></span><span>↻</span></button><button class="secondary" id="settingsBack">← Back</button></div><p class="footer-note">Progress stays on this device. Clearing website data can erase your saves.<br>Loopsprig · Safari playtest · 1.0.2</p></section>
+  <button id="practice" class="setting-row">Practice any puzzle</button><button id="webUpdate" class="setting-row">Check for updates</button><button class="setting-row" id="resetProfile"><span><strong>Reset current player's progress</strong><div class="small">Other profiles stay untouched</div></span><span>↻</span></button><button class="secondary" id="settingsBack">← Back</button></div><p class="footer-note">Progress stays on this device. Clearing website data can erase your saves.<br>Loopsprig · Safari playtest · 1.0.3</p></section>
 </div>
 <div id="modalLayer" class="modal-backdrop hidden"></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>'use strict';
@@ -782,25 +821,14 @@ const CHAPTERS=[{name:'First Light',desc:'Take your first steps',symbol:'✦',to
 const WORLD_STARS=[0,24,52,84,120];
 const CHARACTERS=[
  {id:'glowbud',name:'Glowbud',about:'A happy little sprout.',unlocked:'Your first friend'},
- {id:'bloop',name:'Bloop',about:'A bubbly explorer.',unlocked:'Open World 2'},
- {id:'pebble',name:'Pebble',about:'A brave stone buddy.',unlocked:'Open World 3'},
- {id:'nova',name:'Nova',about:'A curious star cat.',unlocked:'Open World 4'},
- {id:'glint',name:'Glint',about:'A bright crystal friend.',unlocked:'Open World 5'},
- {id:'starbean',name:'Starbean',about:'The golden final friend.',unlocked:'Finish all 80 puzzles'},
- {id:'pip',name:'Pip',about:'A very tiny robot.',unlocked:'Earn 180 stars'}
+ {id:'bloop',name:'Bloop',about:'Collects bubbles for the trip home.',unlocked:'Open World 2'},
+ {id:'pebble',name:'Pebble',about:'Grows a tiny garden on its head.',unlocked:'Open World 3'},
+ {id:'nova',name:'Nova',about:'Chases shooting stars after dark.',unlocked:'Open World 4'},
+ {id:'glint',name:'Glint',about:'Catches sunlight in crystal wings.',unlocked:'Open World 5'},
+ {id:'starbean',name:'Starbean',about:'The littlest ruler of all five worlds.',unlocked:'Finish all 80 puzzles'},
+ {id:'pip',name:'Pip',about:'A pocket robot with a big heart.',unlocked:'Earn 180 stars'}
 ];
-const characterEyes='<ellipse cx="40" cy="55" rx="3.8" ry="5" fill="#24354a"/><ellipse cx="61" cy="55" rx="3.8" ry="5" fill="#24354a"/><circle cx="41" cy="53" r="1.2" fill="#fff"/><circle cx="62" cy="53" r="1.2" fill="#fff"/>';
-const characterSmile='<path d="M45 66 Q51 71 56 65" stroke="#91565d" stroke-width="3" stroke-linecap="round" fill="none"/>';
-const characterCheeks='<ellipse cx="30" cy="64" rx="6" ry="3.6" fill="#ff899f" opacity=".48"/><ellipse cx="70" cy="64" rx="6" ry="3.6" fill="#ff899f" opacity=".48"/>';
-const CHARACTER_ART={
- glowbud:"<g stroke-linecap=\"round\" stroke-linejoin=\"round\">\n <path d=\"M50 41Q50 23 55 16\" stroke=\"#234638\" stroke-width=\"6\" fill=\"none\"/>\n <path d=\"M51 25Q47 3 15 10Q16 33 51 25\" fill=\"#8fcf5d\" stroke=\"#143d39\" stroke-width=\"2.7\"/>\n <path d=\"M50 25Q58 -1 84 6Q80 30 50 25\" fill=\"#b3e164\" stroke=\"#143d39\" stroke-width=\"2.7\"/>\n <path d=\"M50 36Q52 16 72 12M50 26Q41 17 26 15\" fill=\"none\" stroke=\"#4d9448\" stroke-width=\"2.6\"/>\n <path d=\"M21 74Q10 85 18 92Q25 98 38 89L67 89Q82 97 85 89Q88 83 77 75\" fill=\"#e4753e\" stroke=\"#352e38\" stroke-width=\"3\"/>\n <path d=\"M18 47Q34 41 45 30Q49 26 55 30Q65 40 80 41Q90 42 86 52Q96 58 92 67Q89 74 82 74Q77 93 44 91Q14 89 13 73Q-2 65 11 53Q8 46 18 47Z\" fill=\"#fa8b48\" stroke=\"#352e38\" stroke-width=\"3.2\"/>\n <path d=\"M15 54Q16 46 23 47Q39 42 50 31Q63 42 77 43Q84 43 82 50Q71 51 65 50Q46 39 23 56Z\" fill=\"#ffb747\"/>\n <path d=\"M17 66C20 45 39 48 51 39C62 48 81 43 84 63C86 81 71 88 51 88C31 88 15 82 17 66\" fill=\"#ffdb85\"/>\n <path d=\"M22 64Q24 53 35 53\" fill=\"none\" stroke=\"#fff1b0\" stroke-width=\"3.4\"/>\n <g fill=\"#352e38\" class=\"sprout-eyes\"><ellipse cx=\"36\" cy=\"62\" rx=\"3.6\" ry=\"5.9\"/><ellipse cx=\"64\" cy=\"60\" rx=\"3.6\" ry=\"5.9\"/></g>\n <path d=\"M45 67Q50 73 55 66\" fill=\"none\" stroke=\"#352e38\" stroke-width=\"3\"/>\n <path d=\"M24 71l6-1M71 68l6-1\" stroke=\"#fa885d\" stroke-width=\"4.5\"/>\n <path d=\"M15 71Q17 77 25 76M82 68Q80 74 73 74\" fill=\"none\" stroke=\"#f6a34d\" stroke-width=\"3.8\"/>\n</g>",
- bloop:'<path d="M50 14 C72 29 81 49 79 68 Q80 82 70 80 Q62 88 53 80 Q44 88 36 80 Q27 86 21 77 C15 52 27 28 50 14Z" fill="#42cafa"/><path d="M35 27 Q49 21 61 29" stroke="#c5ffff" stroke-width="5" opacity=".65" fill="none" stroke-linecap="round"/>'+characterEyes+characterSmile+characterCheeks,
- pebble:'<path d="M23 42 L37 24 L66 20 L80 42 L77 72 L58 83 L33 79 L20 61Z" fill="#879d9e"/><path d="M23 42 L37 24 L66 20 L54 42Z" fill="#d5d6c5" opacity=".64"/><path d="M55 24 Q57 15 68 12 Q67 23 60 29Z" fill="#87d77a"/><path d="M42 26 Q36 14 30 13 Q30 23 43 33Z" fill="#a8d68d"/>'+characterEyes+characterSmile,
- nova:'<path d="M20 43 L22 16 L42 31 Q50 28 59 31 L79 14 L80 48 Q88 76 63 82 L37 82 Q13 75 20 43Z" fill="#a36ce4"/><path d="M24 22 L36 35 L27 39Z M74 22 L63 35 L73 39Z" fill="#ffb1de"/><ellipse cx="39" cy="56" rx="5" ry="7" fill="#80eeff"/><ellipse cx="63" cy="56" rx="5" ry="7" fill="#80eeff"/><path d="M47 65 L53 65 L50 69Z" fill="#ffcfdf"/><path d="M43 71 Q50 75 57 71" fill="none" stroke="#44345f" stroke-width="2.5"/><path d="M50 30 l3 6 6 1 -6 4 -2 6 -3 -6 -6 -2 6 -2Z" fill="#ffe9a1"/>',
- glint:'<path d="M50 9 L79 39 L73 69 L50 88 L22 70 L19 39Z" fill="#bc75ef"/><path d="M50 9 L50 88 L79 39Z" fill="#d5a6f9" opacity=".56"/><path d="M50 9 L19 39 L50 47 L79 39Z" fill="#f3c9fb" opacity=".48"/>'+characterEyes+characterSmile,
- starbean:'<path d="M50 9 L64 33 L90 38 L71 58 L74 83 L50 72 L25 83 L29 58 L10 38 L37 33Z" fill="#ffce5b"/><path d="M50 13 L61 37 L81 40" stroke="#fff5b5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>'+characterEyes+characterSmile+characterCheeks,
- pip:'<path d="M50 11 V27" stroke="#e1c591" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="10" r="7" fill="#ffdf7d"/><rect x="16" y="28" width="68" height="54" rx="22" fill="#c3ecf1"/><rect x="26" y="36" width="48" height="37" rx="13" fill="#1d4058"/><ellipse cx="40" cy="54" rx="5" ry="7" fill="#6bebed"/><ellipse cx="61" cy="54" rx="5" ry="7" fill="#6bebed"/><path d="M45 64 Q51 69 57 64" fill="none" stroke="#6bebed" stroke-width="2.3"/><circle cx="15" cy="55" r="8" fill="#ffb06e"/><circle cx="85" cy="55" r="8" fill="#ffb06e"/>'
-};
+const CHARACTER_ART={"glowbud":"<g stroke-linecap=\"round\" stroke-linejoin=\"round\">\n <path d=\"M50 41Q50 23 55 16\" stroke=\"#234638\" stroke-width=\"6\" fill=\"none\"/>\n <path d=\"M51 25Q47 3 15 10Q16 33 51 25\" fill=\"#8fcf5d\" stroke=\"#143d39\" stroke-width=\"2.7\"/>\n <path d=\"M50 25Q58 -1 84 6Q80 30 50 25\" fill=\"#b3e164\" stroke=\"#143d39\" stroke-width=\"2.7\"/>\n <path d=\"M50 36Q52 16 72 12M50 26Q41 17 26 15\" fill=\"none\" stroke=\"#4d9448\" stroke-width=\"2.6\"/>\n <path d=\"M21 74Q10 85 18 92Q25 98 38 89L67 89Q82 97 85 89Q88 83 77 75\" fill=\"#e4753e\" stroke=\"#352e38\" stroke-width=\"3\"/>\n <path d=\"M18 47Q34 41 45 30Q49 26 55 30Q65 40 80 41Q90 42 86 52Q96 58 92 67Q89 74 82 74Q77 93 44 91Q14 89 13 73Q-2 65 11 53Q8 46 18 47Z\" fill=\"#fa8b48\" stroke=\"#352e38\" stroke-width=\"3.2\"/>\n <path d=\"M15 54Q16 46 23 47Q39 42 50 31Q63 42 77 43Q84 43 82 50Q71 51 65 50Q46 39 23 56Z\" fill=\"#ffb747\"/>\n <path d=\"M17 66C20 45 39 48 51 39C62 48 81 43 84 63C86 81 71 88 51 88C31 88 15 82 17 66\" fill=\"#ffdb85\"/>\n <path d=\"M22 64Q24 53 35 53\" fill=\"none\" stroke=\"#fff1b0\" stroke-width=\"3.4\"/>\n <g fill=\"#352e38\" class=\"sprout-eyes\"><ellipse cx=\"36\" cy=\"62\" rx=\"3.6\" ry=\"5.9\"/><ellipse cx=\"64\" cy=\"60\" rx=\"3.6\" ry=\"5.9\"/></g>\n <path d=\"M45 67Q50 73 55 66\" fill=\"none\" stroke=\"#352e38\" stroke-width=\"3\"/>\n <path d=\"M24 71l6-1M71 68l6-1\" stroke=\"#fa885d\" stroke-width=\"4.5\"/>\n <path d=\"M15 71Q17 77 25 76M82 68Q80 74 73 74\" fill=\"none\" stroke=\"#f6a34d\" stroke-width=\"3.8\"/>\n</g>","bloop":"<g stroke-linecap=\"round\" stroke-linejoin=\"round\">\n <g stroke=\"#253449\" stroke-width=\"3.1\" fill=\"#349ec9\">\n  <path d=\"M26 76Q7 90 23 94Q36 95 42 85M59 85Q71 99 85 91Q90 81 74 76\"/>\n  <path d=\"M18 51C3 46 1 59 8 66L22 74M81 47Q96 37 95 51Q95 61 80 67\"/>\n  <path fill=\"#53cfea\" d=\"M10 62C8 42 34 31 39 18Q43 6 52 12C67 21 90 40 90 60C91 80 74 90 51 90Q13 91 10 62Z\"/>\n </g>\n <path d=\"M12 64Q20 79 38 81Q70 87 87 57Q91 87 52 88Q18 90 12 64\" fill=\"#389bd2\"/>\n <path d=\"M19 64C19 45 37 47 48 39C57 46 78 40 82 60C86 75 69 85 51 85C34 86 19 79 19 64\" fill=\"#b9f6ec\"/>\n <path d=\"M27 42Q41 31 46 21\" stroke=\"#a3f4f1\" stroke-width=\"7\" fill=\"none\"/>\n <path d=\"M33 36L38 31\" stroke=\"#f8fff0\" stroke-width=\"4.5\"/>\n <g fill=\"#6bdef1\" stroke=\"#253449\" stroke-width=\"2.8\">\n  <circle cx=\"22\" cy=\"20\" r=\"7.5\"/><circle cx=\"72\" cy=\"10\" r=\"4.8\"/>\n </g>\n <circle cx=\"20\" cy=\"18\" r=\"2.3\" fill=\"#fffde4\"/>\n <g class=\"sprout-eyes\" fill=\"#28344b\">\n  <ellipse cx=\"36\" cy=\"60\" rx=\"3.7\" ry=\"5.9\"/><ellipse cx=\"64\" cy=\"58\" rx=\"3.7\" ry=\"5.9\"/>\n </g>\n <path d=\"M44 65Q50 66 56 64C56 75 45 76 44 65Z\" fill=\"#733f50\" stroke=\"#28344b\" stroke-width=\"2.4\"/>\n <path d=\"M47 70Q50 67 54 69Q51 74 47 70\" fill=\"#fa9690\"/>\n <path d=\"M26 69l6-1M69 66l6-1\" stroke=\"#ff9c95\" stroke-width=\"4.5\"/>\n <path d=\"M14 64Q21 73 26 75M85 58Q82 68 76 71\" stroke=\"#56c8de\" stroke-width=\"5\" fill=\"none\"/>\n</g>","pebble":"<g stroke-linejoin=\"round\" stroke-linecap=\"round\">\n <g stroke=\"#36333a\" stroke-width=\"3.1\">\n  <path fill=\"#727b78\" d=\"M21 76Q9 93 24 94Q37 94 41 83M58 84Q69 99 82 91Q88 86 76 74\"/>\n  <path fill=\"#929994\" d=\"M23 30Q28 23 42 22L66 22Q74 22 80 36L92 65Q96 75 80 84Q67 91 43 89L22 86Q4 80 8 65L17 42Z\"/>\n </g>\n <path fill=\"#b8bbab\" d=\"M12 59L22 37L51 34L71 37L84 60L65 81L26 79Z\"/>\n <path fill=\"#f5e5bb\" d=\"M18 68Q21 52 32 48L56 42Q72 40 79 56L83 68Q78 85 47 85Q17 84 18 68Z\"/>\n <path fill=\"#6cab57\" stroke=\"#343638\" stroke-width=\"3\" d=\"M17 46Q9 37 23 30Q23 17 38 20Q48 10 60 18Q76 14 79 30Q90 35 82 44Q76 48 69 41Q63 53 55 41Q43 49 34 43Q28 58 17 46Z\"/>\n <path fill=\"#a6d663\" d=\"M18 37Q18 32 27 32Q25 21 40 23Q49 14 60 21Q72 16 77 31Q68 28 63 34Q57 26 44 32Q35 28 29 37Z\"/>\n <path d=\"M25 37l3-2M36 29l2-1\" stroke=\"#e6f28e\" stroke-width=\"3.6\"/>\n <g transform=\"translate(64 20) rotate(15)\">\n  <path fill=\"#fff2c6\" stroke=\"#373539\" stroke-width=\"2.6\" d=\"M-6-5C-8-18 7-18 6-5C18-11 19 6 9 5C16 16 0 19 0 9C-7 20-18 9-9 4C-22 0-14-12-6-5Z\"/>\n  <circle r=\"5.4\" fill=\"#ffb443\"/>\n </g>\n <g class=\"sprout-eyes\" fill=\"#363039\"><ellipse cx=\"37\" cy=\"63\" rx=\"3.7\" ry=\"5.6\"/><ellipse cx=\"64\" cy=\"61\" rx=\"3.7\" ry=\"5.6\"/></g>\n <path d=\"M45 69Q52 76 57 68\" fill=\"none\" stroke=\"#363039\" stroke-width=\"3\"/>\n <path d=\"M26 71l6-1M70 68l6-1\" stroke=\"#ef9271\" stroke-width=\"4.6\"/>\n <path d=\"M13 65Q11 78 24 78M87 62Q92 74 78 76\" fill=\"#adb4a7\" stroke=\"#747d7a\" stroke-width=\"3\"/>\n</g>","nova":"<g stroke-linecap=\"round\" stroke-linejoin=\"round\">\n <path d=\"M70 82C97 81 101 49 88 49C78 49 87 64 73 64\" fill=\"#a080dc\" stroke=\"#302c45\" stroke-width=\"3.2\"/>\n <path d=\"M86 61l7 3\" stroke=\"#f0b1d9\" stroke-width=\"4\"/>\n <path d=\"M19 74Q9 94 28 93Q41 93 43 83M53 84Q61 98 78 91Q84 84 70 75\" stroke=\"#302c45\" stroke-width=\"3.1\" fill=\"#976ac9\"/>\n <path d=\"M11 44C10 36 10 8 18 9Q23 8 38 24Q49 21 59 23Q73 4 79 7Q86 9 84 41Q98 74 71 84Q55 92 30 87Q6 82 7 61Q7 51 11 44Z\" fill=\"#a08ce5\" stroke=\"#302c45\" stroke-width=\"3.2\"/>\n <path d=\"M17 35Q15 17 19 17L32 29ZM65 27L76 15Q80 16 78 33Z\" fill=\"#ffb4c8\"/>\n <path d=\"M15 53Q10 68 22 78Q32 87 51 85Q75 84 81 71L74 54Z\" fill=\"#7e5db7\"/>\n <path d=\"M15 64Q12 47 29 44Q39 43 48 52Q55 42 66 42Q81 43 81 61Q80 83 49 84Q18 84 15 64Z\" fill=\"#f4deef\"/>\n <path d=\"M34 33Q48 19 63 32\" stroke=\"#c9b4ff\" stroke-width=\"4\" fill=\"none\"/>\n <path d=\"M47 24Q49 33 59 35Q50 37 48 46Q45 37 37 36Q45 33 47 24Z\" fill=\"#ffdc6d\" stroke=\"#684785\" stroke-width=\"1.7\"/>\n <g class=\"sprout-eyes\" fill=\"#302c45\"><ellipse cx=\"34\" cy=\"59\" rx=\"3.7\" ry=\"5.9\"/><ellipse cx=\"62\" cy=\"57\" rx=\"3.7\" ry=\"5.9\"/></g>\n <path d=\"M45 63L51 62L48 66Z\" fill=\"#302c45\" stroke=\"#302c45\" stroke-width=\"2\"/>\n <path d=\"M40 68Q44 72 48 66Q52 71 56 67\" stroke=\"#302c45\" stroke-width=\"2.8\" fill=\"none\"/>\n <path d=\"M24 68l5-1M67 65l5-1\" stroke=\"#f793a0\" stroke-width=\"4.5\"/>\n <path d=\"M20 63L6 60M19 71L8 74M75 60L87 56M76 68L86 69\" stroke=\"#382f4a\" stroke-width=\"2.6\"/>\n <path d=\"M43 85L48 92L55 84\" fill=\"#ffcf54\" stroke=\"#302c45\" stroke-width=\"2.4\"/>\n</g>","glint":"<g stroke-linejoin=\"round\" stroke-linecap=\"round\">\n <g stroke=\"#3c2947\" stroke-width=\"3\">\n  <path fill=\"#d787c3\" d=\"M21 72Q13 83 21 91Q30 98 42 84M58 84Q71 98 81 89Q86 82 77 72\"/>\n  <path fill=\"#f4a1cf\" d=\"M22 58Q10 61 8 49L4 32Q4 21 14 26L34 38M66 40L87 21Q95 18 95 28L91 46Q87 58 77 56\"/>\n  <path fill=\"#dc78b5\" d=\"M19 54Q4 43 4 58Q5 76 22 75M82 52Q96 42 96 58Q94 73 80 72\"/>\n </g>\n <path d=\"M10 32L17 49L24 42ZM89 28L88 44L79 38Z\" fill=\"#ffe3df\"/>\n <path d=\"M45 9Q51 3 57 10L75 26L86 49Q92 70 76 81Q64 90 50 92Q32 90 20 80Q5 66 16 44L26 25Z\" fill=\"#df67a3\" stroke=\"#3c2947\" stroke-width=\"3.2\"/>\n <path d=\"M18 44L27 26L49 10L40 40ZM40 40L49 10L70 29L66 43Z\" fill=\"#ffb0cd\"/>\n <path d=\"M49 10L40 40L57 34Z\" fill=\"#ffdde1\"/>\n <path d=\"M51 9L74 28L57 34Z\" fill=\"#f88fb0\"/>\n <path d=\"M73 29L82 47L58 35Z\" fill=\"#ffb4ce\"/>\n <path d=\"M17 47L40 39L57 34L81 48L70 80L49 89L25 76Z\" fill=\"#f788ad\"/>\n <path d=\"M19 61Q21 42 39 45L51 39L66 44Q81 43 82 62Q82 77 54 85Q21 84 19 61Z\" fill=\"#ffe0d5\"/>\n <path d=\"M25 41L31 29L38 25\" fill=\"none\" stroke=\"#fff4e0\" stroke-width=\"4\"/>\n <path d=\"M72 8Q73 14 79 15Q73 17 72 23Q70 16 64 15Q71 14 72 8\" fill=\"#fff6ba\" stroke=\"#fff6ba\" stroke-width=\"1.6\"/>\n <g class=\"sprout-eyes\" fill=\"#392c44\"><ellipse cx=\"36\" cy=\"60\" rx=\"3.7\" ry=\"5.8\"/><ellipse cx=\"64\" cy=\"58\" rx=\"3.7\" ry=\"5.8\"/></g>\n <path d=\"M45 66Q50 73 56 65\" stroke=\"#392c44\" stroke-width=\"3\" fill=\"none\"/>\n <path d=\"M26 68l5-1M69 66l5-1\" stroke=\"#f4878a\" stroke-width=\"4.6\"/>\n <path fill=\"#fcacca\" stroke=\"#ad497f\" stroke-width=\"2.3\" d=\"M17 70Q22 80 36 78Q37 86 26 84Q19 83 17 70M84 68Q79 78 66 77Q65 86 76 83Q83 81 84 68\"/>\n</g>","pip":"<g stroke-linejoin=\"round\" stroke-linecap=\"round\">\n <g stroke=\"#243145\" stroke-width=\"3.2\">\n  <path fill=\"#e18c42\" d=\"M25 71Q7 94 29 94Q44 94 41 76M60 77Q56 95 74 93Q94 91 76 70\"/>\n  <path d=\"M50 29L56 14\" stroke-width=\"5\" fill=\"none\"/>\n  <circle cx=\"58\" cy=\"12\" r=\"8\" fill=\"#ffaf50\"/>\n  <path d=\"M18 42Q3 41 4 55Q2 70 18 69M82 40Q97 38 96 55Q98 67 82 67\" fill=\"#ffb153\"/>\n  <path d=\"M12 50Q12 30 28 26Q49 21 70 24Q88 26 88 45L88 63Q88 87 58 88L40 88Q14 87 12 69Z\" fill=\"#75b7c6\"/>\n </g>\n <circle cx=\"56\" cy=\"10\" r=\"3.2\" fill=\"#fff1a0\"/>\n <path d=\"M15 51Q13 32 31 27Q51 23 69 26Q86 28 85 48L84 62Q83 79 68 80L33 82Q14 81 15 59Z\" fill=\"#dbf1e9\"/>\n <path d=\"M22 41Q24 32 41 31\" stroke=\"#fffef0\" stroke-width=\"4\" fill=\"none\"/>\n <path fill=\"#193647\" stroke=\"#263045\" stroke-width=\"3\" d=\"M21 57Q20 41 35 40L65 38Q80 38 80 53L80 60Q80 74 64 74L36 76Q21 76 21 62Z\"/>\n <path d=\"M27 52Q29 45 37 45L59 44\" fill=\"none\" stroke=\"#365b68\" stroke-width=\"3.3\"/>\n <g class=\"sprout-eyes\" fill=\"#8ff4d8\"><rect x=\"32\" y=\"50\" width=\"7.5\" height=\"12.5\" rx=\"3.7\"/><rect x=\"60\" y=\"48\" width=\"7.5\" height=\"12.5\" rx=\"3.7\"/></g>\n <path d=\"M45 61Q50 68 56 60\" stroke=\"#9cf8d5\" stroke-width=\"3.2\" fill=\"none\"/>\n <path d=\"M28 66l5-1M68 64l5-1\" stroke=\"#ffaa79\" stroke-width=\"4\"/>\n <path d=\"M43 82Q41 75 49 79Q54 72 57 79Q58 82 50 87Q45 85 43 82\" fill=\"#f48065\" stroke=\"#733b45\" stroke-width=\"1.7\"/>\n <path d=\"M14 69Q20 79 30 79Q26 89 17 84Q11 81 14 69M86 68Q79 78 70 77Q72 87 82 83Q89 79 86 68\" fill=\"#c3e8e6\" stroke=\"#263447\" stroke-width=\"2.8\"/>\n</g>","starbean":"<g stroke-linejoin=\"round\" stroke-linecap=\"round\">\n <path d=\"M24 56Q16 74 6 81Q2 87 16 87Q28 97 47 87Q69 100 94 83Q84 77 76 56Z\" fill=\"#e96349\" stroke=\"#442e37\" stroke-width=\"3.1\"/>\n <path d=\"M12 80Q29 90 44 80M59 82Q72 91 87 81\" stroke=\"#ffb65a\" fill=\"none\" stroke-width=\"3\"/>\n <path d=\"M37 30L30 12Q28 6 35 10L44 15L48 6Q50 2 53 6L58 15L69 9Q74 7 72 14L65 30Z\" fill=\"#ffba47\" stroke=\"#442e37\" stroke-width=\"3.2\"/>\n <path d=\"M50 12L55 18L50 24L45 18Z\" fill=\"#ec6a51\"/>\n <path d=\"M35 36Q49 4 65 36L89 39C99 41 96 49 86 58L77 66C88 100 76 101 51 86Q14 107 24 66L9 54Q-3 39 16 39Z\" fill=\"#f59a35\" stroke=\"#442e37\" stroke-width=\"3.3\"/>\n <path d=\"M36 38Q50 10 64 38L88 41C100 43 86 52 76 61Q71 62 71 69Q80 96 61 84L50 79L36 86Q22 91 28 63L10 50Q4 42 19 41Z\" fill=\"#ffcc4c\"/>\n <path d=\"M19 45L38 42L46 30\" fill=\"none\" stroke=\"#fff092\" stroke-width=\"5\"/>\n <path d=\"M17 57Q21 45 38 45Q46 44 50 37Q56 44 64 44C82 43 87 59 78 69Q70 80 50 80Q19 80 17 57\" fill=\"#ffedac\"/>\n <g class=\"sprout-eyes\" fill=\"#422d37\"><ellipse cx=\"36\" cy=\"57\" rx=\"3.7\" ry=\"5.8\"/><ellipse cx=\"64\" cy=\"55\" rx=\"3.7\" ry=\"5.8\"/></g>\n <path d=\"M44 62Q51 64 57 61Q56 71 51 71Q46 71 44 62\" fill=\"#7b3640\" stroke=\"#422d37\" stroke-width=\"2.4\"/>\n <path d=\"M47 68Q50 65 54 67Q51 72 47 68\" fill=\"#ff8c74\"/>\n <path d=\"M26 65l5-1M70 63l5-1\" stroke=\"#ff8f62\" stroke-width=\"4.8\"/>\n <path d=\"M34 79Q50 88 68 77\" stroke=\"#bc463d\" stroke-width=\"5\" fill=\"none\"/>\n <path d=\"M50 76L56 82L50 89L44 82Z\" fill=\"#6adac8\" stroke=\"#553341\" stroke-width=\"2.2\"/>\n <path d=\"M17 14Q18 23 26 24Q18 26 17 34Q15 26 7 24Q15 23 17 14M86 9Q87 15 93 16Q87 17 86 24Q84 17 79 16Q84 15 86 9\" fill=\"#fff09e\"/>\n</g>"};
 function spriteMarkup(id){return '<svg class="character-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+(CHARACTER_ART[id]||CHARACTER_ART.glowbud)+'</svg>';}
 function totalStars(){return Object.values(player().completed||{}).reduce((sum,value)=>sum+Math.max(0,Math.min(3,Number(value)||0)),0);}
 function allPriorSolved(world){for(let i=0;i<world*16;i++)if(!player().completed[i])return false;return true;}
@@ -853,19 +881,84 @@ function chooseCharacter(id){
  if(!characterUnlocked(id)){toast(characterById(id).unlocked);return;}
  player().selectedCharacter=id;persist();closeModal();paintHome();if(view==='game')renderGame();toast(characterById(id).name+' is ready to play!');
 }
-function showCharacters(){
- modalType='characters';
- const items=CHARACTERS.map(c=>{
-  const unlocked=characterUnlocked(c.id),chosen=selectedCharacter()===c.id;
-  return '<button type="button" class="character-card '+(unlocked?'':'locked ')+(chosen?'selected':'')+'" data-character="'+c.id+'" aria-label="'+c.name+', '+(unlocked?'unlocked':'locked: '+c.unlocked)+'"><span class="character-art">'+spriteMarkup(c.id)+'</span><b>'+c.name+'</b><small>'+(unlocked?(chosen?'Currently playing':c.about):'Unlock: '+c.unlocked)+'</small></button>';
- }).join('');
- $('modalLayer').innerHTML='<div class="modal character-modal" role="dialog" aria-modal="true" aria-label="Choose your companion"><div class="eyebrow">FRIENDS FOR THE JOURNEY</div><h2>Meet the little crew</h2><p>Collect stars and finish worlds to find new friends. They all play the same way.</p><div class="character-closet">'+items+'</div><div class="buttons"><button class="secondary" id="closeCharacters">Back to the game</button></div></div>';
- $('modalLayer').classList.remove('hidden');
- $('closeCharacters').onclick=closeModal;
- $('modalLayer').querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{const id=b.dataset.character;if(!characterUnlocked(id)){toast(characterById(id).unlocked);return;}chooseCharacter(id);});
+function previewFriend(id) {
+  const friend=characterById(id);
+  const active=selectedCharacter()===id, unlocked=characterUnlocked(id);
+  const action=$('chooseFriend');
+  $('friendPortrait').innerHTML=spriteMarkup(id);
+  $('friendName').textContent=friend.name;
+  $('friendAbout').textContent=friend.about;
+  $('friendInfo').textContent=active?'Your current companion':unlocked?'Ready to join you':friend.unlocked+' to unlock';
+  action.hidden=active||!unlocked;
+  action.textContent='Play with '+friend.name;
+  action.onclick=()=>chooseCharacter(id);
+  $('modalLayer').querySelectorAll('[data-character]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(b.dataset.character===id));
+  });
+}
+function showCharacters(focusId) {
+  modalType='characters';
+  const items=CHARACTERS.map(c=>{
+    const unlocked=characterUnlocked(c.id);
+    return `<button type="button" class="friend-tile" data-character="${c.id}"
+      aria-label="Preview ${c.name}, ${unlocked?'unlocked':c.unlocked+' to unlock'}">
+      <span class="friend-art">${spriteMarkup(c.id)}</span>
+      <span>${c.name}</span></button>`;
+  }).join('');
+  $('modalLayer').innerHTML=`<div class="modal friend-gallery" role="dialog" aria-modal="true" aria-label="Choose your companion">
+   <div class="eyebrow">Friends · ${unlockedCharacters().length} of 7 unlocked</div>
+   <div class="friend-stage" aria-hidden="true"><span id="friendPortrait"></span></div>
+   <div aria-live="polite" aria-atomic="true">
+     <h2 id="friendName"></h2><p id="friendAbout"></p><div id="friendInfo"></div>
+   </div>
+   <div class="friend-tiles">${items}</div>
+   <div class="friend-actions">
+    <button type="button" class="primary" id="chooseFriend" hidden></button>
+    <button type="button" class="secondary" id="closeCharacters">Back</button>
+   </div>
+  </div>`;
+  $('closeCharacters').onclick=closeModal;
+  $('modalLayer').querySelectorAll('[data-character]').forEach(b=>{
+    b.onclick=()=>previewFriend(b.dataset.character);
+  });
+  previewFriend(typeof focusId==='string'?focusId:selectedCharacter());
+  openDialog();
 }
 
 const DIRS={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]};
+
+// The same obstacle silhouette is solid in every world. Color and trim identify the setting.
+const stoneOutline='M8 46L15 24Q16 19 23 17L44 12Q50 11 53 18L60 41Q62 49 53 52L18 56Q6 56 8 46Z';
+const stoneColors=[
+ ['#879d9b','#48636b','#b6ccc5'],['#91a69c','#4f6e68','#b6c9ad'],
+ ['#82c6de','#44769d','#cfebef'],['#c59187','#855f6b','#f2bf92'],
+ ['#9285b9','#585381','#baafdb']
+];
+const stoneTrim=[
+ '',
+ '<path fill="#74a05d" d="M11 33Q6 24 18 19Q18 13 28 13Q33 8 40 11Q51 6 54 18Q61 28 50 28L45 25Q38 32 33 26Q26 38 22 28Z"/><path fill="#c0df78" d="M13 26L19 20L27 18L32 14L43 15L51 12L53 18L39 19L30 23L23 21Z"/>',
+ '<path fill="#e1f7ed" d="M10 33L14 20L20 15L45 9Q53 8 55 19L58 27L47 24L44 37L38 25L31 29L23 27L17 40L16 30Z"/><path d="M33 34L26 45M40 34L37 39" stroke="#b8edf4" stroke-linecap="round" stroke-width="3"/>',
+ '<path fill="#d26f50" d="M22 21L12 12L25 14L28 7L32 13L44 9L40 22L25 26Z"/><path fill="#ffba5b" d="M27 25Q33 9 51 10Q48 28 27 25"/><path d="M23 28L42 17" stroke="#965250" stroke-width="2.5" stroke-linecap="round"/>',
+ '<path d="M14 31L20 17L15 9L29 13L36 6L41 20L30 29Z" fill="#9a75cf"/><path d="M26 22L36 6L34 23L23 26M20 17L15 9L28 16L27 22Z" fill="#dec4ff"/><circle cx="43" cy="32" r="5.6" fill="#76689f"/><circle cx="33" cy="40" r="3" fill="#76689f"/>'
+];
+function rockArt(world) {
+ const [face,shadow,light]=stoneColors[world];
+ return `<svg class="world-stone" aria-hidden="true" viewBox="0 0 64 64">
+ <path d="${stoneOutline}" fill="${shadow}" stroke="#233446" stroke-width="2.7"/>
+ <path d="M9 45L17 22L44 13L51 17L55 37L47 45L18 49Z" fill="${face}"/>
+ <path d="M11 40L17 22L24 18L46 13L50 17L29 24L19 25Z" fill="${light}"/>
+ ${stoneTrim[world]}</svg>`;
+}
+const landscape=[
+ '<circle cx="33" cy="26" r="16" fill="#ffce67"/><path d="M0 39Q20 23 42 39T64 35V64H0" fill="#489581"/><path d="M0 54Q27 28 64 51V64H0" fill="#225455"/><path d="M47 44L55 15L63 44M1 42L8 20L16 42" fill="#133d42"/>',
+ '<circle cx="43" cy="19" r="10" fill="#ffdb80"/><path d="M0 44Q26 16 64 33V64H0" fill="#4b9b72"/><path d="M0 34Q34 53 64 38V64H0" fill="#216451"/><path d="M9 48L16 27L30 23L41 45Z" fill="#a1bbb0"/><path d="M12 30Q12 19 22 21Q34 12 37 26L26 30Z" fill="#b2df79"/>',
+ '<path d="M0 50L22 16L42 46L53 26L64 45V64H0" fill="#6caacc"/><path d="M11 33L22 16L33 32L24 29L21 35L17 30Z" fill="#edfaf3"/><path d="M0 44Q37 41 64 48V64H0" fill="#397393"/><path d="M10 51L48 52M24 58H42" stroke="#a8e8eb" stroke-width="3"/>',
+ '<circle cx="23" cy="29" r="15" fill="#ffd28a"/><path d="M0 37Q28 26 64 46V64H0" fill="#b7625a"/><path d="M43 55V16" stroke="#432c46" stroke-width="6"/><path d="M28 28Q20 14 37 14Q44 2 52 13Q65 15 57 29Q42 36 28 28" fill="#f29c62"/><path d="M0 57L64 38V64H0" fill="#71425b"/>',
+ '<path fill="#fff1b3" d="M35 8C5 14 16 52 44 40Q49 38 51 33C34 40 20 16 35 8"/><path d="M0 50L17 34L36 51L54 29L64 39V64H0" fill="#887bbb"/><path d="M0 47Q36 56 64 42V64H0" fill="#484479"/><path fill="#ffd87f" d="M47 9L50 15L56 18L50 20L47 27L44 20L38 18L44 15Z"/>'
+];
+function worldBadge(i) {
+ return '<svg aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" fill="'+['#346975','#27594d','#2c527b','#864d61','#393665'][i]+'"/>'+landscape[i]+'</svg>';
+}
 
 function nextState(l,st,dir){const [dx,dy]=DIRS[dir],n=l.n,x=st.pos%n,y=Math.floor(st.pos/n),line=dx?y:x;const locked=dx?l.lockR.includes(line):l.lockC.includes(line);if(locked)return null;const ow=dx?l.oneR[String(line)]:l.oneC[String(line)];if(ow && ((dx||dy)!==ow))return null;let to=((y+dy+n)%n)*n+(x+dx+n)%n;if(l.walls.includes(to))return null;if(Object.prototype.hasOwnProperty.call(l.portals,String(to)))to=Number(l.portals[to]);let mask=st.mask;const i=l.shards.indexOf(to);if(i>=0&&(!l.ordered||mask===(1<<i)-1))mask|=(1<<i);return{pos:to,mask};}
 function solveFrom(l,st){const target=(1<<l.shards.length)-1;if(st.pos===l.exit&&st.mask===target)return [];const seen=new Set([st.pos+':'+st.mask]),queue=[{st,path:''}];for(let qi=0;qi<queue.length;qi++){const q=queue[qi];for(const dir of 'URDL'){let ns=nextState(l,q.st,dir);if(!ns)continue;let key=ns.pos+':'+ns.mask;if(seen.has(key))continue;let path=q.path+dir;if(ns.pos===l.exit&&ns.mask===target)return path.split('');seen.add(key);queue.push({st:ns,path});}}return null;}
@@ -1031,7 +1124,7 @@ function animateStep(l,oldPos,landing,collected,wrapped) {
     {duration:warp?215:145,easing:'ease-out'});
 }
 
-save=loadSave();if(typeof save.reduceMotion!=='boolean')save.reduceMotion=false;for(const p of save.players){if(p.progressionMigrated!==true){const prior=Object.keys(p.completed||{}).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<80);if(Number.isInteger(p.resume?.index)&&p.resume.index>=0&&p.resume.index<80)prior.push(p.resume.index);p.legacyCeiling=prior.length?Math.max(...prior):-1;p.progressionMigrated=true;}if(!CHARACTERS.some(c=>c.id===p.selectedCharacter))p.selectedCharacter='glowbud';}let player=()=>save.players[save.active];const GAME_VERSION='1.0.2';
+save=loadSave();if(typeof save.reduceMotion!=='boolean')save.reduceMotion=false;for(const p of save.players){if(p.progressionMigrated!==true){const prior=Object.keys(p.completed||{}).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<80);if(Number.isInteger(p.resume?.index)&&p.resume.index>=0&&p.resume.index<80)prior.push(p.resume.index);p.legacyCeiling=prior.length?Math.max(...prior):-1;p.progressionMigrated=true;}if(!CHARACTERS.some(c=>c.id===p.selectedCharacter))p.selectedCharacter='glowbud';}let player=()=>save.players[save.active];const GAME_VERSION='1.0.3';
 let view='home',chosenChapter=0,current=null,game=null,history=[],dailyKey=null,modalType=null,hintDir=null,soundCtx=null,lastScreen='home',flashIds=[],edgeTransition=null,guideExpanded=false;
 const $=id=>document.getElementById(id);const screens=['home','chapters','levels','game','settings'];
 function paintMotion(){document.documentElement.classList.toggle('less-motion',!!save.reduceMotion);}
@@ -1060,7 +1153,7 @@ function paintChapters(){
  $('chapterList').innerHTML=CHAPTERS.map((c,i)=>{
   const done=Object.keys(player().completed).filter(n=>Math.floor(Number(n)/16)===i).length;
   const ready=worldReady(i),status=ready?done+'/16 ›':'◈ '+WORLD_STARS[i]+' stars';
-  return '<button class="chapter '+(ready?'':'is-locked')+'" data-chapter="'+i+'"><span class="symbol" style="color:'+c.tone+'">'+c.symbol+'</span><span><b>'+c.name+'</b><small>'+(ready?c.desc:lockedWorldText(i))+'</small></span><strong class="'+(ready?'':'chapter-lock')+'">'+status+'</strong></button>';
+  return '<button class="chapter '+(ready?'':'is-locked')+'" data-chapter="'+i+'"><span class="symbol">'+worldBadge(i)+'</span><span><b>'+c.name+'</b><small>'+(ready?c.desc:lockedWorldText(i))+'</small></span><strong class="'+(ready?'':'chapter-lock')+'">'+status+'</strong></button>';
  }).join('');
  document.querySelectorAll('.chapter').forEach(b=>b.onclick=()=>{chosenChapter=Number(b.dataset.chapter);show('levels');blip();});
 }
@@ -1088,7 +1181,7 @@ function move(dir){if(view!=='game'||modalType||!DIRS[dir]||game.moves>=LEVELS[c
  else if (wrapped) toast(({U:'Edge hop! Top → bottom',D:'Edge hop! Bottom → top',L:'Edge hop! Left → right',R:'Edge hop! Right → left'})[dir]);if(game.pos===l.exit&&game.mask===(1<<l.shards.length)-1){win();return;}if(game.pos===l.exit&&game.mask!==(1<<l.shards.length)-1)toast('The doorway opens after you collect every glow.');if(game.moves>=l.limit){lose();return;}}
 function badCell(){let cells=$('board').children;const node=cells[game.pos];if(node){node.classList.remove('bad');void node.offsetWidth;node.classList.add('bad');}}
 function renderGame(){const l=LEVELS[current],n=l.n;const world=CHAPTERS[l.chapter];document.querySelector('.puzzle-shell').className='puzzle-shell world-'+l.chapter;$('worldLabel').textContent=`WORLD ${l.chapter+1} • PUZZLE ${current+1}${dailyKey?' • DAILY':''}`;$('levelTitle').textContent=l.title;$('levelSubtitle').textContent=`${l.shards.length} glow${l.shards.length!==1?'s':''} · ${n}×${n} board`;$('guideText').textContent=(current===2?'NEW: Go off an edge to appear opposite! Perfect paths collect every glow.':world.rule);paintGuide();$('movesUsed').textContent=game.moves;$('parNum').textContent=l.par;$('budgetNum').textContent=l.limit;$('leftNum').textContent=Math.max(0,l.limit-game.moves);$('undoBtn').disabled=history.length===0;
- const cells=[];for(let i=0;i<n*n;i++){let wall=l.walls.includes(i),shard=l.shards.indexOf(i),isExit=i===l.exit,portal=Object.prototype.hasOwnProperty.call(l.portals,String(i)),isPlayer=i===game.pos;let y=Math.floor(i/n),x=i%n;let content=wall?'<span class="rock" aria-hidden="true"></span>':(portal?'<span class="portal-ring" aria-hidden="true"></span>':'')+(isExit?`<span class="exit-mark ${game.mask===(1<<l.shards.length)-1?'':'closed'}" aria-hidden="true"></span>`:'')+(shard>=0?`<span class="gem ${game.mask&(1<<shard)?'gone':''}" aria-hidden="true"></span>${l.ordered?`<span class="gem-order">${shard+1}</span>`:''}`:'')+(isPlayer?'<span class="avatar" aria-hidden="true">'+spriteMarkup(selectedCharacter())+'</span>':'');cells.push(`<div role="img" class="tile ${wall?'wall':''} ${shard>=0?'shard':''} ${isPlayer?'track':''} ${flashIds.includes(i)?'flash':''} ${edgeTransition?.from===i?'wrap-from':''} ${edgeTransition?.to===i?'wrap-to':''}" data-index="${i}" aria-label="${describeTile(l,i)}">${content}${wall?'':railMarks(l,y,x)}</div>`);}const board=$('board');board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;board.innerHTML=cells.join('');
+ const cells=[];for(let i=0;i<n*n;i++){let wall=l.walls.includes(i),shard=l.shards.indexOf(i),isExit=i===l.exit,portal=Object.prototype.hasOwnProperty.call(l.portals,String(i)),isPlayer=i===game.pos;let y=Math.floor(i/n),x=i%n;let content=wall?rockArt(l.chapter):(portal?'<span class="portal-ring" aria-hidden="true"></span>':'')+(isExit?`<span class="exit-mark ${game.mask===(1<<l.shards.length)-1?'':'closed'}" aria-hidden="true"></span>`:'')+(shard>=0?`<span class="gem ${game.mask&(1<<shard)?'gone':''}" aria-hidden="true"></span>${l.ordered?`<span class="gem-order">${shard+1}</span>`:''}`:'')+(isPlayer?'<span class="avatar" aria-hidden="true">'+spriteMarkup(selectedCharacter())+'</span>':'');cells.push(`<div role="img" class="tile ${wall?'wall':''} ${shard>=0?'shard':''} ${isPlayer?'track':''} ${flashIds.includes(i)?'flash':''} ${edgeTransition?.from===i?'wrap-from':''} ${edgeTransition?.to===i?'wrap-to':''}" data-index="${i}" aria-label="${describeTile(l,i)}">${content}${wall?'':railMarks(l,y,x)}</div>`);}const board=$('board');board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;board.innerHTML=cells.join('');
  const remaining=l.shards.filter((_,i)=>!(game.mask&(1<<i))).length;
  const budget=l.limit-game.moves;
  $('narration').textContent=describeTile(l,game.pos)+'. '+remaining+(remaining===1?' glow':' glows')+' left. '+budget+(budget===1?' move':' moves')+' left.';
@@ -1110,13 +1203,16 @@ function win(){
  const next=current+1,nextReady=next<80&&canStartLevel(next);
  const blocked=next<80&&!nextReady,finished=playerTotal()===80;
  const actionLabel=player().practice&&next===80?'Choose another puzzle':dailyKey?'Back to home →':finished?'Play again →':blocked?'Improve your stars →':'Next puzzle →';
+ const rewardArt=(!player().practice&&newlyUnlocked.length)
+   ? '<div class="reward-art">'+newlyUnlocked.map(c=>spriteMarkup(c.id)).join('')+'</div>'
+   : '<div class="big-icon">✦</div>';
  const unlockMessage=!player().practice&&newlyUnlocked.length?'<div class="wrap-note">New friend unlocked: <b>'+newlyUnlocked.map(c=>c.name).join(' + ')+'</b>!</div>':'';
  const gateMessage=blocked?'<div class="wrap-note">'+blockedLevelText(next)+'. Replay earlier puzzles to earn more stars.</div>':'';
  modalType='win';
- $('modalLayer').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="Puzzle complete"><div class="big-icon">✦</div><div class="eyebrow">PUZZLE '+(current+1)+' COMPLETE</div><h2>'+title+'</h2><p>'+game.moves+' moves used · perfect path '+l.par+' moves.<br>'+(player().practice?'Practice complete.':old<stars?'New personal best!':'Every move made a difference.')+'</p><div class="medals" role="img" aria-label="'+stars+' of 3 stars">'+[1,2,3].map(i=>'<span class="'+(i<=stars?'earned':'')+'">★</span>').join('')+'</div>'+unlockMessage+gateMessage+'<div class="buttons"><button class="primary" id="modalNext">'+actionLabel+'</button>'+(!player().practice&&newlyUnlocked.length?'<button class="secondary" id="modalCharacters">Meet your new friend</button>':'')+'<button class="secondary" id="modalReplay">Replay this puzzle</button><button class="secondary" id="modalLevels">Choose a level</button></div></div>';
+ $('modalLayer').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="Puzzle complete">'+rewardArt+'<div class="eyebrow">PUZZLE '+(current+1)+' COMPLETE</div><h2>'+title+'</h2><p>'+game.moves+' moves used · perfect path '+l.par+' moves.<br>'+(player().practice?'Practice complete.':old<stars?'New personal best!':'Every move made a difference.')+'</p><div class="medals" role="img" aria-label="'+stars+' of 3 stars">'+[1,2,3].map(i=>'<span class="'+(i<=stars?'earned':'')+'">★</span>').join('')+'</div>'+unlockMessage+gateMessage+'<div class="buttons"><button class="primary" id="modalNext">'+actionLabel+'</button>'+(!player().practice&&newlyUnlocked.length?'<button class="secondary" id="modalCharacters">Meet your new friend</button>':'')+'<button class="secondary" id="modalReplay">Replay this puzzle</button><button class="secondary" id="modalLevels">Choose a level</button></div></div>';
  openDialog();
  $('modalNext').onclick=()=>{closeModal();if(player().practice&&next===80)show('chapters');else if(dailyKey)show(sandbox?'chapters':'home');else startLevel(finished?nextUnplayed():nextReady?next:nextUnplayed(),false)};
- if(!player().practice&&newlyUnlocked.length)$('modalCharacters').onclick=()=>{closeModal();show(sandbox?'chapters':'home');showCharacters()};
+ if(!player().practice&&newlyUnlocked.length)$('modalCharacters').onclick=()=>{closeModal();show('home');showCharacters(newlyUnlocked[0].id)};
  $('modalReplay').onclick=()=>{closeModal();restart()};
  $('modalLevels').onclick=()=>{closeModal();show('levels')};
 }

@@ -1,5 +1,5 @@
 const prefix='loopsprig-safari-';
-const current=prefix+'a434a3f7dea9';
+const current=prefix+'ae90b826cba2';
 const base=new URL('./',self.location.href);
 const files=['index.html','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
 const urls=files.map(f=>new URL(f,base).href);
@@ -8,7 +8,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const responses=await Promise.all(urls.map(url=>fetch(url,{cache:'reload'})));
   if(responses.some(r=>!r.ok)) throw Error('Incomplete release');
   const page=await responses[0].clone().text();
-  if(!page.includes('data-build="a434a3f7dea9"'))throw Error('Mixed release');
+  if(!page.includes('data-build="ae90b826cba2"'))throw Error('Mixed release');
   await Promise.all(responses.map((r,i)=>cache.put(urls[i],r)));
   await self.skipWaiting();
 })()));
