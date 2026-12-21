@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Donkey Arena Survival</title>
-<meta name="game-version" content="1.15.0" />
+<meta name="game-version" content="1.16.0" />
 <meta name="theme-color" content="#2c1b0e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Donkey Arena" />
@@ -170,8 +170,17 @@
       <div class="row" id="modeButtons">
         <button class="btn active" data-mode="waves">🌊 Waves (Scaling, Boss /20)</button>
         <button class="btn" data-mode="royale">👑 Battle Royale</button>
-        <button class="btn" data-mode="tdm">⚔️ 2m Team Deathmatch</button>
+        <button class="btn" data-mode="tdm">⚔️ Red vs. Blue (2m)</button>
 <button class="btn" data-mode="winners">🏆 Winners</button>
+      </div>
+      <div style="margin:10px 0 12px;">
+        <label for="tdmDifficulty" style="display:block;font-size:13px;font-weight:700;color:#f5cb7f;margin-bottom:5px;">Red vs. Blue difficulty</label>
+        <div class="row">
+          <select id="tdmDifficulty" style="background:#362415;color:#fff;border:1px solid #d4a359;border-radius:8px;padding:9px;font-size:14px;cursor:pointer;">
+            <option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option>
+          </select>
+          <span id="tdmDifficultyDescription" style="font-size:12px;color:#e5cfa8;flex:1;" aria-live="polite"></span>
+        </div>
       </div>
       <button class="btn" id="btnRestartMode" style="width:100%; background:#8b2e2e;">🔄 Restart Current Mode</button>
     </div>
@@ -197,7 +206,7 @@
     </div>
 
     <div class="section">
-      <h3>Bot Difficulty</h3><p id="tdmFairNote" hidden style="color:#b2f2bb;font-size:12px;">Team Deathmatch uses equal health and fixed competitive stats. Survival sliders do not affect this match.</p>
+      <h3>Bot Difficulty</h3><p id="tdmFairNote" hidden style="color:#b2f2bb;font-size:12px;">Red vs. Blue has its own difficulty selection above. Survival sliders do not affect this match.</p>
       <div class="slider-row">
         <label for="rngBotDifficulty">Relative to normal progression: <strong id="lblBotDifficulty">0% (Balanced)</strong></label>
         <input type="range" id="rngBotDifficulty" min="-25" max="1000" step="1" value="0" />
@@ -896,7 +905,29 @@ const TDM_GUNS={
  machine:{name:'Streak Machine Gun',damage:52,rate:12,range:1400,spread:.01,tier:5,autoAim:true},
  turret:{name:'Mounted Turret',damage:34,rate:9,range:1350,spread:.025,tier:4}
 };
+// Difficulty is shared by all Red vs. Blue matches on this device, not other modes.
+const TDM_DIFFICULTIES={
+ easy:{label:'Easy',description:'Red bots react and shoot more slowly, miss more often, and deal less damage.',damage:.65,rate:.73,spread:.30,reaction:.45,speed:.90,mount:.20},
+ normal:{label:'Normal',description:'Balanced teams with the original damage and firing speed.',damage:1,rate:1,spread:.12,reaction:0,speed:1,mount:.4},
+ hard:{label:'Hard',description:'Red bots are faster, more accurate, and hit harder.',damage:1.15,rate:1.2,spread:.06,reaction:0,speed:1.08,mount:.55}
+};
+const TDM_DIFFICULTY_KEY='donkey-arena-survival.tdm-difficulty';
+let tdmDifficulty='easy';
+try{const d=localStorage.getItem(TDM_DIFFICULTY_KEY);if(Object.hasOwn(TDM_DIFFICULTIES,d))tdmDifficulty=d;}catch{}
+function tdmProfile(a){return !a.player&&a.team==='red'?TDM_DIFFICULTIES[tdmDifficulty]:TDM_DIFFICULTIES.normal;}
+function syncTdmDifficulty(){
+ document.getElementById('tdmDifficulty').value=tdmDifficulty;
+ document.getElementById('tdmDifficultyDescription').textContent=TDM_DIFFICULTIES[tdmDifficulty].description;
+}
+document.getElementById('tdmDifficulty').onchange=e=>{
+ if(!Object.hasOwn(TDM_DIFFICULTIES,e.target.value))return;
+ tdmDifficulty=e.target.value;try{localStorage.setItem(TDM_DIFFICULTY_KEY,tdmDifficulty);}catch{}
+ syncTdmDifficulty();if(state.mode==='tdm')tdmHud();
+};
+syncTdmDifficulty();
 let tdmMove=null,tdmAim=null,tdmFire=false,tdmKeys=new Set(),tdmTracers=[];
+// Navigation caches are deliberately excluded from saved games.
+let tdmNav=null,tdmBotMemory=new WeakMap();
 function tdmResetInput(){tdmMove=null;tdmAim=null;tdmFire=false;tdmKeys.clear();}
 function tdmActor(id,team,index,player=false){
  return {id,team,index,player,x:team==='blue'?240:TDM_W-240,y:TDM_H/2+(index-2.5)*160,hp:TDM_HP,gun:'pistol',streak:0,kills:0,deaths:0,respawn:0,protect:2,fire:0,angle:team==='blue'?0:Math.PI,mount:-1,decision:0,goalX:TDM_W/2,goalY:TDM_H/2};
@@ -913,33 +944,136 @@ function freshTdm(){
  const turrets=[{x:2450,y:1800,user:null},{x:3550,y:1800,user:null},{x:3000,y:750,user:null},{x:3000,y:2850,user:null}];
  const actors=[];for(let i=0;i<6;i++)actors.push(tdmActor('b'+i,'blue',i,i===0),tdmActor('r'+i,'red',i));
  state.tdm={schema:1,actors,walls,loot,turrets,over:false};
+ tdmNav=null;tdmBotMemory=new WeakMap();
+ for(const a of actors)tdmPlaceSpawn(a);
 }
 function tdmPlayer(){return state.tdm?.actors?.find(a=>a.player);}
 function tdmDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 function tdmBlocked(x,y,r=TDM_RADIUS){
- return x<r||x>TDM_W-r||y<r||y>TDM_H-r||state.tdm.walls.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h);
+ return !Number.isFinite(x)||!Number.isFinite(y)||x<r||x>TDM_W-r||y<r||y>TDM_H-r||state.tdm.walls.some(w=>x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h);
 }
-function tdmLineBlocked(x1,y1,x2,y2){
+function tdmLineBlocked(x1,y1,x2,y2,r=0){
  const dx=x2-x1,dy=y2-y1;
  for(const w of state.tdm.walls){
   let near=0,far=1,miss=false;
-  for(const [p,d,lo,hi] of [[x1,dx,w.x,w.x+w.w],[y1,dy,w.y,w.y+w.h]]){
+  for(const [p,d,lo,hi] of [[x1,dx,w.x-r,w.x+w.w+r],[y1,dy,w.y-r,w.y+w.h+r]]){
    if(Math.abs(d)<1e-9){if(p<lo||p>hi){miss=true;break;}}
    else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];near=Math.max(near,a);far=Math.min(far,b);if(near>far){miss=true;break;}}
   }
   if(!miss)return true;
  }return false;
 }
-function tdmMoveActor(a,dx,dy,dt){
- if(a.mount>=0||a.hp<=0)return;const d=Math.hypot(dx,dy);if(d<.001)return;
- const step=TDM_SPEED*dt/Math.max(1,d),nx=a.x+dx*step,ny=a.y+dy*step;
- if(!tdmBlocked(nx,a.y))a.x=nx;if(!tdmBlocked(a.x,ny))a.y=ny;
+function tdmMoveActor(a,dx,dy,dt,speed=TDM_SPEED){
+ if(a.mount>=0||a.hp<=0)return 0;const d=Math.hypot(dx,dy);if(d<.001)return 0;
+ const step=speed*dt/Math.max(1,d),x=a.x,y=a.y;
+ // Short substeps prevent tunneling and still let an actor slide off a wall.
+ const parts=Math.max(1,Math.ceil(step*Math.max(1,d)/10));
+ for(let i=0;i<parts;i++){
+  const nx=a.x+dx*step/parts,ny=a.y+dy*step/parts;
+  if(!tdmBlocked(nx,a.y))a.x=nx;
+  if(!tdmBlocked(a.x,ny))a.y=ny;
+ }
+ return Math.hypot(a.x-x,a.y-y);
+}
+// Prefer each actor's usual team spawn, with room to move and no overlapping actors.
+function tdmPlaceSpawn(a){
+ const baseX=a.team==='blue'?240:TDM_W-240,baseY=TDM_H/2+(a.index-2.5)*160;
+ const spots=[];
+ for(const back of [0,-130,130,230])for(const offset of [0,-80,80,-160,160,-240,240]){
+  const x=baseX+(a.team==='blue'?back:-back),y=baseY+offset;
+  if(tdmBlocked(x,y,TDM_RADIUS+5))continue;
+  const gap=Math.min(Infinity,...state.tdm.actors.filter(b=>b!==a&&b.hp>0).map(b=>Math.hypot(x-b.x,y-b.y)));
+  const danger=Math.min(Infinity,...state.tdm.actors.filter(b=>b.team!==a.team&&b.hp>0).map(b=>Math.hypot(x-b.x,y-b.y)));
+  spots.push({x,y,score:(gap<50?5000:0)+(danger<230?2000:0)+Math.hypot(x-baseX,y-baseY)});
+ }
+ spots.sort((a,b)=>a.score-b.score);
+ const spot=spots[0]||tdmNearestClear(baseX,baseY);
+ if(spot){a.x=spot.x;a.y=spot.y;}
+ tdmBotMemory.delete(a);
+}
+function tdmNearestClear(x,y){
+ if(!tdmBlocked(x,y,TDM_RADIUS+2))return {x,y};
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ for(let r=24;r<=480;r+=24)for(let i=0;i<24;i++){
+  const angle=i*Math.PI/12,nx=x+Math.cos(angle)*r,ny=y+Math.sin(angle)*r;
+  if(!tdmBlocked(nx,ny,TDM_RADIUS+2))return {x:nx,y:ny};
+ }
+ return null;
+}
+function tdmRepairActor(a,margin=0){
+ if(a.hp<=0||!tdmBlocked(a.x,a.y,TDM_RADIUS+margin))return false;
+ tdmUnmount(a);
+ const spot=tdmNearestClear(a.x,a.y);
+ if(spot){a.x=spot.x;a.y=spot.y;}else tdmPlaceSpawn(a);
+ tdmBotMemory.delete(a);return true;
+}
+// A static visibility graph around the expanded corners of the walls gives bots
+// full routes around obstacles, instead of choosing a locally attractive dead end.
+function tdmNavigation(){
+ if(tdmNav?.walls===state.tdm.walls)return tdmNav;
+ const nodes=[],gap=TDM_RADIUS+10;
+ for(const w of state.tdm.walls)for(const x of [w.x-gap,w.x+w.w+gap])for(const y of [w.y-gap,w.y+w.h+gap]){
+  if(!tdmBlocked(x,y,TDM_RADIUS+2))nodes.push({x,y,edges:[]});
+ }
+ for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+  const a=nodes[i],b=nodes[j];
+  if(!tdmLineBlocked(a.x,a.y,b.x,b.y,TDM_RADIUS+1)){
+   const d=tdmDist(a,b);a.edges.push([j,d]);b.edges.push([i,d]);
+  }
+ }
+ tdmNav={walls:state.tdm.walls,nodes};return tdmNav;
+}
+function tdmRoute(a,x,y){
+ const end=tdmNearestClear(x,y);if(!end)return [];
+ if(!tdmLineBlocked(a.x,a.y,end.x,end.y,TDM_RADIUS-.01))return [end];
+ const nodes=tdmNavigation().nodes,n=nodes.length,dist=new Float64Array(n),prev=new Int32Array(n),used=new Uint8Array(n);
+ dist.fill(Infinity);prev.fill(-1);
+ let best=-1,bestCost=Infinity;const endDist=new Float64Array(n);endDist.fill(Infinity);
+ for(let i=0;i<n;i++){
+  const v=nodes[i];
+  if(!tdmLineBlocked(a.x,a.y,v.x,v.y,TDM_RADIUS-.01))dist[i]=tdmDist(a,v);
+  if(!tdmLineBlocked(v.x,v.y,end.x,end.y,TDM_RADIUS))endDist[i]=tdmDist(v,end);
+ }
+ for(let iteration=0;iteration<n;iteration++){
+  let i=-1,d=bestCost;for(let j=0;j<n;j++)if(!used[j]&&dist[j]<d){i=j;d=dist[j];}
+  if(i<0)break;used[i]=1;
+  if(d+endDist[i]<bestCost){bestCost=d+endDist[i];best=i;}
+  for(const [j,length] of nodes[i].edges)if(!used[j]&&d+length<dist[j]){dist[j]=d+length;prev[j]=i;}
+ }
+ if(best<0)return [];
+ const result=[end];for(let i=best;i!==-1;i=prev[i])result.unshift({x:nodes[i].x,y:nodes[i].y});return result;
+}
+function tdmFollowRoute(a,m,x,y,dt,speed){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return 0;
+ m.repath=Math.max(0,(m.repath||0)-dt);
+ const changed=Math.hypot(x-(m.goalX??Infinity),y-(m.goalY??Infinity))>85;
+ if(m.repath<=0&&(changed||!m.path?.length)){
+  m.path=tdmRoute(a,x,y);m.goalX=x;m.goalY=y;m.repath=.3;
+ }
+ if(!m.path?.length)return 0;
+ while(m.path.length>1&&tdmDist(a,m.path[0])<10)m.path.shift();
+ const target=m.path[0],dx=target.x-a.x,dy=target.y-a.y,d=Math.hypot(dx,dy);
+ if(d<2){m.path.shift();return 0;}
+ const amount=Math.min(1,d/Math.max(.001,speed*dt));
+ return tdmMoveActor(a,dx/d*amount,dy/d*amount,dt,speed);
+}
+function tdmRepairSavedMatch(){
+ tdmNav=null;tdmBotMemory=new WeakMap();
+ const t=state.tdm;
+ // Reconcile turret ownership before resuming any stored match.
+ for(const turret of t.turrets)turret.user=null;
+ for(const a of t.actors){
+  const q=t.turrets[a.mount];
+  if(a.hp>0&&q&&!q.user&&!tdmBlocked(q.x,q.y)&&tdmDist(a,q)<95){q.user=a.id;a.x=q.x;a.y=q.y;}else a.mount=-1;
+  tdmRepairActor(a,.01);
+  if(!a.player)a.decision=0;
+ }
 }
 function tdmUnmount(a){if(a.mount>=0){const t=state.tdm.turrets[a.mount];if(t?.user===a.id)t.user=null;a.mount=-1;}}
 function tdmMount(a){
  if(!a||a.hp<=0||state.tdm.over)return false;
  if(a.mount>=0){tdmUnmount(a);return true;}
- const i=state.tdm.turrets.findIndex(t=>!t.user&&tdmDist(a,t)<95);if(i<0)return false;
+ const i=state.tdm.turrets.findIndex(t=>!t.user&&!tdmBlocked(t.x,t.y)&&tdmDist(a,t)<95);if(i<0)return false;
  const t=state.tdm.turrets[i];t.user=a.id;a.mount=i;a.x=t.x;a.y=t.y;return true;
 }
 function tdmGiveLoot(a,gun){if(!TDM_GUNS[gun]||TDM_GUNS[gun].tier<=TDM_GUNS[a.gun].tier)return false;a.gun=gun;return true;}
@@ -960,7 +1094,7 @@ function tdmKill(attacker,victim){
  if(attacker.streak===9){attacker.gun='machine';if(attacker.player)spawnFloatingText(attacker.x,attacker.y-65,'9-KILL STREAK • MACHINE GUN','#8ce99a');}
  return true;
 }
-function tdmRespawn(a){const kills=a.kills,deaths=a.deaths;Object.assign(a,tdmActor(a.id,a.team,a.index,a.player),{kills,deaths});}
+function tdmRespawn(a){const kills=a.kills,deaths=a.deaths;tdmUnmount(a);Object.assign(a,tdmActor(a.id,a.team,a.index,a.player),{kills,deaths});tdmPlaceSpawn(a);}
 function tdmTarget(a,range=Infinity){
  let best=null,d=range;
  for(const b of state.tdm.actors){if(b.team===a.team||b.hp<=0||b.protect>0)continue;const dist=tdmDist(a,b);if(dist<d&&!tdmLineBlocked(a.x,a.y,b.x,b.y)){best=b;d=dist;}}
@@ -969,8 +1103,9 @@ function tdmTarget(a,range=Infinity){
 function tdmShoot(a,angle){
  if(a.hp<=0||a.fire>0||state.tdm.over)return false;
  const gun=TDM_GUNS[a.mount>=0?'turret':a.gun];
- if(gun.autoAim){const b=tdmTarget(a,gun.range);if(b)angle=Math.atan2(b.y-a.y,b.x-a.x);}
- if(!Number.isFinite(angle))return false;a.angle=angle;a.fire=1/gun.rate;
+ const profile=tdmProfile(a);
+ if(gun.autoAim&&(a.player||profile===TDM_DIFFICULTIES.normal||profile===TDM_DIFFICULTIES.hard)){const b=tdmTarget(a,gun.range);if(b)angle=Math.atan2(b.y-a.y,b.x-a.x);}
+ if(!Number.isFinite(angle))return false;a.angle=angle;a.fire=1/(gun.rate*profile.rate);
  const shot=angle+(Math.random()-.5)*gun.spread,dx=Math.cos(shot),dy=Math.sin(shot);let length=gun.range,hit=null;
  for(const b of state.tdm.actors){
   if(b.team===a.team||b.hp<=0||b.protect>0)continue;
@@ -979,36 +1114,74 @@ function tdmShoot(a,angle){
  }
  if(tdmLineBlocked(a.x,a.y,a.x+dx*length,a.y+dy*length)){let lo=0,hi=length;for(let i=0;i<12;i++){const mid=(lo+hi)/2;if(tdmLineBlocked(a.x,a.y,a.x+dx*mid,a.y+dy*mid))hi=mid;else lo=mid;}length=lo;if(hit&&tdmDist(a,hit)>length+TDM_RADIUS)hit=null;}
  if(tdmTracers.length>=100)tdmTracers.shift();tdmTracers.push({x:a.x,y:a.y,x2:a.x+dx*length,y2:a.y+dy*length,team:a.team,life:.10});
- if(hit){if(hit.hp<=gun.damage)tdmKill(a,hit);else{hit.hp-=gun.damage;if(a.player)reportHit(hit,'hit');}}return true;
+ const damage=gun.damage*profile.damage;
+ if(hit){if(hit.hp<=damage)tdmKill(a,hit);else{hit.hp-=damage;if(a.player)reportHit(hit,'hit');}}return true;
 }
 function tdmBot(a,dt){
- const gun=TDM_GUNS[a.mount>=0?'turret':a.gun],target=tdmTarget(a,gun.range);
- if(a.mount>=0){if(target){a.angle=Math.atan2(target.y-a.y,target.x-a.x);tdmShoot(a,a.angle+(Math.random()-.5)*.09);}else{a.decision-=dt;if(a.decision<=0){tdmUnmount(a);a.decision=0;}}return;}
+ let m=tdmBotMemory.get(a);
+ if(!m){m={path:[],repath:0,targetId:null,reaction:0,check:0,checkX:a.x,checkY:a.y,stall:0};tdmBotMemory.set(a,m);}
+ const profile=tdmProfile(a),speed=TDM_SPEED*profile.speed,gun=TDM_GUNS[a.mount>=0?'turret':a.gun],target=tdmTarget(a,gun.range);
+ if(target?.id!==m.targetId){m.targetId=target?.id;m.reaction=profile.reaction*(.8+Math.random()*.4);}
+ m.reaction=Math.max(0,m.reaction-dt);
+ const shoot=()=>{
+  if(target){const angle=Math.atan2(target.y-a.y,target.x-a.x);a.angle=angle;if(m.reaction<=0)tdmShoot(a,angle+(Math.random()-.5)*profile.spread);}
+ };
+ if(a.mount>=0){
+  if(target){shoot();a.decision=2;}
+  else{a.decision-=dt;if(a.decision<=0){tdmUnmount(a);a.decision=0;m.path=[];m.repath=0;}}
+  m.check=0;m.checkX=a.x;m.checkY=a.y;m.stall=0;return;
+ }
  a.decision-=dt;
  if(a.decision<=0){
   a.decision=.55+Math.random()*.35;
   const better=state.tdm.loot.filter(l=>l.wait<=0&&TDM_GUNS[l.gun].tier>TDM_GUNS[a.gun].tier&&tdmDist(a,l)<1100).sort((l,r)=>tdmDist(a,l)-tdmDist(a,r))[0];
   const turret=state.tdm.turrets.find(t=>!t.user&&tdmDist(a,t)<85);
-  if(turret&&target&&TDM_GUNS[a.gun].tier<4&&Math.random()<.4){tdmMount(a);a.decision=3;return;}
+  if(turret&&target&&TDM_GUNS[a.gun].tier<4&&Math.random()<profile.mount&&tdmMount(a)){a.decision=2;return;}
   if(better){a.goalX=better.x;a.goalY=better.y;}
   else if(target){a.goalX=target.x;a.goalY=target.y;}
-  else{let enemy=null,dist=Infinity;for(const b of state.tdm.actors)if(b.team!==a.team&&b.hp>0&&tdmDist(a,b)<dist){dist=tdmDist(a,b);enemy=b;}a.goalX=enemy?enemy.x:TDM_W/2;a.goalY=enemy?enemy.y:TDM_H/2;}
+  else{
+   let enemy=null,dist=Infinity;
+   for(const b of state.tdm.actors)if(b.team!==a.team&&b.hp>0&&tdmDist(a,b)<dist){dist=tdmDist(a,b);enemy=b;}
+   a.goalX=enemy?enemy.x:TDM_W/2;a.goalY=enemy?enemy.y:TDM_H/2+(a.index-2.5)*80;
+  }
  }
- if(target){const angle=Math.atan2(target.y-a.y,target.x-a.x);a.angle=angle;tdmShoot(a,angle+(Math.random()-.5)*.12);if(tdmDist(a,target)<gun.range*.55){tdmMoveActor(a,Math.cos(angle+Math.PI/2)*(a.index%2?1:-1),Math.sin(angle+Math.PI/2)*(a.index%2?1:-1),dt*.7);return;}}
- const dx=a.goalX-a.x,dy=a.goalY-a.y,d=Math.hypot(dx,dy);if(d<10)return;
- const angle=Math.atan2(dy,dx);let best=null,bestScore=-Infinity;
- for(const offset of [0,.45,-.45,.9,-.9,1.45,-1.45,2.1,-2.1,Math.PI]){
-  const vx=Math.cos(angle+offset),vy=Math.sin(angle+offset);if(tdmBlocked(a.x+vx*75,a.y+vy*75))continue;
-  const score=Math.cos(offset)+(!tdmLineBlocked(a.x+vx*75,a.y+vy*75,a.goalX,a.goalY)?.6:0)+(Math.sign(offset)===(a.index%2?1:-1)?.03:0);if(score>bestScore){best={vx,vy};bestScore=score;}
+ let moved=0;
+ if(target){
+  shoot();
+  if(tdmDist(a,target)<gun.range*.55){
+   const angle=Math.atan2(target.y-a.y,target.x-a.x),side=a.index%2?1:-1;
+   // Try both strafe directions; a blocked strafe must not freeze the bot.
+   for(const direction of [side,-side]){
+    const vx=Math.cos(angle+Math.PI/2)*direction,vy=Math.sin(angle+Math.PI/2)*direction;
+    if(!tdmBlocked(a.x+vx*35,a.y+vy*35)&&!tdmLineBlocked(a.x,a.y,a.x+vx*35,a.y+vy*35,TDM_RADIUS)){
+     moved=tdmMoveActor(a,vx,vy,dt,speed*.7);if(moved>0)break;
+    }
+   }
+  }
  }
- if(best)tdmMoveActor(a,best.vx,best.vy,dt);
+ if(!moved)tdmFollowRoute(a,m,a.goalX,a.goalY,dt,speed);
+ // Periodically detect stalls, invalidate stale routes and select a fresh goal.
+ // Stationary firing is intentional; do not reset an actively fighting bot.
+ m.check+=dt;
+ if(m.check>=1.25){
+  if(Math.hypot(a.x-m.checkX,a.y-m.checkY)<24&&!target){
+   m.stall+=m.check;m.path=[];m.repath=0;a.decision=0;
+   if(m.stall>=3.75){
+    // A clear fallback destination across the midfield prevents repeated
+    // attempts to reach an obstructed or abandoned loot location.
+    a.goalX=TDM_W/2;a.goalY=TDM_H/2+(a.index-2.5)*125;
+    a.decision=2.5;m.stall=0;
+   }
+  }else m.stall=0;
+  m.check=0;m.checkX=a.x;m.checkY=a.y;
+ }
 }
 function updateTdm(dt){
  if(!state.tdm)freshTdm();const t=state.tdm;if(t.over)return;
  state.tdmTimer=Math.max(0,state.tdmTimer-dt);
  if(state.tdmTimer<=0){t.over=true;tdmResetInput();saveGame();updateHud();return;}
  for(const l of t.loot)if(l.wait>0)l.wait=Math.max(0,l.wait-dt);
- for(const a of t.actors){if(a.hp<=0){a.respawn-=dt;if(a.respawn<=0)tdmRespawn(a);continue;}a.protect=Math.max(0,a.protect-dt);a.fire=Math.max(0,a.fire-dt);}
+ for(const a of t.actors){if(a.hp<=0){a.respawn-=dt;if(a.respawn<=0)tdmRespawn(a);continue;}tdmRepairActor(a);a.protect=Math.max(0,a.protect-dt);a.fire=Math.max(0,a.fire-dt);}
  const actors=Math.floor(state.tdmTimer*60)%2?t.actors:[...t.actors].reverse();
  for(const a of actors){
   if(a.hp<=0)continue;
@@ -1029,11 +1202,11 @@ function tdmHud(){
  const p=tdmPlayer(),t=state.tdm;if(!p||!t)return;
  hudHp.textContent=Math.ceil(p.hp)+'/'+TDM_HP;hudKills.textContent=p.kills;
  const seconds=Math.ceil(state.tdmTimer),clock=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
- hudModeInfo.textContent='BLUE '+state.blueScore+' : '+state.redScore+' RED • '+clock;
+ hudModeInfo.textContent='BLUE '+state.blueScore+' : '+state.redScore+' RED • '+clock+' • '+TDM_DIFFICULTIES[tdmDifficulty].label;
  document.getElementById('tdmStatus').textContent=(p.hp<=0?'Respawning '+Math.ceil(p.respawn)+'s':TDM_GUNS[p.mount>=0?'turret':p.gun].name)+' • Streak '+p.streak;
  const b=document.getElementById('tdmInteract');b.textContent=p.mount>=0?'Dismount':'Mount turret';b.disabled=p.hp<=0||t.over||(p.mount<0&&!t.turrets.some(q=>!q.user&&tdmDist(p,q)<95));
  document.getElementById('tdmRestart').hidden=!t.over;
- modeBanner.textContent=t.over?(state.blueScore===state.redScore?'DRAW':state.blueScore>state.redScore?'BLUE TEAM WINS':'RED TEAM WINS')+' • '+state.blueScore+' : '+state.redScore:'TDM • Left drag: move • Right hold: aim/fire • 5/9 killstreaks';
+ modeBanner.textContent=t.over?(state.blueScore===state.redScore?'DRAW':state.blueScore>state.redScore?'BLUE TEAM WINS':'RED TEAM WINS')+' • '+state.blueScore+' : '+state.redScore:'Red vs. Blue • WASD / left touch drag: move • Mouse / right touch: aim & fire';
 }
 function drawTdm(){
  const t=state.tdm,p=tdmPlayer();if(!p||!t)return;
@@ -2213,6 +2386,7 @@ function restoreGame(key=storedActiveKey()) {
     state.cats = v.cats.map(({attachedIndex,...c}) => ({...c,attachedTo: state.enemies[attachedIndex] || null}));
     state.dragging = false; state.dragTarget = null; state.paused = true;tdmResetInput();tdmTracers=[];
     if(legacyTdm){state.mode='waves';state.tdm=null;resetModeState();saveGame();}
+    else if(state.mode==='tdm')tdmRepairSavedMatch();
     syncGameUi();saveStatus.textContent='Saved game restored. Tap Resume to continue.';
     if(state.mode==='winners'&&(state.winners.dead||state.player.hp<=0))openWinnersShop();else openSettings();
     return true;
@@ -2236,7 +2410,7 @@ function syncGameUi(){
     btnToggleScene.textContent=state.scene==='cabin'?'🌲 Back to Arena':'🏠 Cozy Cabin';
     btnPets.style.display=state.scene==='cabin'?'inline-block':'none';
     if(state.scene==='cabin') modeBanner.textContent='Cozy Cabin Safe Zone';
-    syncBotDifficultyUi();syncModeVisibility();updateHud();updateModeBanner();
+    syncBotDifficultyUi();syncTdmDifficulty();syncModeVisibility();updateHud();updateModeBanner();
 }
 function selectGameMode(mode){
  if(mode===state.mode){if(mode==='winners')openWinnersShop();return;}
