@@ -231,7 +231,7 @@ function upgradeUI(){
 }
 function render(){$('cash').textContent=cash(s.cash);$('facility').textContent=E.tier(s).name.toUpperCase();goal();factory();if(tab==='orders')orderUI();if(tab==='upgrades')upgradeUI();countdown();}
 function countdown(){const el=$('nextTick');if(el)el.textContent='Next batch '+Math.max(0,Math.ceil((period-(performance.now()-last))/1000))+'s'}
-function minute(){const previous=s.receipt?.id;E.tick(s);selected=null;stamp();if(s.receipt?.id!==previous&&s.receipt)say('Delivery complete! '+cash(s.receipt.profit)+' profit.');render();}
+function minute(){if(!s.jobs.length){E.tick(s);stamp();return;}const previous=s.receipt?.id;E.tick(s);selected=null;stamp();if(s.receipt?.id!==previous&&s.receipt)say('Delivery complete! '+cash(s.receipt.profit)+' profit.');render();}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.tab){tabTo(b.dataset.tab);return}
