@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='tygr-pressing-days-v01-20261228';
+const CACHE='tygr-pressing-days-v02-20261228';
 const SCOPE=new URL(self.registration.scope);
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 const KEYS=FILES.map(p=>new URL(p,SCOPE).href);
