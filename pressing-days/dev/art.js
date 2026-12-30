@@ -76,7 +76,7 @@ function worker(k,dest,t,active){
  a.t=t;human(Math.round(a.x),Math.round(a.y),k,active&&!a.route.length,t,a.route.length>0);
 }
 function render(s,t){
- background(s.tier!==0);const a=stations.map((_,i)=>E.queue(s,i)),on=a.map((n,i)=>n>0&&E.room(s,i)>0),kind=s.jobs[0]?.kind;
+ background(s.tier!==0);const a=stations.map((_,i)=>E.queue(s,i)),on=a.map((n,i)=>E.stationRunning(s,i)),kind=s.jobs[0]?.kind;
  hydraulic(36,102,on[0],t,false,kind,E.liveProgress(s,0));
  if(s.levels[0])hydraulic(98,102,on[0],t+170,true,kind,E.liveProgress(s,0));else{crate(112,128,25,21);crate(118,112,15,14);txt('PVC',114,138,'#ead2a1',7)}
  rack(190+(s.levels[1]?0:8),104,a[1],s.levels[1]>0);
@@ -85,9 +85,9 @@ function render(s,t){
  if(s.levels[3]){bench(141,243,66);sleeve(146,231,'#906c87');sleeve(172,233,'#bc8157');if(on[3])vinyl(196,242,'#282d36',8)}else{crate(159,244,33,24);crate(167,230,22,16)}
  shipping(293,245,on[4]);if(s.levels[4])shipping(369,245,on[4]);else{crate(383,245,31,22);crate(392,229,21,17)}
  // Status lamps, actual buffer stacks, physical equipment and the material route.
- for(let i=0;i<5;i++){const p=stations[i];R(p.x+4,p.y+4,6,6,'#263335');R(p.x+5,p.y+5,4,4,!a[i]?'#a29375':on[i]?'#bde3a3':'#ecac6f');if(E.isAuto(s,i))R(p.x+12,p.y+5,4,4,'#71c8d4');if(a[i]&&i!==1)for(let j=0;j<Math.min(5,Math.ceil(a[i]/4));j++)vinyl(p.x+p.w-14,p.y+p.h-12-j*3,kind==='color'?'#966f97':'#2c3237',6);if(s.levels[i]>1)for(let j=0;j<s.levels[i]-1;j++)R(p.x+19+j*5,p.y+6,3,3,'#dfc278')}
- if(s.manualTask)ownerStage=s.manualTask.stage;const current=ownerStage,positions=[[87,189],[232,189],[386,189],[140,309],[368,309]];
- worker(0,positions[current],t,!!s.manualTask);
+ for(let i=0;i<5;i++){const p=stations[i];R(p.x+4,p.y+4,6,6,'#263335');R(p.x+5,p.y+5,4,4,E.taskInfo(s,i).ready?'#bde3a3':on[i]?'#78b8c0':E.taskInfo(s,i).state==='blocked'?'#ecac6f':'#a29375');if(E.isAuto(s,i))R(p.x+12,p.y+5,4,4,'#71c8d4');if(a[i]&&i!==1)for(let j=0;j<Math.min(5,Math.ceil(a[i]/(i===4?10:4)));j++){if(i===4)box(p.x+p.w-23-j*16,p.y+p.h-22,12,9,3,'#b18959','#e0be84','#70573e');else vinyl(p.x+p.w-14,p.y+p.h-12-j*3,kind==='color'?'#966f97':'#2c3237',6)}if(s.levels[i]>1)for(let j=0;j<s.levels[i]-1;j++)R(p.x+19+j*5,p.y+6,3,3,'#dfc278')}
+ ownerStage=s.ownerStage??0;const current=ownerStage,positions=[[87,189],[232,189],[386,189],[140,309],[368,309]];
+ worker(0,positions[current],t,!!on[current]&&!E.isAuto(s,current));
  if(s.helper)worker(1,positions[on[0]?0:1].map((v,i)=>v+(i===0?28:0)),t,on[0]||on[1]);
  for(let k=0;k<3;k++)if(s.crew?.[k])worker(k+2,positions[k+2].map((v,i)=>v+(i===0?28:0)),t,on[k+2]);
  // Only actual stage completions create moving vinyl and packed cartons.

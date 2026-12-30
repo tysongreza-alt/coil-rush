@@ -1,42 +1,47 @@
 {
   "firsts": {
     "active": {
-      "seconds": 120,
-      "firstPress": 3,
-      "manualUnits": 99
+      "seconds": 162,
+      "taps": 11,
+      "firstPress": 3
     },
     "casual": {
-      "seconds": 153,
-      "firstPress": 3,
-      "manualUnits": 34
+      "seconds": 201,
+      "taps": 11,
+      "firstPress": 3
     },
-    "passive": {
-      "seconds": 183,
-      "firstPress": 4,
-      "manualUnits": 0
+    "relaxed": {
+      "seconds": 216,
+      "taps": 11,
+      "firstPress": 3
     }
   },
   "garageRuns": 72,
   "res": {
     "active": {
-      "min": 15.933333333333334,
-      "median": 16.183333333333334,
-      "max": 16.433333333333334,
-      "hireMedian": 5.633333333333334
+      "min": 19.716666666666665,
+      "median": 20.183333333333334,
+      "max": 20.483333333333334,
+      "hireMedian": 7.383333333333334,
+      "tapsMedian": 81
     },
     "casual": {
-      "min": 20.05,
-      "median": 20.25,
-      "max": 20.633333333333333,
-      "hireMedian": 7.166666666666667
+      "min": 30.85,
+      "median": 31.633333333333333,
+      "max": 32.38333333333333,
+      "hireMedian": 10.6,
+      "tapsMedian": 81
     },
-    "passive": {
-      "min": 23.583333333333332,
-      "median": 23.8,
-      "max": 24.166666666666668,
-      "hireMedian": 8.6
+    "relaxed": {
+      "min": 33.13333333333333,
+      "median": 34.36666666666667,
+      "max": 36.13333333333333,
+      "hireMedian": 12.1,
+      "tapsMedian": 81
     }
   },
   "offlineComplete": true,
-  "migration": true
+  "migration": true,
+  "manualGates": true,
+  "shipmentExactlyOnce": true
 }

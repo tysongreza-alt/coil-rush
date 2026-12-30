@@ -28,7 +28,7 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const assert=(b,m)=>{if(!b)throw Error(m)};
 function fresh(seed=41327){
- const s={version:VERSION,economyRev:4,crew:[false,false,false],clients:{},seed:seed>>>0,cash:25000,revenue:0,spend:0,tier:0,active:0,away:0,awayUnits:0,orders:0,units:0,phaseOrders:0,phaseUnits:0,mix:{},qual:0,helper:false,levels:[0,0,0,0,0],carry:[0,0,0,0,0],jobs:[],offers:[],nextId:1,receipt:null,paid:[],archive:[],assistAt:-999,assistStage:0,assists:0,lastWall:0,started:false,seenIntro:false,events:[]};
+ const s={version:VERSION,economyRev:5,ownerStage:0,crew:[false,false,false],clients:{},seed:seed>>>0,cash:25000,revenue:0,spend:0,tier:0,active:0,away:0,awayUnits:0,orders:0,units:0,phaseOrders:0,phaseUnits:0,mix:{},qual:0,helper:false,levels:[0,0,0,0,0],carry:[0,0,0,0,0],jobs:[],offers:[],nextId:1,receipt:null,paid:[],archive:[],assistAt:-999,assistStage:0,assists:0,lastWall:0,started:false,seenIntro:false,events:[]};
  board(s);return s;
 }
 function rand(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;}
@@ -64,7 +64,7 @@ function gate(s){const t=tier(s);return s.phaseOrders>=t.orders&&s.phaseUnits>=t
 function canMove(s){return s.tier===0&&gate(s)&&!s.jobs.length&&s.cash>=tier(s).move+Math.round(TIERS[1].qty*320*.65)}
 function debit(s,n){assert(Number.isSafeInteger(n)&&n>=0&&n<=s.cash,'cash');s.cash-=n;s.spend+=n}
 function accept(s,id){const j=s.offers.find(j=>j.id===id);if(!j||s.jobs.length>=slots(s)||j.cost>s.cash)return false;
- debit(s,j.cost);if(!s.jobs.length){s.manualTask=null;s.manualBank=[6000,0,0,0,0];s.liveCarry=[0,0,0,0,0]}s.jobs.push(clone(j));s.offers=s.offers.filter(o=>o.id!==id);s.started=true;if(!s.offers.length)board(s);event(s,'Accepted '+j.artist);return true;}
+ debit(s,j.cost);if(!s.jobs.length){s.manualTask=null;s.manualBank=[6000,0,0,0,0];s.liveCarry=[0,0,0,0,0]}const job=clone(j);initJob(job);s.jobs.push(job);s.offers=s.offers.filter(o=>o.id!==id);s.started=true;if(!s.offers.length)board(s);event(s,'Accepted '+j.artist);return true;}
 function rates(s){return tier(s).rates.map((r,i)=>r*100*(1+sum(U.slice(0,s.levels[i]))/100))}
 function upgradeCost(s,i){return Math.round(MACHINES[i].cost*(s.tier?2.45:1)*1.5**s.levels[i])}
 function upgrade(s,i){if(!Number.isInteger(i)||i<0||i>4||s.orders===0||s.levels[i]>=5||s.cash<upgradeCost(s,i))return false;debit(s,upgradeCost(s,i));s.levels[i]++;event(s,s.levels[i]===1?MACHINES[i].name+' installed':NAMES[i]+' serviced');affordable(s);return true;}
@@ -81,6 +81,7 @@ function check(s){
  assert(Number.isSafeInteger(s.cash)&&s.cash>=0&&s.cash===25000+s.revenue-s.spend,'ledger');
  assert(s.jobs.length<=slots(s),'slots');assert(new Set(s.paid).size===s.paid.length,'duplicate');
  for(const j of s.jobs){assert(j.q.every(n=>Number.isSafeInteger(n)&&n>=0)&&sum(j.q)+j.rejected+j.shipped===j.inputs&&j.shipped<=j.target&&j.rejected<=j.loss&&!s.paid.includes(j.id),'material')}
+ for(const j of s.jobs){if(j.pressRun!==undefined)assert(j.pressRun>=0&&j.pressRun<=j.q[0]&&j.packRun>=0&&j.packRun<=j.q[3]&&j.dispatchLeft>=0,'batch state')}
  return true;
 }
 function tick(s,offline=false){
@@ -113,41 +114,60 @@ function resume(s,now){if(!Number.isFinite(now)||now<=s.lastWall)return 0;
  for(let i=0;i<elapsed;i++){if(!s.helper||!s.jobs.some(j=>j.q[0]||j.q[1]))break;tick(s,true);n++}
  return n;
 }
-// Live second-resolution manufacturing. Legacy minute tick retained for original balance comparison.
-const LIVE_BASE=[[18,25,22,18,28],[44,58,50,44,62]],BUFFERS=[Infinity,10,10,10,12],MANUAL_SECONDS=3;
+// Live shop-floor workflow. Only explicit batch starts and staffed stations can advance manual stages.
+const LIVE_BASE=[[24,32,30,25,28],[44,58,50,44,62]],BUFFERS=[Infinity,10,10,10,Infinity],BATCH=10;
+function initJob(j){for(const k of ['pressRun','pressSize','packRun','packSize','dispatchLeft','dispatchTotal'])if(!Number.isSafeInteger(j[k])||j[k]<0)j[k]=0}
 function initLive(s){
  if(!Number.isSafeInteger(s.liveSec))s.liveSec=Math.max(0,Math.round(s.active*60));
  if(!Array.isArray(s.liveCarry)||s.liveCarry.length!==5)s.liveCarry=[0,0,0,0,0];
- if(!Array.isArray(s.manualBank)||s.manualBank.length!==5)s.manualBank=[6000,0,0,0,0];
- if(!Number.isSafeInteger(s.manualUnits))s.manualUnits=0;
- if(!s.manualTask||!s.jobs.some(j=>j.id===s.manualTask.id))s.manualTask=null;
+ if(!Number.isSafeInteger(s.ownerStage))s.ownerStage=0;
+ s.jobs.forEach(initJob);
 }
 function queue(s,i){return sum(s.jobs.map(j=>j.q[i]))}
 function buffer(s,i){return BUFFERS[i]+(s.levels[i]>0?10:0)+(s.tier?10:0)}
 function room(s,i){return i===4?Infinity:Math.max(0,buffer(s,i+1)-queue(s,i+1))}
-function liveCooldown(s){initLive(s);return s.manualTask?Math.max(0,s.manualTask.end-s.liveSec):0}
-function liveBoost(s){return liveCooldown(s)}
-function tutorial(s){return s.orders===0&&s.jobs.length===1}
 function liveRates(s,offline=false){
  return LIVE_BASE[s.tier].map((r,i)=>offline&&!isAuto(s,i)?0:r*100*(1+gearBonus(s,i))*(isAuto(s,i)?1.25:1));
 }
-function manualInfo(s,i){
- initLive(s);const j=s.jobs.find(j=>j.q[i]>0);
- if(!j)return {ready:false,reason:'No records waiting',count:0};
- if(!room(s,i))return {ready:false,reason:'Next station is full',count:0};
- const count=Math.min(j.q[i],room(s,i),4,Math.floor(s.manualBank[i]/(j.work[i]*60)));
- return {ready:!s.manualTask&&count>0,reason:s.manualTask?'Finishing your task':count?'Ready to help':'Batch work preparing',count,countWaiting:j.q[i]};
+function readyToShip(j){return j.q[4]>0&&j.q[4]+j.shipped===j.target&&j.q.slice(0,4).every(n=>n===0)&&j.rejected===j.loss}
+function packed(j){return j.q[4]+j.shipped}
+function batchSize(n){return n<=BATCH+2?n:BATCH}
+function candidate(s,i){
+ if(i===0&&!s.helper&&s.jobs.filter(j=>j.pressRun>0).length<1+(s.levels[0]>0?1:0)&&room(s,0)>0)
+  return s.jobs.find(j=>j.q[0]>0&&!j.pressRun);
+ if(i===3&&!s.crew[1]&&s.jobs.filter(j=>j.packRun>0).length<1+(s.levels[3]>0?1:0))
+  return s.jobs.find(j=>!j.packRun&&j.q[3]>0&&(j.q[3]>=BATCH||j.q.slice(0,3).every(n=>n===0)||queue(s,3)>=buffer(s,3)));
+ if(i===4)return s.jobs.find(j=>readyToShip(j)&&!j.dispatchLeft&&(!s.crew[2]||j.qualification));
+ return undefined;
 }
-function liveBottleneck(s){
- const caps=liveRates(s);
- const ready=NAMES.map((_,i)=>i).filter(i=>manualInfo(s,i).ready);
- const available=ready.length?ready:NAMES.map((_,i)=>i).filter(i=>queue(s,i)&&room(s,i));
- return available.length?available.reduce((a,b)=>caps[a]*(queue(s,a)?1:2)/Math.max(1,manualInfo(s,a).count)<=caps[b]*(queue(s,b)?1:2)/Math.max(1,manualInfo(s,b).count)?a:b):0;
+function taskInfo(s,i){
+ initLive(s);const j=candidate(s,i),n=queue(s,i);
+ if(j){const count=i===0?batchSize(j.q[0]):i===3?Math.min(BATCH,j.q[3]):j.q[4];return {ready:true,id:j.id,artist:j.artist,count,state:'ready',label:i===0?'START '+count:i===3?'PACK '+count:'SHIP '+count,
+  detail:i===0?'Start a '+count+'-disc pressing batch for '+j.artist+'.':i===3?'Sleeve and box '+count+' checked records for '+j.artist+'.':'Dispatch '+count+' packed records for '+j.artist+' and receive payment.'}}
+ const active=s.jobs.find(j=>i===0&&j.pressRun>0||i===3&&j.packRun>0||i===4&&j.dispatchLeft>0);
+ if(active&&i<4&&!room(s,i))return {ready:false,state:'blocked',count:n,label:i===0?'PRESS PAUSED':'PACK PAUSED',detail:'Batch paused: next station is full.'};
+ if(active){const left=i===0?active.pressRun:i===3?active.packRun:active.dispatchLeft,total=i===0?active.pressSize:i===3?active.packSize:active.dispatchTotal;
+  return {ready:false,state:'working',count:n,id:active.id,artist:active.artist,progress:1-left/Math.max(1,total),label:i===0?'PRESS '+(total-left)+'/'+total:i===3?'PACK '+(total-left)+'/'+total:'LOADING '+left+'s',detail:i===4?'Loading the completed order. Payment follows dispatch.':(i===0?'Pressing':'Packing')+' batch for '+active.artist+' ('+(total-left)+'/'+total+').' }}
+ if(n&&i<4&&!room(s,i))return {ready:false,state:'blocked',count:n,label:'FULL • '+n,detail:'Next station is full. Free the downstream queue.'};
+ if(i===0)return {ready:false,state:s.helper&&n?'working':'idle',count:n,label:s.helper&&n?'MARA • '+n:'PRESS',detail:s.helper?'Mara automatically starts pressing batches.':'No material waiting at the press.'};
+ if(i===1||i===2)return {ready:false,state:n?'working':'idle',count:n,label:(i===1?'COOL ':'CHECK ')+n,detail:n?(i===1?'Fresh records are cooling.':'Records are being checked for defects.'):'Waiting for records from the previous station.'};
+ if(i===3)return {ready:false,state:s.crew[1]&&n?'working':'idle',count:n,label:s.crew[1]&&n?'RILEY • '+n:'PACK '+n+'/10',detail:s.crew[1]?'Riley sleeves and packs automatically.':'Wait for 10 inspected records, or the final smaller batch.'};
+ return {ready:false,state:'idle',count:n,label:'SHIP '+n,detail:'Dispatch becomes available when the whole order is packed.'};
 }
-function liveAssist(s,i=liveBottleneck(s)){
- initLive(s);if(!Number.isInteger(i)||i<0||i>4||!manualInfo(s,i).ready)return false;
- const j=s.jobs.find(j=>j.q[i]>0),n=manualInfo(s,i).count;
- s.manualTask={id:j.id,stage:i,count:n,end:s.liveSec+MANUAL_SECONDS};s.assistStage=i;s.assists++;
+function dispatchTime(s,j){return Math.max(4,Math.ceil(j.q[4]*3/(liveRates(s)[4]/100)))}
+function startBatch(s,i){
+ initLive(s);if(![0,3,4].includes(i))return false;
+ const j=candidate(s,i);if(!j)return false;
+ if(i===0)j.pressRun=j.pressSize=batchSize(j.q[0]);
+ if(i===3)j.packRun=j.packSize=Math.min(BATCH,j.q[3]);
+ if(i===4)j.dispatchLeft=j.dispatchTotal=dispatchTime(s,j);
+ s.ownerStage=i;s.assists++;event(s,(i===0?'Started pressing':i===3?'Started packing':'Loading shipment')+' for '+j.artist);return true;
+}
+function stationRunning(s,i){
+ if(i===4)return s.jobs.some(j=>j.dispatchLeft>0);
+ if(!room(s,i)||!queue(s,i))return false;
+ if(i===0)return s.helper||s.jobs.some(j=>j.pressRun>0);
+ if(i===3)return s.crew[1]||s.jobs.some(j=>j.packRun>0);
  return true;
 }
 function process(j,i,n,offline,s){
@@ -159,63 +179,51 @@ function process(j,i,n,offline,s){
 function liveSecond(s,offline=false){
  initLive(s);const moves=[0,0,0,0,0];
  if(!offline){s.liveSec++;s.active=Math.floor(s.liveSec/60)}
- if(!s.jobs.length){s.manualTask=null;return moves}
+ if(!s.jobs.length)return moves;
  const caps=liveRates(s,offline);
- for(let i=4;i>=0;i--){
+ // One complete contract shipment, not a trickle of fictitious individual deliveries.
+ for(const j of [...s.jobs]){
+  if(!readyToShip(j)||offline&&(j.qualification||!s.crew[2]))continue;
+  if(!j.dispatchLeft&&s.crew[2]&&!j.qualification)j.dispatchLeft=j.dispatchTotal=dispatchTime(s,j);
+  if(!j.dispatchLeft)continue;
+  if(offline&&s.awayUnits+j.q[4]>Math.floor(tier(s).units*.35))continue;
+  if(--j.dispatchLeft===0){const n=j.q[4];process(j,4,n,offline,s);moves[4]+=n;credit(s,j,offline)}
+ }
+ for(let i=3;i>=0;i--){
   if(!caps[i])continue;
-  const available=s.jobs.filter(j=>j.q[i]>0&&!(offline&&i===4&&j.qualification));
+  const available=s.jobs.filter(j=>j.q[i]>0&&(i!==0||s.helper||j.pressRun>0)&&(i!==3||s.crew[1]||j.packRun>0));
   if(!available.length){s.liveCarry[i]=0;continue}
-  if(!offline && room(s,i))s.manualBank[i]=Math.min(24000,s.manualBank[i]+Math.round(caps[i]*.65));
-  // Player completes a real batch using separately bounded work capacity.
-  const task=s.manualTask;
-  if(!offline&&task&&task.stage===i&&task.end<=s.liveSec){
-   const j=available.find(j=>j.id===task.id);
-   if(j){const cost=j.work[i]*60,n=Math.min(j.q[i],room(s,i),task.count,Math.floor(s.manualBank[i]/cost));
-    if(n){s.manualBank[i]-=n*cost;process(j,i,n,false,s);moves[i]+=n;s.manualUnits+=n;event(s,'You helped '+NAMES[i].toLowerCase()+' '+n+' records');}}
-   s.manualTask=null;
-  }
   let cap=s.liveCarry[i]+Math.round(caps[i]);
   for(const j of available){
-   const cost=j.work[i]*60;
-   const reserved=!offline&&s.manualTask?.stage===i? s.manualTask.count:0;
-   let n=Math.min(Math.max(0,j.q[i]-(s.manualTask?.id===j.id?reserved:0)),Math.max(0,room(s,i)-reserved),Math.floor(cap/cost));
-   if(offline&&i===4)n=Math.min(n,Math.max(0,Math.floor(tier(s).units*.35)-s.awayUnits));
-   if(!n)continue;
+   const cost=j.work[i]*60,limit=i===0&&!s.helper?j.pressRun:i===3&&!s.crew[1]?j.packRun:Infinity;
+   const n=Math.min(j.q[i],room(s,i),limit,Math.floor(cap/cost));if(!n)continue;
    cap-=n*cost;process(j,i,n,offline,s);moves[i]+=n;
+   if(i===0&&j.pressRun)j.pressRun=Math.max(0,j.pressRun-n);
+   if(i===3&&j.packRun)j.packRun=Math.max(0,j.packRun-n);
   }
-  const next=available.find(j=>j.q[i]>0);
+  const next=available.find(j=>j.q[i]>0&&(i!==0||s.helper||j.pressRun>0)&&(i!==3||s.crew[1]||j.packRun>0));
   s.liveCarry[i]=next?Math.min(cap,next.work[i]*60-1):0;
  }
- if(!offline&&s.manualTask&&s.manualTask.end<=s.liveSec)s.manualTask=null;
- for(const j of [...s.jobs])if(j.shipped===j.target&&!sum(j.q))credit(s,j,offline);
  check(s);return moves;
 }
 function liveResume(s,now){
  initLive(s);if(!Number.isFinite(now)||now<=s.lastWall)return 0;
  const elapsed=s.lastWall?Math.min(480*60,Math.floor((now-s.lastWall)/1000)):0;
  s.lastWall=now;let n=0;if(elapsed)s.awayUnits=0;
- for(let i=0;i<elapsed;i++){if(!NAMES.some((_,k)=>isAuto(s,k)&&queue(s,k)&&room(s,k)&&(k!==4||s.jobs.some(j=>!j.qualification&&j.q[k])&&s.awayUnits<Math.floor(tier(s).units*.35))))break;liveSecond(s,true);n++}
+ for(let i=0;i<elapsed;i++){if(![0,1,2,3].some(k=>isAuto(s,k)&&stationRunning(s,k))&&!s.jobs.some(j=>s.crew[2]&&!j.qualification&&readyToShip(j)&&s.awayUnits+j.q[4]<=Math.floor(tier(s).units*.35)))break;liveSecond(s,true);n++}
  s.away+=n/60;return n;
 }
-function liveProgress(s,i){
- initLive(s);const j=s.jobs.find(j=>j.q[i]>0);
- if(!j)return 0;return Math.min(1,s.liveCarry[i]/(j.work[i]*60));
-}
-
+function liveProgress(s,i){initLive(s);const j=s.jobs.find(j=>j.q[i]>0);if(!j||!stationRunning(s,i))return 0;return Math.min(1,s.liveCarry[i]/(j.work[i]*60))}
 function migrate(s){
- if(!s.economyRev||s.economyRev<2){
-  if(s.offers.some(j=>j.target<50||j.price!==PRODUCTS[j.kind][1]&&!j.consign)){
-   s.offers=[];
-   board(s);
-  }
- }
- if(s.economyRev!==4){s.economyRev=4;s.manualTask=null;s.manualBank=[6000,0,0,0,0];s.crew=[false,false,false];s.clients={};for(const a of s.archive||[])s.clients[a.artist]=1}
+ if(!s.economyRev||s.economyRev<2){if(s.offers.some(j=>j.target<50||j.price!==PRODUCTS[j.kind][1]&&!j.consign)){s.offers=[];board(s)}}
+ if(!s.economyRev||s.economyRev<4){s.crew=[false,false,false];s.clients={};for(const a of s.archive||[])s.clients[a.artist]=1}
  if(!Array.isArray(s.crew)||s.crew.length!==3)s.crew=[false,false,false];
  if(!s.clients||typeof s.clients!=='object')s.clients={};
- return s;
+ if(s.economyRev!==5){s.economyRev=5;s.manualTask=null;s.manualBank=[];s.liveCarry=[0,0,0,0,0];s.ownerStage=0}
+ initLive(s);return s;
 }
 function encode(s){check(s);return JSON.stringify(s)}
 function decode(v){const s=JSON.parse(v);assert(s.version===VERSION&&Number.isInteger(s.tier)&&s.tier>=0&&s.tier<TIERS.length,'save version');assert(s.levels.length===5&&s.levels.every(n=>Number.isInteger(n)&&n>=0&&n<=5),'levels');check(s);return migrate(s)}
-return {NAMES,TIERS,PRODUCTS,ARTISTS,HIRE_COST,fresh,tier,board,gate,canMove,accept,rates,upgradeCost,upgrade,hire,bottleneck,assist,tick,move,resume,encode,decode,check,liveSecond,liveResume,liveAssist,liveCooldown,liveBoost,liveProgress,liveRates,tutorial,queue,room,manualInfo,liveBottleneck,BUFFERS,MANUAL_SECONDS,MACHINES,CREW,slots,isAuto,gearBonus,loyalty,crewHire,buffer};
+return {NAMES,TIERS,PRODUCTS,ARTISTS,HIRE_COST,fresh,tier,board,gate,canMove,accept,rates,upgradeCost,upgrade,hire,bottleneck,assist,tick,move,resume,encode,decode,check,liveSecond,liveResume,liveProgress,liveRates,queue,room,taskInfo,startBatch,stationRunning,readyToShip,packed,BUFFERS,BATCH,MACHINES,CREW,slots,isAuto,gearBonus,loyalty,crewHire,buffer};
 });
 

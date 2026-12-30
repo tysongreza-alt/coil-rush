@@ -1,3 +1,3 @@
-1. Owner plays 10–20 minutes. Assess clear action-to-outcome, second press, subsequent bottleneck, hires, progression and art appeal. Validate real phone layout and controls.
-2. Refine per-machine animation and production realism (current aggregate line and visual trolley abstraction), verify crew routing, actual workshop scene distinctness and offline return. Validate longer progression with player feedback.
-3. Only after garage loop approval: full 40+ hour economy, new facilities and contract types, replay challenges, save validation, native tooling. No native release without explicit approval.
+1. Owner plays first 10–20 minutes. Evaluate intuitive direct work, satisfaction, cadence, press/pack/ship animations, first hire and bottlenecks. Test mobile viewport and normal saved game.
+2. Refine art, animation and pacing using real feedback; verify expanded workshop/playthrough and offline return.
+3. After garage loop approval, design and simulate complete 40+ hour progression, additional locations, contract types and optional replay challenges. Native packaging and leaderboard design separate approval.
