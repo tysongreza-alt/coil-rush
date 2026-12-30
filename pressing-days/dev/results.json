@@ -1,0 +1,42 @@
+{
+  "firsts": {
+    "active": {
+      "seconds": 120,
+      "firstPress": 3,
+      "manualUnits": 99
+    },
+    "casual": {
+      "seconds": 153,
+      "firstPress": 3,
+      "manualUnits": 34
+    },
+    "passive": {
+      "seconds": 183,
+      "firstPress": 4,
+      "manualUnits": 0
+    }
+  },
+  "garageRuns": 72,
+  "res": {
+    "active": {
+      "min": 15.933333333333334,
+      "median": 16.183333333333334,
+      "max": 16.433333333333334,
+      "hireMedian": 5.633333333333334
+    },
+    "casual": {
+      "min": 20.05,
+      "median": 20.25,
+      "max": 20.633333333333333,
+      "hireMedian": 7.166666666666667
+    },
+    "passive": {
+      "min": 23.583333333333332,
+      "median": 23.8,
+      "max": 24.166666666666668,
+      "hireMedian": 8.6
+    }
+  },
+  "offlineComplete": true,
+  "migration": true
+}

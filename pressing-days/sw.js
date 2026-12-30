@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='tygr-pressing-days-v03-20261229';
+const CACHE='tygr-pressing-days-v04-20261230';
 const SCOPE=new URL(self.registration.scope);
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 const KEYS=FILES.map(p=>new URL(p,SCOPE).href);
@@ -28,3 +28,4 @@ self.addEventListener('fetch',event=>{
  return fallback||new Response('Open Pressing Days online once to enable offline play.',{status:503,headers:{'Content-Type':'text/plain'}});
  })());
 });
+

@@ -1,0 +1,2 @@
+Existing playtest: https://tysongreza-alt.github.io/coil-rush/pressing-days/
+Source files live in pressing-days/dev. Run node test.js and node ui_test.js from dev. Run python3 assemble.py to create index.html locally; copy assembled index.html to pressing-days/index.html, bump cache token in pressing-days/sw.js, commit only pressing-days files atomically; preserve manifest and scope. Live URL uses normal local key; ?playtest=1 uses isolated clock/save. Never clear user save for update. Source fixture engine_v03.js is only for migration test.
