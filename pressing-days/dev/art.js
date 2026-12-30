@@ -65,9 +65,16 @@ function human(x,y,kind,working,t,walking){
  R(x-6,y-14,12,9,'#25383c');R(x-5,y-14,10,8,k);R(x-4,y-13,8,1,'#ffffff33');R(x-7,y-13,2,7,'#c68e69');R(x+5,y-13,2,working?5:7,'#c68e69');R(x-4,y-5,3,5+step,'#31434a');R(x+1,y-5,3,6-step,'#31434a');R(x-5,y+step,4,2,'#1a2528');R(x+1,y+1-step,4,2,'#1a2528');if(working&&Math.floor(t/220)%2===0)R(x+6,y-11,3,2,'#dca47b');
  txt(['YOU','MARA','ELLIS','RILEY','JULES'][kind],x-14,y+11,'#f5ddaa',7);
 }
-let actors=[],flows=[],lastReceipt=undefined,payAt=0;
+let actors=[],flows=[],lastReceipt=undefined,payAt=0,ownerStage=3;
 function transfer(moves){const now=performance.now();for(let i=0;i<5;i++)if(moves[i])flows.push({i,now,n:moves[i]});flows=flows.slice(-15)}
-function worker(k,dest,t,active){const [x,y]=dest;const a=actors[k]??(actors[k]={x,y,t});let dx=x-a.x,dy=y-a.y,dist=Math.hypot(dx,dy),step=Math.min(dist,Math.max(0,t-a.t)*.15);if(dist&&step){a.x+=dx/dist*step;a.y+=dy/dist*step}a.t=t;human(Math.round(a.x),Math.round(a.y),k,active,t,dist>2)}
+function worker(k,dest,t,active){
+ const [x,y]=dest;const a=actors[k]??(actors[k]={x,y,t,tx:x,ty:y,route:[]});
+ // Workstations face common aisles. Cross between rows via the central aisle.
+ if(a.tx!==x||a.ty!==y){a.tx=x;a.ty=y;const cross=(a.y<250)!==(y<250);a.route=cross||Math.abs(a.y-y)>4?[[250,a.y<250?189:309],[250,y],[x,y]]:[[x,y]];}
+ let budget=Math.max(0,Math.min(120,t-a.t))*.24;
+ while(a.route.length&&budget>0){const [nx,ny]=a.route[0],dx=nx-a.x,dy=ny-a.y,d=Math.hypot(dx,dy);if(d<=budget){a.x=nx;a.y=ny;budget-=d;a.route.shift()}else{a.x+=dx/d*budget;a.y+=dy/d*budget;budget=0}}
+ a.t=t;human(Math.round(a.x),Math.round(a.y),k,active&&!a.route.length,t,a.route.length>0);
+}
 function render(s,t){
  background(s.tier!==0);const a=stations.map((_,i)=>E.queue(s,i)),on=a.map((n,i)=>n>0&&E.room(s,i)>0),kind=s.jobs[0]?.kind;
  hydraulic(36,102,on[0],t,false,kind,E.liveProgress(s,0));
@@ -79,7 +86,7 @@ function render(s,t){
  shipping(293,245,on[4]);if(s.levels[4])shipping(369,245,on[4]);else{crate(383,245,31,22);crate(392,229,21,17)}
  // Status lamps, actual buffer stacks, physical equipment and the material route.
  for(let i=0;i<5;i++){const p=stations[i];R(p.x+4,p.y+4,6,6,'#263335');R(p.x+5,p.y+5,4,4,!a[i]?'#a29375':on[i]?'#bde3a3':'#ecac6f');if(E.isAuto(s,i))R(p.x+12,p.y+5,4,4,'#71c8d4');if(a[i]&&i!==1)for(let j=0;j<Math.min(5,Math.ceil(a[i]/4));j++)vinyl(p.x+p.w-14,p.y+p.h-12-j*3,kind==='color'?'#966f97':'#2c3237',6);if(s.levels[i]>1)for(let j=0;j<s.levels[i]-1;j++)R(p.x+19+j*5,p.y+6,3,3,'#dfc278')}
- const current=s.manualTask?.stage??(s.jobs.length?E.liveBottleneck(s):3),positions=[[87,189],[232,189],[386,189],[140,309],[368,309]];
+ if(s.manualTask)ownerStage=s.manualTask.stage;const current=ownerStage,positions=[[87,189],[232,189],[386,189],[140,309],[368,309]];
  worker(0,positions[current],t,!!s.manualTask);
  if(s.helper)worker(1,positions[on[0]?0:1].map((v,i)=>v+(i===0?28:0)),t,on[0]||on[1]);
  for(let k=0;k<3;k++)if(s.crew?.[k])worker(k+2,positions[k+2].map((v,i)=>v+(i===0?28:0)),t,on[k+2]);
